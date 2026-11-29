@@ -492,6 +492,27 @@ observe：真实安装版桌面、手机文件提供器/真机上传和真实模
 
 新增独立 finance_ingest scope（标准mobile profile包含）；客户端无admin要求。用户账本不带char_id，后端从凭据部署配置推导owner，不接受任意owner/char写入。通知原文不上传。专用 `/finance/capabilities`、`/finance/candidates/sync`、`/finance/candidates`、详情与历史合同见 [自动记账330](../mobile/auto-bookkeeping-330.md) 和后端 docs/finance-ingest.md。原 life-records/mobile-poll/ACK/聊天 wire 不变。关闭effective或401/403不算成功，409保留本机纠错；未知回执使用原operation_id重放。
 
+## T4.1 真机后续（2026-11-30）
+
+#24 语音冻结归属与 #25 经典布局麦克风长按修补均已合并。隔离包
+`com.presencekit.mobile.dev.t41` 在 PJF110 / Android 14 上实测；169 个 lib/Android 运行文件
+与 `6aedfe834ed3853d53901bf48ddcf14b93d6c112` 比较一致，只有测试包后缀及 integration_test 依赖覆盖。
+没有覆盖正式或原 dev 包。后端公共 fixture 为 `a4157b8269aea0b1413c1c64ff6e4ecd25a5600b`，
+真实 HTTP/Session/Pipeline/ledger，LLM 与 STT 合成，不代表真实识别质量或生产模型验收。
+
+正常聊天 HTTP 200、可见回复、A→B→A grant/历史隔离与普通前后台恢复已观察；
+角色/后台的实体 integration runner 为 1 passed（26s）。长按缺陷原控件测试录音 0 次，
+修复后原生录到 47,347 字节、转写/发送 200，模型边界看见 voice hint。
+该录音轮 runner 曾因 ErrorWidget.builder 清理断言失败，不写整轮 PASS；异常切换/迟到录音仍待验收。
+后续过期、重启、断网、不重放及 owner 共享 poll/ACK 的实体业务步骤因锁屏未执行，保持 NOT RUN。
+
+当前 mobile `0585b768fc1fa3d983f63e5e16856a72c804d4fd` 的
+[普通 CI](https://github.com/cicikat/PresenceKit-mobile/actions/runs/45982004861) 和
+[instrumented CI](https://github.com/cicikat/PresenceKit-mobile/actions/runs/46208165983) success；
+当前三仓 [固定 SHA 合同](https://github.com/cicikat/PresenceKit/actions/runs/46281206869) success，
+requested/actual 一致。该合同组合和上述物理设备源码组合分开记，不继承未验证的其他 SHA。
+后端现有 T4-02 报告及 protocol-matrix 保持 overall not_verified；未生产部署或正式发布。
+
 
 ## 2026-11-27：单轮删除与服务端停止
 
