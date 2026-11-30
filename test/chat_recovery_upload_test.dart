@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presencekit_mobile/controllers/chat_controller.dart';
@@ -87,6 +88,7 @@ class _Backend extends BackendClient {
   int historySessionMisses = 0;
   final sentSessionIds = <String?>[];
   final sentRequestIds = <String?>[];
+  final sentVoiceReceipts = <String?>[];
   final sentReplyTargets = <ReplyTarget?>[];
   final historySessionIds = <String?>[];
   Uint8List? mediaBytes;
@@ -164,6 +166,7 @@ class _Backend extends BackendClient {
     sentReplyTargets.add(replyTo);
     sentSessionIds.add(sessionId);
     sentRequestIds.add(requestId);
+    sentVoiceReceipts.add(voiceReceipt);
     await sendGate?.future;
     if (sessionMisses > 0) {
       sessionMisses -= 1;
@@ -294,6 +297,38 @@ void main() {
       await Future<void>.delayed(Duration.zero);
     }
   }
+
+  test('persisted queued voice stays in A and resumes with a fresh A grant', () async {
+    // Covers a receipt already committed before a Session/character change.
+    final store = MobileOutboxStore(settings.loadChatOutbox, settings.saveChatOutbox);
+    await store.enqueue((sequence) => OutboxEntry(
+      requestId: 'queued_voice_fixture',
+      scope: jsonEncode(['http://127.0.0.1:8080', 'owner', 'char-a', 'reality', 'mobile']),
+      sequence: sequence,
+      createdAt: DateTime.now(),
+      text: 'queued transcript',
+      voiceReceipt: 'voice_fixture',
+    ));
+    controller.dispose();
+    character = 'char-b';
+    controller = buildController();
+    backend.offline = false;
+    await controller.start();
+    await settle();
+    expect(backend.chats, 0);
+    expect(controller.sent.where((m) => m.text == 'queued transcript'), isEmpty);
+    character = 'char-a';
+    await controller.resetForConnectionChange();
+    await settle();
+    expect(backend.sentSessionIds, ['sess-char-a']);
+    expect(backend.sentRequestIds, ['queued_voice_fixture']);
+    expect(backend.sentVoiceReceipts, ['voice_fixture']);
+    expect(controller.sent.where((m) => m.text == 'queued transcript'), hasLength(1));
+    await controller.resetForConnectionChange();
+    await settle();
+    expect(backend.chatExecutions, 1);
+    expect(backend.chats, 1);
+  });
 
   test(
     'deleted remote round removes an unknown request-only local bubble',
