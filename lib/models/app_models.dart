@@ -574,6 +574,7 @@ class ChatMessage {
     this.uploadNote = '',
     this.toolActivity,
     this.turnId,
+    this.userTurnId,
     this.requestId,
     this.mediaRefs = const [],
     this.artifacts = const [],
@@ -612,6 +613,15 @@ class ChatMessage {
   /// Server identity, independent of the text rendered for an upload preview.
   final String? turnId;
 
+  /// Read-only display grouping key from the history entry's
+  /// `user_turn_id` (GPT review, option 1): the user footer's lineage id,
+  /// kept strictly separate from the canonical [turnId]. It is consumed
+  /// only by turn-group ordering so an unanswered turn (no assistant
+  /// footer, hence no canonical turn_id) can still group with its tool
+  /// rows; it must never be used as a server identity by reconciliation,
+  /// deletion, or any other control path.
+  final String? userTurnId;
+
   /// Session-scoped chat/upload correlator; retries must reuse this value.
   final String? requestId;
 
@@ -647,6 +657,7 @@ class ChatMessage {
     uploadNote: uploadNote,
     toolActivity: toolActivity,
     turnId: turnId,
+    userTurnId: userTurnId,
     requestId: requestId,
     mediaRefs: mediaRefs,
     artifacts: artifacts,
@@ -656,6 +667,7 @@ class ChatMessage {
   ChatMessage copyWith({
     String? displayText,
     String? turnId,
+    String? userTurnId,
     String? requestId,
     bool? retainOnRefresh,
     bool? failed,
@@ -686,6 +698,7 @@ class ChatMessage {
     uploadNote: uploadNote,
     toolActivity: toolActivity,
     turnId: turnId ?? this.turnId,
+    userTurnId: userTurnId ?? this.userTurnId,
     requestId: requestId ?? this.requestId,
     mediaRefs: mediaRefs,
     artifacts: artifacts,
@@ -1087,6 +1100,7 @@ class ChatLogEntry {
     this.entryKind = '',
     this.toolActivity,
     this.turnId,
+    this.userTurnId,
     this.requestId,
     this.assistantDisplayText,
     this.mediaRefs = const [],
@@ -1141,6 +1155,15 @@ class ChatLogEntry {
           json['turn_id'] is String && (json['turn_id'] as String).isNotEmpty
           ? json['turn_id'] as String
           : toolField('turn_id'),
+      // GPT review (option 1): `user_turn_id` stays an independent field,
+      // never promoted into the canonical turnId above. The backend only
+      // emits it at the entry top level (from the user footer); it is a
+      // display grouping key for unanswered turns, nothing more.
+      userTurnId:
+          json['user_turn_id'] is String &&
+              (json['user_turn_id'] as String).isNotEmpty
+          ? json['user_turn_id'] as String
+          : null,
       requestId:
           json['request_id'] is String &&
               (json['request_id'] as String).isNotEmpty
@@ -1169,6 +1192,12 @@ class ChatLogEntry {
   }
 
   final String? turnId;
+
+  /// User footer's lineage id (`user_turn_id`), when the backend extracted
+  /// one. Independent of [turnId] by contract (2026-09-11 backend rule:
+  /// only the terminal assistant footer sets the canonical turn id);
+  /// consumed read-only by display turn grouping.
+  final String? userTurnId;
   final String? requestId;
   final String? assistantDisplayText;
   final List<ChatMediaRef> mediaRefs;

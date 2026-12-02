@@ -97,6 +97,7 @@ List<ChatMessage> reconcileChatHistory(
         toolActivity: remote[found].toolActivity,
         timestamp: remote[found].timestamp,
         turnId: remote[found].turnId ?? _turn(source, i),
+        userTurnId: remote[found].userTurnId ?? item.userTurnId,
         sticker: item.sticker,
         attachments: item.attachments,
         uploadNote: item.uploadNote,
