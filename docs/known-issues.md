@@ -184,7 +184,7 @@ Current: canonical turn reconciliation, clock normalization and one reasoning an
 
 ## 生活记录前端先行（2026-09-11，open / observe / roadmap）
 
-- `current`：`/life-records/*` 已有后端实现；总开关、识别与角色读取仍由后端管理面决定。本机不得把待上传素材显示为已识别。详见 [`Emerald-presence/docs/life-records.md`](../../Emerald-presence/docs/life-records.md) 和 [`Emerald-presence/docs/three-repo-interface-catalog.md`](../../Emerald-presence/docs/three-repo-interface-catalog.md)。
+- `current`：`/life-records/*` 已有后端实现；总开关、识别与角色读取仍由后端管理面决定。本机不得把待上传素材显示为已识别。详见 [`PresenceKit/docs/modules/companion/life-records.md`](https://github.com/cicikat/PresenceKit/blob/main/docs/modules/companion/life-records.md) 和 [`PresenceKit/docs/contracts/three-repo/`](https://github.com/cicikat/PresenceKit/tree/main/docs/contracts/three-repo)。
 - `observe`：Android JobScheduler 的联网恢复、Doze、强停后重新打开、开机恢复和相机进程回收需真机验收；系统可延迟后台执行。没有连接的真机/模拟器时不能将单元测试当作设备验收。相机回收通过 image_picker retrieveLostData 在打开生活记录页时重新请求用户保存；未确认的选择属于临时草稿，尚未入持久队列。
 - `roadmap`：淘宝官方授权直接导入未实现；一期是用户主动提供截图。手机上传确认后清理本机源图，电脑原图跨端重取接口未实现；正式记录的日期、条目和备注可校正。营养估算/统计不属于一期，不能凭图片捏造摄入量。
 - 缓存是已查询页面的本机副本，不是全部历史；联网查询由后端分页返回，离线页面明确显示缓存。正式删除和跨设备墓碑需后端按工单返回；schema 确认和真实 mobile token 联调完成前保持 open。
@@ -227,8 +227,8 @@ Current: canonical turn reconciliation, clock normalization and one reasoning an
 
 ## P0：后台弹窗通知从未触发 — 根因是后端中继（ntfy）从未配置
 
-**位置**：后端 `Emerald-presence/config.yaml`（缺 `relay_base_url/relay_topic`）、
-`Emerald-presence/channels/relay_publisher.py`；手机端代码本身无致命问题。
+**位置**：后端 `PresenceKit/config.yaml`（缺 `relay_base_url/relay_topic`）、
+`PresenceKit/channels/relay_publisher.py`；手机端代码本身无致命问题。
 
 **排查结论**（2026-07-10，按实证修正过一次）：
 
@@ -278,7 +278,7 @@ MethodChannel、prefs 结构不变，只是填入的凭证值收敛为最小权�
 但不建议。`GET /system/data-path` 需要 admin scope，mobile token 下预期 403，能力检查页已识别
 为中性状态而非故障。
 
-**状态**：已修复（手机端侧）。现行 token、scope 和错误码说明见 `docs/backend/integration.md`；后端完整契约在同级 `Emerald-presence/docs/security.md`。
+**状态**：已修复（手机端侧）。现行 token、scope 和错误码说明见 `docs/backend/integration.md`；后端完整契约在同级 `PresenceKit/docs/security.md`。
 
 ## 历史记录：Android 后台常驻长轮询（旧时间策略）
 

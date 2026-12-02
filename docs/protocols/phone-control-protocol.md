@@ -130,5 +130,5 @@ Android 端 `MobileNotificationService.modeFor()` 已加入 `phone_control_task 
   `core/phone_control/vision_client.py` 的调用点，参考 `core/perception/vlm_client.py` 已有的
   `vision` config 段读取方式。已配置：通用 `vision` 段用 GLM-4V，`phone_control_vision` 覆盖
   `model: glm-4.6v`（点击坐标定位更准），`api_key`/`base_url` 继承自 `vision` 段。
-- 桌面端（Emerald-client）接入：本协议字段不做手机专属设计，desktop 通道理论上可以复用同一个
+- 桌面端（PresenceKit-desktop）接入：本协议字段不做手机专属设计，desktop 通道理论上可以复用同一个
   `/phone_control/step` 端点，但客户端实现不在本仓库范围内。

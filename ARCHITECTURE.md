@@ -1,4 +1,4 @@
-# ARCHITECTURE.md - Emerald-mobile 架构总览
+# ARCHITECTURE.md - PresenceKit-mobile 架构总览
 
 生活记录（2026-09-17）：独立 `LifeRecordsController` / `LifeRecordsPage` 处理饮食、账单、
 购物车的图片确认、结构化校正和日期查询；`LifeRecordsService` 经专用 native channel 调用
@@ -7,7 +7,7 @@ Android SQLite outbox 与 JobScheduler。前后台共享 `LifeRecordsSync`，复
 覆盖本地。识别、正式数据、角色查询及 enabled/effective 属于后端管理面；状态表见
 `docs/mobile/flutter-structure.md` 与 `docs/android/native-capabilities.md`。
 
-`Emerald-mobile` 是陪伴系统的 Android 优先移动客户端。它连接 Emerald-presence（旧名 qq-st-bot）后端，提供手机聊天、后台主动消息、屏幕上下文上报、悬浮提醒和用户确认后的本机动作。
+`PresenceKit-mobile` 是陪伴系统的 Android 优先移动客户端。它连接 PresenceKit 后端（旧名 Emerald-presence / qq-st-bot），提供手机聊天、后台主动消息、屏幕上下文上报、悬浮提醒和用户确认后的本机动作。
 
 主题显示（2026-10-10）：日夜偏好仍唯一归属 ThemeController；黑粉梦核合并旧日夜皮肤。引用信封恢复及 HTML 文本样式仅属 Flutter 显示层，书信使用情况复用 ConversationCalendarController，不新增后端状态或接口。
 
@@ -15,14 +15,14 @@ Android SQLite outbox 与 JobScheduler。前后台共享 `LifeRecordsSync`，复
 
 ```text
 ┌──────────────────────────────┐
-│ Emerald-presence（旧名 qq-st-bot）│
+│ PresenceKit 后端（旧名 Emerald-presence）│
 │ 人格 / 记忆 / 调度 / 行为裁决 │
 │ HTTP mobile + sensor APIs    │
 └──────────────┬───────────────┘
                │ HTTP on 127.0.0.1:8080 or LAN IP
                ▼
 ┌──────────────────────────────┐
-│ Emerald-mobile Flutter        │
+│ PresenceKit-mobile Flutter    │
 │ 主对话 / 资料 / 日记 / 花园    │
 │ 前台主动消息轮询 / 能力检查 / 设置 │
 └──────────────┬───────────────┘

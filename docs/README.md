@@ -1,11 +1,11 @@
 # docs/README.md - 文档索引
 
-三仓文档总入口：[`Emerald-presence/docs/three-repo-doc-index.md`](../../Emerald-presence/docs/three-repo-doc-index.md)。
-生活记录的后端契约见 [`Emerald-presence/docs/life-records.md`](../../Emerald-presence/docs/life-records.md)，
+三仓文档总入口：[`PresenceKit/docs/README.md`](https://github.com/cicikat/PresenceKit/blob/main/docs/README.md)。
+生活记录的后端契约见 [`PresenceKit/docs/modules/companion/life-records.md`](https://github.com/cicikat/PresenceKit/blob/main/docs/modules/companion/life-records.md)，
 手机接入与当前状态见本仓 [`backend/integration.md`](backend/integration.md)。旧的 17/18 施工单已从当前工作树移除，
 不再作为链接目标。
 
-本目录按主题归档 `Emerald-mobile` 的项目文档。根目录 `AGENTS.md` 是协作者入口，`ARCHITECTURE.md` 是架构总览。
+本目录按主题归档 `PresenceKit-mobile` 的项目文档。根目录 `AGENTS.md` 是协作者入口，`ARCHITECTURE.md` 是架构总览。
 
 | 文档 | 内容 |
 |---|---|
@@ -17,7 +17,7 @@
 | `mobile/background-notification-design.md` | 后台通知与前台服务的设计说明 |
 | `android/native-capabilities.md` | Android 原生权限、MethodChannel、服务和安全边界 |
 | `backend/integration.md` | 后端接口、鉴权、轮询、数据流 |
-| `../../Emerald-presence/docs/three-repo-interface-catalog.md` | 三仓接口、跨端设置/观测和调用链总账（通常与本仓同级） |
+| [PresenceKit/docs/contracts/three-repo/](https://github.com/cicikat/PresenceKit/tree/main/docs/contracts/three-repo) | 三仓接口、跨端设置/观测和调用链总账（后端仓契约目录） |
 | `protocols/mobile-channel.md` | mobile channel 主动消息和 behavior metadata |
 | `protocols/relay-publish-contract.md` | 推送中继发布契约与信号语义 |
 | `protocols/sensor-event-protocol.md` | 多端与硬件传感器事件协议草案 |
@@ -32,13 +32,13 @@
 
 相关外部项目：
 
-- 后端核心：`Emerald-presence` 仓库（通常与本仓库同级；旧名 qq-st-bot）
-- 桌面客户端参考：`Emerald-client` 仓库（通常与本仓库同级）
+- 后端核心：`PresenceKit` 仓库（通常与本仓库同级；旧名 Emerald-presence / qq-st-bot）
+- 桌面客户端参考：`PresenceKit-desktop` 仓库（通常与本仓库同级）
 
 维护约定：
 
 - 改接口、字段、鉴权或轮询路径时，同步更新 `backend/integration.md` 和 `protocols/mobile-channel.md`。
-- 跨仓接口、设置/观测或调用链变化时，同步更新 `Emerald-presence/docs/three-repo-interface-catalog.md`。
+- 跨仓接口、设置/观测或调用链变化时，同步更新后端 `PresenceKit/docs/contracts/three-repo/` 对应契约篇。
 - 改 Android 权限、服务、悬浮窗、无障碍或锁屏逻辑时，同步更新 `android/native-capabilities.md`。
 - 改 Flutter 页面结构或准备拆分 `lib/main.dart` 时，同步更新 `mobile/flutter-structure.md`。
 - 新增或修改 Flutter 可见文案时，同步维护中英文 ARB；改变语言持久化契约时同步更新 `mobile/localization.md`。

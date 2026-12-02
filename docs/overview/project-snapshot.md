@@ -1,6 +1,6 @@
 # 项目快照
 
-`Emerald-mobile` 是一个 Flutter 移动端薄客户端，当前 Android 能力最完整。它不保存核心人格和记忆，不承担主动行为裁决，只连接 Emerald-presence（旧名 qq-st-bot）后端并消费 mobile channel。
+`PresenceKit-mobile` 是一个 Flutter 移动端薄客户端，当前 Android 能力最完整。它不保存核心人格和记忆，不承担主动行为裁决，只连接 PresenceKit 后端（旧名 Emerald-presence / qq-st-bot）并消费 mobile channel。
 
 ## 已实现
 
@@ -26,7 +26,7 @@
 
 ## 外部依赖
 
-- Emerald-presence（旧名 qq-st-bot）后端必须运行并暴露 8080。
+- PresenceKit 后端（旧名 Emerald-presence / qq-st-bot）必须运行并暴露 8080。
 - 插线调试依赖 ADB reverse。
 - 脱线调试要求手机能访问电脑局域网 IP 或 VPN/内网穿透地址。
 - Android 悬浮窗、无障碍、设备管理器和通知权限都需要用户单独授权。
