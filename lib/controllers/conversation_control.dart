@@ -33,6 +33,7 @@ class ConversationControl {
   Future<void>? _reading;
   bool _live = false;
   int? _revision;
+  int? _historyRevision;
   final Map<String, String> operations = {};
   void start() {
     _live = true;
@@ -54,6 +55,7 @@ class ConversationControl {
       executions = [];
       terminals = [];
       _revision = null;
+      _historyRevision = null;
       operations.clear();
     }
   }
@@ -78,7 +80,21 @@ class ConversationControl {
     );
     if (!_live || key != scopeKey()) return;
     final revision = state['revision'] as int;
-    final refresh = _revision != null && _revision != revision;
+    // Ordering-layer contract (Phase A): when the server exposes
+    // `history_revision`, only real history changes (turn committed /
+    // deleted / restored / stopped) may trigger a history reread. Plain
+    // `revision` also advances on queued/running/committing transitions,
+    // which used to force a full history reload several times per turn.
+    // Servers without `history_revision` keep the legacy revision gate.
+    final historyRevision = state['history_revision'];
+    final bool refresh;
+    if (historyRevision is num) {
+      final value = historyRevision.toInt();
+      refresh = _historyRevision != null && _historyRevision != value;
+      _historyRevision = value;
+    } else {
+      refresh = _revision != null && _revision != revision;
+    }
     _revision = revision;
     hidden
       ..clear()

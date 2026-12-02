@@ -1098,6 +1098,17 @@ class ChatLogEntry {
 
   factory ChatLogEntry.fromJson(Map<String, dynamic> json) {
     final rawRefs = json['media_refs'];
+    // Phase B grouping: a tool_activity entry may carry its turn/request
+    // correlator only inside the activity payload (standalone activity rows
+    // have no top-level turn). Hoist it so ordering and reconciliation can
+    // group the activity with its turn instead of treating it as unowned.
+    final toolJson = json['tool_activity'];
+    String? toolField(String key) =>
+        toolJson is Map &&
+            toolJson[key] is String &&
+            (toolJson[key] as String).isNotEmpty
+        ? toolJson[key] as String
+        : null;
     final rawUser = (json['user'] ?? '').toString();
     final assistant = historyVisibleText((json['assistant'] ?? '').toString());
     return ChatLogEntry(
@@ -1126,12 +1137,15 @@ class ChatLogEntry {
           : null,
       entryKind: (json['entry_kind'] ?? '').toString(),
       toolActivity: ToolActivity.tryParse(json['tool_activity']),
-      turnId: json['turn_id'] is String ? json['turn_id'] as String : null,
+      turnId:
+          json['turn_id'] is String && (json['turn_id'] as String).isNotEmpty
+          ? json['turn_id'] as String
+          : toolField('turn_id'),
       requestId:
           json['request_id'] is String &&
               (json['request_id'] as String).isNotEmpty
           ? json['request_id'] as String
-          : null,
+          : toolField('request_id'),
       assistantDisplayText: json['assistant_display_text'] is String
           ? historyVisibleText(json['assistant_display_text'] as String)
           : null,

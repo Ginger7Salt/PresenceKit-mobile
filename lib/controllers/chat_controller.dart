@@ -1809,7 +1809,10 @@ class ChatController extends ChangeNotifier {
           loaded.insert(0, date);
         }
         loaded.sort();
-        messages.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+        // Turn-aware ordering, not a bare timestamp sort: a user row whose
+        // clock fell back to the reply completion time must not let its
+        // (earlier) tool rows jump ahead of it on a multi-day reread.
+        messages = _orderByTurnGroups(messages, (row) => row.timestamp);
       }
       final older = history
           .where(
@@ -2707,6 +2710,11 @@ class ChatController extends ChangeNotifier {
             time: entry.time,
             dateKey: day.date,
             toolActivity: entry.toolActivity,
+            // Grouping identity (Phase B): without it the row could not be
+            // anchored to its turn and sorted by its raw start time alone,
+            // which placed it ahead of the user bubble that caused it.
+            turnId: entry.turnId ?? entry.toolActivity!.turnId,
+            requestId: entry.requestId ?? entry.toolActivity!.requestId,
             timestamp: entry.timestamp,
           ),
         if (entry.user.trim().isNotEmpty &&
@@ -2788,12 +2796,60 @@ class ChatController extends ChangeNotifier {
       return DateTime.tryParse('${day.date}T$minute:59.999') ?? DateTime(9999);
     }
 
-    final ordered = messages.asMap().entries.toList();
-    ordered.sort((a, b) {
-      final compared = orderTime(a.value).compareTo(orderTime(b.value));
-      return compared == 0 ? a.key.compareTo(b.key) : compared;
+    return _orderByTurnGroups(messages, orderTime);
+  }
+
+  /// Causal turn grouping takes precedence over raw timestamps: rows that
+  /// share a turn_id stay together in user -> tool -> assistant order,
+  /// anchored at the turn's earliest clock, even when a tool started in an
+  /// earlier minute than the reply completed. Rows without a turn keep
+  /// their own clock position, and any remaining tie falls back to the
+  /// server-provided order, so a missing timestamp can never reverse a
+  /// row past a later one.
+  List<ChatMessage> _orderByTurnGroups(
+    List<ChatMessage> input,
+    DateTime Function(ChatMessage) clock,
+  ) {
+    final anchors = <String, DateTime>{};
+    for (final row in input) {
+      final turn = row.turnId;
+      if (turn == null || turn.isEmpty) continue;
+      final value = clock(row);
+      final current = anchors[turn];
+      if (current == null || value.isBefore(current)) anchors[turn] = value;
+    }
+    int rank(ChatMessage row) => switch (row.role) {
+      'you' => 0,
+      'tool' => 1,
+      'reasoning' => 2,
+      _ => 3,
+    };
+    DateTime anchorOf(ChatMessage row) =>
+        (row.turnId?.isNotEmpty == true ? anchors[row.turnId] : null) ??
+        clock(row);
+    final indexed = input.asMap().entries.toList();
+    indexed.sort((a, b) {
+      final compared = anchorOf(a.value).compareTo(anchorOf(b.value));
+      if (compared != 0) return compared;
+      final left = a.value;
+      final right = b.value;
+      if (left.turnId != null && left.turnId == right.turnId) {
+        final byRank = rank(left).compareTo(rank(right));
+        if (byRank != 0) return byRank;
+        if (left.role == 'tool' && right.role == 'tool') {
+          final leftSeq = left.toolActivity?.seq;
+          final rightSeq = right.toolActivity?.seq;
+          if (leftSeq != null && rightSeq != null) {
+            final bySeq = leftSeq.compareTo(rightSeq);
+            if (bySeq != 0) return bySeq;
+          }
+          final byClock = clock(left).compareTo(clock(right));
+          if (byClock != 0) return byClock;
+        }
+      }
+      return a.key.compareTo(b.key);
     });
-    return ordered.map((entry) => entry.value).toList();
+    return indexed.map((entry) => entry.value).toList();
   }
 
   List<String> _splitHistory(String text) {

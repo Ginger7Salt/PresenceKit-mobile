@@ -38,6 +38,50 @@ void main() {
     },
   );
 
+  test('grouped activity exposes turn, request and seq for ordering', () {
+    final json = {
+      'source': 'reality',
+      'event_id': 'e9',
+      'chain_id': 'c9',
+      'char_id': 'ch',
+      'tool_name': 'read_document',
+      'status': 'success',
+      'turn_id': 'turn_9',
+      'request_id': 'req_9',
+      'seq': 3,
+    };
+    final activity = ToolActivity.tryParse(json)!;
+    expect(activity.turnId, 'turn_9');
+    expect(activity.requestId, 'req_9');
+    expect(activity.seq, 3);
+    // A standalone activity row carries its correlator only inside the
+    // activity payload; the entry must hoist it for turn grouping.
+    final entry = ChatLogEntry.fromJson({'tool_activity': json});
+    expect(entry.turnId, 'turn_9');
+    expect(entry.requestId, 'req_9');
+    // Top-level identity wins over the activity payload when both exist.
+    final turnEntry = ChatLogEntry.fromJson({
+      'turn_id': 'turn_top',
+      'request_id': 'req_top',
+      'tool_activity': json,
+    });
+    expect(turnEntry.turnId, 'turn_top');
+    expect(turnEntry.requestId, 'req_top');
+    // Ungrouped activities stay ungrouped.
+    final bare = ChatLogEntry.fromJson({
+      'tool_activity': {
+        'source': 'reality',
+        'event_id': 'e11',
+        'chain_id': 'c11',
+        'char_id': 'ch',
+        'tool_name': 'read_document',
+        'status': 'success',
+      },
+    });
+    expect(bare.turnId, isNull);
+    expect(bare.toolActivity!.seq, isNull);
+  });
+
   testWidgets(
     'compact status rows show right-hand dots and joined chains in both themes',
     (tester) async {

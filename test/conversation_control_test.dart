@@ -43,6 +43,66 @@ void main() {
   });
 
   test(
+    'history_revision gates refresh when the server provides it',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      var revision = 1;
+      var historyRevision = 1;
+      const grant = PresenceSessionGrant(
+        sessionId: 'session_fixture',
+        charId: 'character_fixture',
+        ownerId: 'owner_fixture',
+        domain: 'reality',
+      );
+      server.listen((request) async {
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(
+          jsonEncode({
+            'revision': revision,
+            'history_revision': historyRevision,
+            'executions': [],
+            'visibility': [],
+          }),
+        );
+        await request.response.close();
+      });
+      final backend = BackendClient(
+        baseUrl: 'http://127.0.0.1:${server.port}',
+        settingsStore: _Store(),
+        httpClientFactory: () =>
+            HttpOverrides.runWithHttpOverrides(() => HttpClient(), _RealHttp()),
+      );
+      var refreshes = 0;
+      final control = ConversationControl(
+        backend: () => backend,
+        token: () => 'token_fixture',
+        grant: () async => grant,
+        scopeKey: () => 'fixture',
+        changed: (refresh) {
+          if (refresh) refreshes++;
+        },
+      );
+      try {
+        control.start();
+        await control.sync();
+        expect(refreshes, 0);
+        // queued -> running -> committing churn advances only `revision`.
+        revision = 4;
+        await control.sync();
+        expect(refreshes, 0);
+        // A real history change advances `history_revision`.
+        revision = 5;
+        historyRevision = 2;
+        await control.sync();
+        expect(refreshes, 1);
+      } finally {
+        control.stop();
+        await server.close(force: true);
+      }
+    },
+  );
+
+  test(
     'control HTTP uses frozen session, exact IDs and restores visibility without ACK',
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
