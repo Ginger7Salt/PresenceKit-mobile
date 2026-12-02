@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presencekit_mobile/models/app_models.dart';
 import 'package:presencekit_mobile/models/session_scope.dart';
+import 'package:presencekit_mobile/controllers/conversation_control.dart';
+import 'package:presencekit_mobile/services/backend_client.dart';
+import 'package:presencekit_mobile/services/app_settings_store.dart';
 
 String _fixtureRoot() {
   final configured = Platform.environment['PRESENCEKIT_PROTOCOL_FIXTURES'];
@@ -18,7 +21,31 @@ Map<String, dynamic> _load(String name) {
   return jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 }
 
+class _ControlBackend extends BackendClient {
+  _ControlBackend(this.state) : super(baseUrl: 'http://fixture.invalid', settingsStore: const AppSettingsStore());
+  final Map<String, dynamic> state;
+  @override
+  Future<Map<String, dynamic>> conversationState({required String token, required String sessionId}) async => state;
+}
+
 void main() {
+  test('canonical control state preserves withdrawal and running stop priority', () async {
+    final state = Map<String, dynamic>.from(_load('conversation_control.json')['state'] as Map);
+    final backend = _ControlBackend(state);
+    final control = ConversationControl(
+      backend: () => backend, token: () => 'fixture',
+      grant: () async => const PresenceSessionGrant(sessionId:'fixture', charId:'fixture', ownerId:'fixture', domain:'reality'),
+      scopeKey: () => 'fixture', changed: (_) {},
+    );
+    try {
+      control.start();
+      await control.sync();
+      expect(control.hidden, {'turn_fixture'});
+      expect(control.hiddenRequests, {'withdrawn_request'});
+      expect(control.stopTarget?['execution_id'], 'running_fixture');
+      expect(control.terminals.single['state'], 'stopped');
+    } finally { control.stop(); }
+  });
   test('mobile consumer reads the canonical v1 fixture manifest', () {
     final manifest = _load('manifest.json');
     expect(manifest['fixture_version'], 'v1');
