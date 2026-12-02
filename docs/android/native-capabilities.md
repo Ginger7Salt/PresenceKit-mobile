@@ -1,6 +1,6 @@
 # Android 原生能力
 
-> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移入 [docs/archive/native-capabilities-head-records.md](../archive/native-capabilities-head-records.md)，本篇只保留现行正文；原文逐字保留在该文件。
+> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移出，本篇只保留现行正文；移出内容曾归档于 docs/archive/native-capabilities-head-records.md，该归档件已随同日删除审计移出当前树，原文可由 git 历史找回。
 
 
 梦境描写底色（2026-09-13）：getAppearancePrefs/setAppearancePrefs 新增本机 `dreamDescriptionOpacity`，Float，0–1，默认 0.65。YxPrefs、AppSettingsStore、PlatformSettingsChannel 与 MainActivity 同步；无权限、服务或通知变更。

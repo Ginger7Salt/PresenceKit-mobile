@@ -20,7 +20,7 @@ owner 共享 poll/ACK 真机证据均 NOT RUN。独立审查未记录，overall 
 
 ## 工单59 冷启动旧unknown闪现（2026-11-15，observe）
 
-用户确认build82清后台重进仍先显示旧的单用户消息，再刷新真实历史；58只检查稳定帧，不能作为无闪现证据。已用历史gate阻塞复现并修复本机unknown恢复投影，监听每次controller通知，不以最终列表掩盖中间帧。原持久未知结果保留投递诊断与迟到对账，不自动发送；build83同签名覆盖后，两轮冷启动连续10/8帧均未再捕获旧气泡，侧栏版本、输入框/键盘及回到底部实点已核对；完整OEM/弱网矩阵仍observe。过程证据见[工单59](../cc-tasks/59-cold-start-outbox-flash.md)。
+用户确认build82清后台重进仍先显示旧的单用户消息，再刷新真实历史；58只检查稳定帧，不能作为无闪现证据。已用历史gate阻塞复现并修复本机unknown恢复投影，监听每次controller通知，不以最终列表掩盖中间帧。原持久未知结果保留投递诊断与迟到对账，不自动发送；build83同签名覆盖后，两轮冷启动连续10/8帧均未再捕获旧气泡，侧栏版本、输入框/键盘及回到底部实点已核对；完整OEM/弱网矩阵仍observe。过程证据见工单59。
 
 ## 正式构建脚本版本比较（2026-11-15，open）
 
@@ -28,7 +28,7 @@ owner 共享 poll/ACK 真机证据均 NOT RUN。独立审查未记录，overall 
 
 ## 工单58 旧user-only历史兼容边界（2026-11-15，observe）
 
-已复现旧服务端返回无关联键、无回复且含writer尾注的user-only块，被手机清除尾注后当成普通历史；线上11月15日8条满足该形态。手机现只在历史投影隐藏此类旧块，保留正常引用、结构化身份及媒体/工具。unknown本地恢复排序也已修复，但不据此认定远端失败，仍保留诊断/迟到回复。没有尾注或身份的任意普通历史不会按正文猜测删除。build82同签名覆盖、侧栏版本及强停重启首屏已核对；8条逐页验收与OEM生命周期仍未完成，见 [工单58](../cc-tasks/58-stale-unsent-history.md)。
+已复现旧服务端返回无关联键、无回复且含writer尾注的user-only块，被手机清除尾注后当成普通历史；线上11月15日8条满足该形态。手机现只在历史投影隐藏此类旧块，保留正常引用、结构化身份及媒体/工具。unknown本地恢复排序也已修复，但不据此认定远端失败，仍保留诊断/迟到回复。没有尾注或身份的任意普通历史不会按正文猜测删除。build82同签名覆盖、侧栏版本及强停重启首屏已核对；8条逐页验收与OEM生命周期仍未完成，见 工单58。
 
 ## 工单56 聊天气泡与刷新（2026-11-15，observe）
 
@@ -48,7 +48,7 @@ current：本机按顺序发送 queued 条目，保留失败/未知原记录但�
 
 三面闭环：管理面继续拥有后端能力/effective/执行真值，无新配置；桌面不消费本机发送调度，无需同步设置；手机输入→原子落盘→scoped chat/upload→HTTP/WS/poll/history→消息展示保持原 ID、载荷、鉴权和回执去重。poll/ACK/cursor/TTL、通知、原生服务、草稿、引用及附件路径保留。普通请求仍串行；超时仅结束本机等待，不是取消远端执行，也不保证未知请求与后续请求的远端完成顺序。
 
-open：手机仍缺安全 scoped 只读请求状态端点；查询只是补读已有消息，不能保证查到 running/failed，也不能把未知请求重新执行作为恢复手段。本机未完成条目仍受既有100条/64MiB容量限制，需要用户在详情处理长期遗留条目。observe：真实手机弱网、后台/杀进程、旧包升级与真实后端往返尚未验收。施工与测试证据见 [工单54](../cc-tasks/54-chat-queue-recovery.md)。
+open：手机仍缺安全 scoped 只读请求状态端点；查询只是补读已有消息，不能保证查到 running/failed，也不能把未知请求重新执行作为恢复手段。本机未完成条目仍受既有100条/64MiB容量限制，需要用户在详情处理长期遗留条目。observe：真实手机弱网、后台/杀进程、旧包升级与真实后端往返尚未验收。施工与测试证据见 工单54。
 
 ## 手机 #52 等待恢复与直连（open / observe）
 
@@ -83,7 +83,7 @@ current：前台poll先持久化完整信封再seen/UI/后端ACK；新peek/精�
 
 open：真实本地HTTPS CONNECT黑洞代理可使BackendClient超过8秒连接/15秒poll响应期限仍在途，前台单任务收件持续复用该请求；缺少打开请求阶段总期限、取消和网络变化恢复。此实验显式配置HTTP代理，不等于已复现用户V2Ray VPN路径。前台5秒Timer+一页poll也存在空档/积压，手机生成不走桌面token流式。后台signal回源失败没有独立及时重试，native consume删除交接仍有崩溃/旧代丢弃窗口。后端ack写盘False仍成功、共享单消费者、串行fanout拖延离线mirror已单独验证。
 
-roadmap：先补网络deadline/取消、连续HTTP收件、持久交接与ack，再独立mobile WS+HTTP；禁止复用会替换桌面连接的 `/ws/desktop`。observe：实际手机V2Ray模式、安装/服务器版本、真实卡住点、Doze/OEM未验收。Flutter定向78、真实代理/前台实验1、后端49既有+4注入均通过；只证明各自覆盖。详见[完整审计与施工顺序](mobile/message-delivery-audit-2026-10-24.md)、[工单41](../cc-tasks/41-mobile-delivery-audit.md)。本次仅文档，无跨端运行行为影响。
+roadmap：先补网络deadline/取消、连续HTTP收件、持久交接与ack，再独立mobile WS+HTTP；禁止复用会替换桌面连接的 `/ws/desktop`。observe：实际手机V2Ray模式、安装/服务器版本、真实卡住点、Doze/OEM未验收。Flutter定向78、真实代理/前台实验1、后端49既有+4注入均通过；只证明各自覆盖。详见完整审计与施工顺序、[工单41](../cc-tasks/41-mobile-delivery-audit.md)。本次仅文档，无跨端运行行为影响。
 
 ## 2026-10-11 梦境 Flow（current / observe）
 
@@ -95,10 +95,10 @@ current：规范引用恢复、用户多行历史、常见 HTML 文本样式与�
 
 ## 2026-10-08 聊天复查（current / observe / open）
 
-current：工单 27 已修历史显示正文分叉、刷新失败状态丢失、前台 pending 不交接、HTTP 迟到错误覆盖成功、固定通知冷却和 pending 20 条静默淘汰；后端 271 修复安全失败不可重试及并发兄弟任务残留。证据与完整边界见 [根因复查](mobile/chat-handoff-2026-10-08.md)。observe：无手机连接，长回复/弱网/通知/Doze/杀进程仍 not-run。open：后台无信号依旧依赖 15 分钟系统补偿；consume 到呈现崩溃窗口、artifacts/sticker 补全；未知工具副作用不盲重跑；旧 failed 回执无阶段证据仍保守 unknown。native handoff 满载返回错误、保留后端队列，能力检查可看数量/上限及 lastBackgroundError。
+current：工单 27 已修历史显示正文分叉、刷新失败状态丢失、前台 pending 不交接、HTTP 迟到错误覆盖成功、固定通知冷却和 pending 20 条静默淘汰；后端 271 修复安全失败不可重试及并发兄弟任务残留。证据与完整边界见 根因复查。observe：无手机连接，长回复/弱网/通知/Doze/杀进程仍 not-run。open：后台无信号依旧依赖 15 分钟系统补偿；consume 到呈现崩溃窗口、artifacts/sticker 补全；未知工具副作用不盲重跑；旧 failed 回执无阶段证据仍保守 unknown。native handoff 满载返回错误、保留后端队列，能力检查可看数量/上限及 lastBackgroundError。
 ## 聊天完整性修复与剩余边界（2026-10-07，observe/open）
 
-工单 26 / 后端 267 修复引用重试、并发会话重绑、分段/富文本错配、native seen 误丢 pending 与工具分钟级排序；证据见 [完整性审计](mobile/chat-integrity-2026-10-07.md)。observe：真实手机弱网、长工具回复、前后台/Doze/杀进程；open：legacy 工具缺关联无法追溯，native consume 后呈现前崩溃无事务确认，后台 artifacts/sticker 字段仍不完整。后端进程内 request receipt 到期/重启不承诺 exactly-once；建议另做持久 receipt + claim/ack handoff 工单，不自动重新执行未知工具结果。
+工单 26 / 后端 267 修复引用重试、并发会话重绑、分段/富文本错配、native seen 误丢 pending 与工具分钟级排序；证据见 完整性审计。observe：真实手机弱网、长工具回复、前后台/Doze/杀进程；open：legacy 工具缺关联无法追溯，native consume 后呈现前崩溃无事务确认，后台 artifacts/sticker 字段仍不完整。后端进程内 request receipt 到期/重启不承诺 exactly-once；建议另做持久 receipt + claim/ack handoff 工单，不自动重新执行未知工具结果。
 
 # 已知问题与技术债
 

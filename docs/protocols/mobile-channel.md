@@ -1,6 +1,6 @@
 # Mobile Channel 协议现状
 
-> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移入 [docs/archive/mobile-channel-head-records.md](../archive/mobile-channel-head-records.md)，本篇只保留现行正文；原文逐字保留在该文件。
+> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移出，本篇只保留现行正文；移出内容曾归档于 docs/archive/mobile-channel-head-records.md，该归档件已随同日删除审计移出当前树，原文可由 git 历史找回。
 
 
 ## Brief 253.6：转写语调关联

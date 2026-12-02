@@ -26,7 +26,7 @@
 
 参考与归档（非现役规范）：
 
-- `archive/main-dart-split-plan.md`：Historical；已完成的 `lib/main.dart` 拆分计划，现行结构见 `mobile/flutter-structure.md`。
+- `archive/main-dart-split-plan.md`：Historical；已完成的 `lib/main.dart` 拆分计划，已随 2026-12-02 删除审计移出当前树（git 历史可查），现行结构见 `mobile/flutter-structure.md`。
 - `reference/push-relay-spike.md`：已封存的推送中继 Spike 结论；现行发布约定见 `protocols/relay-publish-contract.md`。
 - `reference/desktop-jsx/`：桌面端 React/JSX 视觉设计参考及其素材；仅供视觉比对，禁止将其中的组件结构、状态管理或实现逻辑复制到 Flutter/Android 源码。
 
