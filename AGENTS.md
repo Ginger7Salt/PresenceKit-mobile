@@ -36,6 +36,12 @@
 - 不修改 `Emerald-client`，它只是桌面客户端和文档组织参考。
 - 不把手机端变成记忆或人格的 single source of truth。
 
+## 实机测试保护（用户指令）
+
+- 用户手机上的原有正式应用和数据必须保留。实机测试默认使用独立的 Dev 包（`com.presencekit.mobile.dev`），不得卸载、删除、清除数据或重置原有正式包（`com.presencekit.mobile`）。
+- 禁止为解决签名冲突、降级或安装失败而自动执行 `adb uninstall`、`pm uninstall`、`pm clear`，也不得通过测试脚本或清理流程间接删除原有应用。
+- 用户明确要求更新正式包时，先核对包名、版本与历史签名，再使用 `adb install -r` 保留数据覆盖安装；失败时保留原包并报告，不得改成先卸载再安装。需要破坏性操作时，必须另外获得用户明确授权。
+
 ## 开发环境
 
 开发环境是 **Windows**（PowerShell / cmd）。命令、脚本和文档一律按 Windows 写：`.bat` / `.ps1`、PowerShell 语法；不要写 bash / Linux / macOS 专用命令（如 `rm -rf`、`export`、`.sh` 脚本）。所有路径一律相对仓库根书写，不依赖盘符或上级目录名。
