@@ -790,4 +790,44 @@ void main() {
       }
     },
   );
+
+  test(
+    'reply_to sidecar quote from history survives reconciliation onto the local send',
+    () {
+      // The remote row is what _messagesFromDay builds from a /chat-log
+      // entry carrying a structured reply_to sidecar: clean body plus the
+      // quote taken from the sidecar, not from an envelope regex.
+      final remote = [
+        ChatMessage(
+          role: 'you',
+          text: 'my reply',
+          time: '12:00',
+          dateKey: '2026-09-13',
+          requestId: 'req-sidecar',
+          quotedText: 'quoted fragment',
+          quotedLabel: 'reply',
+        ),
+        ChatMessage(
+          role: 'him',
+          text: 'answer',
+          time: '12:01',
+          dateKey: '2026-09-13',
+        ),
+      ];
+      final local = ChatMessage(
+        role: 'you',
+        text: 'my reply',
+        time: '12:00',
+        dateKey: '2026-09-13',
+        requestId: 'req-sidecar',
+      );
+      final sent = [local];
+      final merged = reconcileChatHistory(remote, [], List.of(sent), sent);
+      final mine = merged.where((m) => m.role == 'you').single;
+      expect(mine.text, 'my reply');
+      expect(mine.quotedText, 'quoted fragment');
+      expect(mine.quotedLabel, 'reply');
+      expect(sent, isEmpty);
+    },
+  );
 }

@@ -1103,6 +1103,7 @@ class ChatLogEntry {
     this.userTurnId,
     this.requestId,
     this.assistantDisplayText,
+    this.replyTo,
     this.mediaRefs = const [],
     this.artifacts = const [],
     required this.time,
@@ -1172,6 +1173,11 @@ class ChatLogEntry {
       assistantDisplayText: json['assistant_display_text'] is String
           ? historyVisibleText(json['assistant_display_text'] as String)
           : null,
+      // Structured reply_to sidecar (reply-context boundary, step 1):
+      // when present, `user` above is already the backend-projected clean
+      // body and history display takes the quote from this sidecar
+      // instead of regex-stripping envelopes out of the body.
+      replyTo: HistoryReplyTo.tryParse(json['reply_to']),
       mediaRefs: rawRefs is List
           ? rawRefs
                 .whereType<Map>()
@@ -1200,6 +1206,11 @@ class ChatLogEntry {
   final String? userTurnId;
   final String? requestId;
   final String? assistantDisplayText;
+
+  /// Backend-projected structured quote for this entry's user row, or
+  /// null for payloads that predate the sidecar (display then falls back
+  /// to legacy envelope recovery on [user]).
+  final HistoryReplyTo? replyTo;
   final List<ChatMediaRef> mediaRefs;
   final List<ChatArtifact> artifacts;
   final bool legacyUserOnly;

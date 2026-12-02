@@ -2725,9 +2725,18 @@ class ChatController extends ChangeNotifier {
                     _restoredUnknownRequestIds.contains(entry.requestId))))
           ChatMessage(
             role: 'you',
-            text: historyUserDisplay(entry.user).text,
-            quotedText: historyUserDisplay(entry.user).quote,
-            quotedLabel: historyUserDisplay(entry.user).quote == null
+            // Sidecar first (reply-context boundary, step 1): a projected
+            // reply_to means the body is already clean and the quote comes
+            // from structured data; the envelope regex is only a fallback
+            // for pre-sidecar payloads.
+            text: historyUserDisplayResolved(entry.user, entry.replyTo).text,
+            quotedText: historyUserDisplayResolved(
+              entry.user,
+              entry.replyTo,
+            ).quote,
+            quotedLabel:
+                historyUserDisplayResolved(entry.user, entry.replyTo).quote ==
+                    null
                 ? null
                 : 'reply',
             time: entry.time,

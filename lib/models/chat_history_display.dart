@@ -1,3 +1,82 @@
+/// Structured `reply_to` sidecar projected by the backend on /chat-log
+/// entries (reply-context boundary, step 1). The backend owns anchor
+/// verification and strips legacy envelopes from the projected body; the
+/// client only renders what the sidecar carries and never re-derives
+/// authorship or context from body text.
+class HistoryReplyTo {
+  const HistoryReplyTo({
+    required this.text,
+    this.timestamp,
+    this.messageId,
+    this.author,
+    required this.verificationStatus,
+  });
+
+  /// Lenient parse: anything that is not a map carrying at least one known
+  /// key is treated as "no sidecar", so older or malformed payloads fall
+  /// back to the regex recovery in [historyUserDisplay].
+  static HistoryReplyTo? tryParse(Object? raw) {
+    if (raw is! Map) return null;
+    const knownKeys = {
+      'text',
+      'ts',
+      'message_id',
+      'author',
+      'verification_status',
+    };
+    if (!raw.keys.any(knownKeys.contains)) return null;
+    final ts = raw['ts'];
+    return HistoryReplyTo(
+      text: (raw['text'] ?? '').toString(),
+      timestamp: ts is num
+          ? DateTime.fromMillisecondsSinceEpoch((ts * 1000).round())
+          : null,
+      messageId: raw['message_id']?.toString(),
+      author: raw['author']?.toString(),
+      verificationStatus:
+          (raw['verification_status'] ?? 'unverified').toString(),
+    );
+  }
+
+  /// The quoted fragment as restored by the backend (empty when the
+  /// anchor could not be expanded).
+  final String text;
+
+  final DateTime? timestamp;
+  final String? messageId;
+
+  /// Backend-declared author: 'user' or 'assistant'. Display does not
+  /// branch on it; it is carried for parity with the wire contract.
+  final String? author;
+
+  /// 'verified' | 'unverified' | 'unavailable'.
+  final String verificationStatus;
+
+  bool get isUnavailable => verificationStatus == 'unavailable';
+
+  /// Quote text safe to render on a quote card. An unavailable anchor has
+  /// no trustworthy fragment, so nothing is quoted: the bubble renders as
+  /// a plain message rather than hanging a placeholder card, keeping the
+  /// projected clean body the only thing on screen.
+  String? get displayQuote => isUnavailable || text.isEmpty ? null : text;
+}
+
+/// Resolve the visible body and quote for a history user row.
+///
+/// When the backend projected a [HistoryReplyTo] sidecar, the body is
+/// already clean text: use it verbatim and take the quote from the
+/// sidecar — the envelope regex never runs, so future backend variants
+/// cannot leak guard text into the bubble. Without a sidecar, fall back
+/// to the legacy regex recovery in [historyUserDisplay] for payloads
+/// that predate the sidecar.
+({String text, String? quote}) historyUserDisplayResolved(
+  String raw,
+  HistoryReplyTo? sidecar,
+) {
+  if (sidecar == null) return historyUserDisplay(raw);
+  return (text: raw, quote: sidecar.displayQuote);
+}
+
 /// Recover display-only quotes from known, anchored server reply envelopes.
 ({String text, String? quote}) historyUserDisplay(String raw) {
   final current = RegExp(

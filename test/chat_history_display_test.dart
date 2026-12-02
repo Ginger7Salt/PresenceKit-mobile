@@ -97,6 +97,83 @@ void main() {
       }
     },
   );
+  group('reply_to sidecar (reply-context boundary, step 1)', () {
+    test('entry parses the structured sidecar', () {
+      final entry = ChatLogEntry.fromJson({
+        'time': '12:00',
+        'user': 'my reply',
+        'assistant': 'answer',
+        'reply_to': {
+          'text': 'the quoted bit',
+          'ts': 1791523200,
+          'message_id': 'turn-1:assistant',
+          'author': 'assistant',
+          'verification_status': 'verified',
+        },
+      });
+      expect(entry.user, 'my reply');
+      final sidecar = entry.replyTo;
+      expect(sidecar, isNotNull);
+      expect(sidecar!.text, 'the quoted bit');
+      expect(sidecar.messageId, 'turn-1:assistant');
+      expect(sidecar.author, 'assistant');
+      expect(sidecar.verificationStatus, 'verified');
+      expect(
+        sidecar.timestamp,
+        DateTime.fromMillisecondsSinceEpoch(1791523200000),
+      );
+    });
+
+    test('verified sidecar supplies the quote; body is used verbatim', () {
+      final sidecar = HistoryReplyTo.tryParse({
+        'text': 'quoted fragment',
+        'verification_status': 'verified',
+      });
+      // Even a body that merely looks like an envelope is left untouched:
+      // with a sidecar the regex recovery must not run at all.
+      const body = '用户引用的消息锚点不可核验（可能已裁剪或不属于当前对话），请勿猜测作者、时间或上下文：discuss';
+      final display = historyUserDisplayResolved(body, sidecar);
+      expect(display.text, body);
+      expect(display.quote, 'quoted fragment');
+    });
+
+    test('unverified sidecar still renders the client-provided fragment', () {
+      final sidecar = HistoryReplyTo.tryParse({
+        'text': 'old fragment',
+        'verification_status': 'unverified',
+      });
+      final display = historyUserDisplayResolved('my reply', sidecar);
+      expect(display, (text: 'my reply', quote: 'old fragment'));
+    });
+
+    test('unavailable sidecar hangs no quote card; body stays clean', () {
+      final entry = ChatLogEntry.fromJson({
+        'time': '12:00',
+        'user': 'my reply',
+        'assistant': '',
+        'reply_to': {'text': '', 'verification_status': 'unavailable'},
+      });
+      expect(entry.replyTo, isNotNull);
+      expect(entry.replyTo!.isUnavailable, isTrue);
+      final display = historyUserDisplayResolved(entry.user, entry.replyTo);
+      expect(display, (text: 'my reply', quote: null));
+    });
+
+    test('missing or malformed sidecar falls back to envelope recovery', () {
+      expect(HistoryReplyTo.tryParse(null), isNull);
+      expect(HistoryReplyTo.tryParse('junk'), isNull);
+      expect(HistoryReplyTo.tryParse(const <String, dynamic>{}), isNull);
+      final entry = ChatLogEntry.fromJson({
+        'time': '12:00',
+        'user': '用户回复了你今天 12:00发送的这条消息「hello」：yes',
+        'assistant': '',
+        'reply_to': 'not-a-map',
+      });
+      expect(entry.replyTo, isNull);
+      final display = historyUserDisplayResolved(entry.user, entry.replyTo);
+      expect(display, (text: 'yes', quote: 'hello'));
+    });
+  });
   test('legacy envelope recovers without interpreting ordinary quotes', () {
     expect(historyUserDisplay('用户回复了你今天 12:00发送的这条消息「hello」：yes'), (
       text: 'yes',
