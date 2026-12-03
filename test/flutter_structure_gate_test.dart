@@ -11,10 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 // in the same change that shrinks its file; never raise one.
 const Map<String, int> _lineCaps = <String, int>{
   // Work-order monoliths (measured 2026-12-03).
-  'lib/controllers/chat_controller.dart': 2975,
+  'lib/controllers/chat_controller.dart': 2904,
   'lib/widgets/chat_widgets.dart': 2282,
   'lib/models/app_models.dart': 2198,
-  'lib/services/backend_client.dart': 1958,
+  'lib/services/backend_client.dart': 318,
   'lib/widgets/capability_widgets.dart': 1841,
   // Measured 1497: tighter than the legacy 1499 guard in
   // app_shell_structure_test.dart, which stays in force as well.
