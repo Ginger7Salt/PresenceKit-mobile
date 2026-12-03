@@ -13,13 +13,13 @@ const Map<String, int> _lineCaps = <String, int>{
   // Work-order monoliths (measured 2026-12-03).
   'lib/controllers/chat_controller.dart': 2904,
   'lib/widgets/chat_widgets.dart': 2282,
-  'lib/models/app_models.dart': 2198,
+  'lib/models/app_models.dart': 10,
   'lib/services/backend_client.dart': 318,
   'lib/widgets/capability_widgets.dart': 1841,
   // Measured 1497: tighter than the legacy 1499 guard in
   // app_shell_structure_test.dart, which stays in force as well.
   'lib/pages/app_shell.dart': 1497,
-  'lib/services/app_settings_store.dart': 1346,
+  'lib/services/app_settings_store.dart': 32,
   'lib/widgets/life_records_widgets.dart': 1063,
   'android/app/src/main/kotlin/com/presencekit/mobile/MainActivity.kt': 1407,
   'android/app/src/main/kotlin/com/presencekit/mobile/MobileNotificationService.kt':
