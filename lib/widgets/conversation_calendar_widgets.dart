@@ -1,10 +1,9 @@
-import 'dart:math' as math;
+import 'calendar_summary_widgets.dart';
 import 'package:flutter/material.dart';
 import '../controllers/conversation_calendar_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/app_models.dart';
-import '../models/conversation_calendar.dart';
-import '../services/backend_client.dart';
+
 import 'common_widgets.dart';
 import 'conversation_presentation.dart';
 import '../models/ui_layout.dart';
@@ -74,7 +73,7 @@ class ConversationCalendarPage extends StatefulWidget {
     required this.name,
     this.characterId,
     this.sessionId,
-    required this.backend,
+    required this.createController,
     required this.token,
     required this.onBack,
   });
@@ -82,7 +81,7 @@ class ConversationCalendarPage extends StatefulWidget {
   final String palette, name, token;
   final String? characterId;
   final String? sessionId;
-  final BackendClient backend;
+  final ConversationCalendarController Function() createController;
   final VoidCallback onBack;
   @override
   State<ConversationCalendarPage> createState() =>
@@ -90,12 +89,7 @@ class ConversationCalendarPage extends StatefulWidget {
 }
 
 class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
-  late final controller = ConversationCalendarController(
-    backend: () => widget.backend,
-    token: () => widget.token,
-    character: () => widget.characterId,
-    sessionId: () => widget.sessionId,
-  );
+  late final controller = widget.createController();
   @override
   void initState() {
     super.initState();
@@ -105,7 +99,7 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
   @override
   void didUpdateWidget(covariant ConversationCalendarPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.backend != widget.backend ||
+    if (oldWidget.createController != widget.createController ||
         oldWidget.token != widget.token ||
         oldWidget.name != widget.name ||
         oldWidget.characterId != widget.characterId ||
@@ -123,8 +117,11 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
   @override
   Widget build(BuildContext context) {
     final c = widget.c;
-    final paper = ConversationPresentation.dailyOf(context) == DailyLayout.letter;
-    final accent = paper ? c.character : calendarColors[widget.palette] ?? calendarColors['jade']!;
+    final paper =
+        ConversationPresentation.dailyOf(context) == DailyLayout.letter;
+    final accent = paper
+        ? c.character
+        : calendarColors[widget.palette] ?? calendarColors['jade']!;
     final dark = c.surface.computeLuminance() < .4;
     final scheme = ColorScheme.fromSeed(
       seedColor: accent,
@@ -133,11 +130,20 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
       onSurface: c.ink1,
     );
     return Theme(
-      data: ThemeData(useMaterial3: true, colorScheme: scheme,
+      data: ThemeData(
+        useMaterial3: true,
+        colorScheme: scheme,
         fontFamily: paper ? referenceSerifFamily : null,
-        segmentedButtonTheme: paper ? SegmentedButtonThemeData(style: ButtonStyle(
-          shape: WidgetStateProperty.all(const RoundedRectangleBorder()),
-        )) : null),
+        segmentedButtonTheme: paper
+            ? SegmentedButtonThemeData(
+                style: ButtonStyle(
+                  shape: WidgetStateProperty.all(
+                    const RoundedRectangleBorder(),
+                  ),
+                ),
+              )
+            : null,
+      ),
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
@@ -151,13 +157,14 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
           ];
           return Column(
             children: [
-              if (!paper) PageHeader(
-                c: c,
-                title: l.calendarTitle,
-                trailing: '',
-                eyebrow: widget.name,
-                onBack: widget.onBack,
-              ),
+              if (!paper)
+                PageHeader(
+                  c: c,
+                  title: l.calendarTitle,
+                  trailing: '',
+                  eyebrow: widget.name,
+                  onBack: widget.onBack,
+                ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () => controller.load(),
@@ -165,53 +172,59 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(20),
                     children: [
-                      if (paper) LetterUsageSummary(c: c, name: widget.name,
-                        streak: controller.streak, lowerBound: controller.streakLowerBound)
-                      else Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Color.alphaBlend(
-                                accent.withValues(alpha: dark ? .3 : .15),
-                                c.surface,
+                      if (paper)
+                        LetterUsageSummary(
+                          c: c,
+                          name: widget.name,
+                          streak: controller.streak,
+                          lowerBound: controller.streakLowerBound,
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(22),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color.alphaBlend(
+                                  accent.withValues(alpha: dark ? .3 : .15),
+                                  c.surface,
+                                ),
+                                c.surfaceSoft,
+                              ],
+                            ),
+                            border: Border.all(
+                              color: accent.withValues(alpha: .25),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.auto_awesome_outlined,
+                                color: scheme.primary,
+                                size: 25,
                               ),
-                              c.surfaceSoft,
+                              const SizedBox(height: 16),
+                              Text(
+                                controller.streak == null
+                                    ? l.calendarTogether(widget.name)
+                                    : l.calendarStreak(
+                                        widget.name,
+                                        '${controller.streakLowerBound ? '≥ ' : ''}${controller.streak}',
+                                      ),
+                                style: serif(c, 24, weight: FontWeight.w500),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                l.calendarStreakHelp,
+                                style: TextStyle(color: c.ink2, height: 1.5),
+                              ),
                             ],
                           ),
-                          border: Border.all(
-                            color: accent.withValues(alpha: .25),
-                          ),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome_outlined,
-                              color: scheme.primary,
-                              size: 25,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              controller.streak == null
-                                  ? l.calendarTogether(widget.name)
-                                  : l.calendarStreak(
-                                      widget.name,
-                                      '${controller.streakLowerBound ? '≥ ' : ''}${controller.streak}',
-                                    ),
-                              style: serif(c, 24, weight: FontWeight.w500),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              l.calendarStreakHelp,
-                              style: TextStyle(color: c.ink2, height: 1.5),
-                            ),
-                          ],
-                        ),
-                      ),
                       const SizedBox(height: 22),
                       SegmentedButton<String>(
                         segments: [
@@ -285,7 +298,7 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
                         ),
                       ],
                       if (data != null) ...[
-                        _Heatmap(
+                        CalendarHeatmap(
                           c: c,
                           accent: accent,
                           data: data,
@@ -320,7 +333,7 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
                                         style: TextStyle(color: c.ink2),
                                       ),
                                       const SizedBox(height: 20),
-                                      _Metrics(
+                                      CalendarMetrics(
                                         c: c,
                                         accent: scheme.primary,
                                         value: day.value,
@@ -360,7 +373,7 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
                         const SizedBox(height: 20),
                         Text(l.calendarPeriodTotals, style: serif(c, 17)),
                         const SizedBox(height: 10),
-                        _Metrics(
+                        CalendarMetrics(
                           c: c,
                           accent: scheme.primary,
                           value: data.total,
@@ -379,7 +392,9 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: c.surfaceSoft,
-                              borderRadius: BorderRadius.circular(paper ? 0 : 16),
+                              borderRadius: BorderRadius.circular(
+                                paper ? 0 : 16,
+                              ),
                               border: Border.all(
                                 color: accent.withValues(alpha: .4),
                               ),
@@ -411,7 +426,7 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
                                   style: TextStyle(color: c.ink2, height: 1.5),
                                 ),
                                 const SizedBox(height: 16),
-                                _Metrics(
+                                CalendarMetrics(
                                   c: c,
                                   accent: scheme.primary,
                                   value: day.value,
@@ -439,248 +454,6 @@ class _ConversationCalendarPageState extends State<ConversationCalendarPage> {
           );
         },
       ),
-    );
-  }
-}
-
-class _Metrics extends StatelessWidget {
-  const _Metrics({
-    required this.c,
-    required this.accent,
-    required this.value,
-    this.details = false,
-  });
-  final YxPalette c;
-  final Color accent;
-  final int? Function(String) value;
-  final bool details;
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final paper = ConversationPresentation.dailyOf(context) == DailyLayout.letter;
-    final labels = {
-      'chat_rounds': l.calendarRounds,
-      'total_tokens': l.calendarTokens,
-      'tool_calls': l.calendarTools,
-      'image_views': l.calendarImages,
-      if (details) ...{
-        'input_tokens': l.calendarInput,
-        'output_tokens': l.calendarOutput,
-        'model_calls': l.calendarModels,
-        'usage_missing_calls': l.calendarMissing,
-      },
-    };
-    return LayoutBuilder(
-      builder: (context, constraints) => Wrap(
-        spacing: 12,
-        runSpacing: 16,
-        children: [
-          for (final entry in labels.entries)
-            SizedBox(
-              width: (constraints.maxWidth - 12) / 2,
-              child: Container(
-                padding: paper ? const EdgeInsets.all(12) : EdgeInsets.zero,
-                decoration: paper ? BoxDecoration(color: c.surfaceSoft,
-                  border: Border(bottom: BorderSide(color: c.surfaceEdge))) : null,
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value(entry.key)?.toString() ?? '—',
-                    style: paper ? referenceSerif(c, 27, color: accent) : TextStyle(
-                      color: accent,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    entry.value,
-                    style: TextStyle(color: c.ink2, fontSize: 12),
-                  ),
-                ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Heatmap extends StatelessWidget {
-  const _Heatmap({
-    required this.c,
-    required this.accent,
-    required this.data,
-    required this.period,
-    required this.selected,
-    required this.onSelect,
-  });
-  final YxPalette c;
-  final Color accent;
-  final ConversationCalendar data;
-  final String period;
-  final String? selected;
-  final ValueChanged<ConversationDay> onSelect;
-  @override
-  Widget build(BuildContext context) {
-    final peak = data.days.fold<int>(1, (n, d) => math.max(n, d.rounds ?? 0));
-    Widget cell(ConversationDay day, {bool compact = false}) {
-      final count = day.rounds;
-      final future = day.coverage == 'future';
-      final unknown = count == null && !future;
-      final strength = count == null || count == 0
-          ? 0.0
-          : .25 + .75 * math.sqrt(count / peak);
-      final fill = Color.lerp(c.surfaceSoft, accent, strength)!;
-      final ink = fill.computeLuminance() > .4 ? Colors.black87 : Colors.white;
-      return Semantics(
-        button: !future,
-        selected: selected == day.date,
-        label:
-            '${day.date}, ${context.l10n.calendarRounds}: ${count ?? context.l10n.calendarUnknown}',
-        child: Tooltip(
-          message: '${day.date} · ${count ?? '—'}',
-          child: InkWell(
-            onTap: future ? null : () => onSelect(day),
-            borderRadius: BorderRadius.circular(compact ? 3 : 9),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: future ? c.surface : fill,
-                borderRadius: BorderRadius.circular(compact ? 3 : 9),
-                border: Border.all(
-                  color: selected == day.date
-                      ? c.ink1
-                      : unknown
-                      ? c.ink3
-                      : c.surfaceEdge,
-                  width: selected == day.date ? 2 : 1,
-                ),
-              ),
-              child: compact
-                  ? (unknown
-                        ? Text(
-                            '·',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: c.ink2, fontSize: 10),
-                          )
-                        : null)
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${DateTime.parse(day.date).day}',
-                          style: TextStyle(
-                            color: future ? c.ink3 : ink,
-                            fontSize: 13,
-                          ),
-                        ),
-                        if (period == 'day' || period == 'week')
-                          Text(
-                            count?.toString() ?? '—',
-                            style: TextStyle(color: ink, fontSize: 11),
-                          ),
-                        if (unknown)
-                          Text('—', style: TextStyle(color: ink, fontSize: 9)),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    Widget month(List<ConversationDay> days, {bool compact = false}) {
-      if (days.isEmpty) return const SizedBox.shrink();
-      final offset = DateTime.parse(days.first.date).weekday - 1;
-      final gap = compact ? 3.0 : 5.0;
-      final cells = <Widget>[
-        for (var i = 0; i < offset; i++) const SizedBox.shrink(),
-        for (final day in days) cell(day, compact: compact),
-      ];
-      final rows = <Widget>[];
-      for (var i = 0; i < cells.length; i += 7) {
-        rows.add(
-          Padding(
-            padding: EdgeInsets.only(bottom: i + 7 < cells.length ? gap : 0),
-            child: Row(
-              children: [
-                for (var j = 0; j < 7; j++) ...[
-                  if (j > 0) SizedBox(width: gap),
-                  Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: i + j < cells.length
-                          ? cells[i + j]
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      }
-      return Column(children: rows);
-    }
-
-    if (period == 'year') {
-      return LayoutBuilder(
-        builder: (context, constraints) => Wrap(
-          spacing: 16,
-          runSpacing: 18,
-          children: [
-            for (var m = 1; m <= 12; m++)
-              SizedBox(
-                width: (constraints.maxWidth - 16) / 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      MaterialLocalizations.of(context).formatMonthYear(
-                        DateTime(DateTime.parse(data.start).year, m),
-                      ),
-                      style: mono(c, 11),
-                    ),
-                    const SizedBox(height: 6),
-                    month(
-                      data.days
-                          .where((d) => DateTime.parse(d.date).month == m)
-                          .toList(),
-                      compact: true,
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
-    }
-    if (period == 'day') {
-      return SizedBox(height: 100, child: cell(data.days.first));
-    }
-    final weekdays = MaterialLocalizations.of(context).narrowWeekdays;
-    return Column(
-      children: [
-        Row(
-          children: [
-            for (var i = 1; i <= 7; i++)
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    weekdays[i % 7],
-                    textAlign: TextAlign.center,
-                    style: mono(c, 11),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        month(data.days),
-      ],
     );
   }
 }

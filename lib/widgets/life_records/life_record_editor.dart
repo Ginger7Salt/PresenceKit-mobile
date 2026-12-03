@@ -6,15 +6,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../controllers/life_records_controller.dart';
-import '../../services/app_settings_store.dart';
 import '../../l10n/l10n.dart';
-import '../../models/app_models.dart';
 import '../../models/life_record.dart';
-import '../common_widgets.dart';
-import '../../controllers/finance_controller.dart';
-import '../finance_widgets.dart';
 import 'life_records_common.dart';
 
 class LifeRecordEditor extends StatefulWidget {

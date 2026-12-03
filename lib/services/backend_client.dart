@@ -1,53 +1,11 @@
-import '../models/conversation_calendar.dart';
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../models/app_models.dart'
     show
-        ActivityChatResult,
-        ActivityCurrentState,
-        BackendActiveCharacter,
-        BackendChatResponse,
-        BackendDiagnostics,
-        BackendDreamSettingsSummary,
-        BackendPhoneControlStatus,
-        BackendStatusSummary,
-        BehaviorDecisionStatus,
-        ChatLogDates,
-        ChatLogDay,
-        ChessState,
-        DiaryDetail,
-        DiaryListItem,
-        DreamChatResponse,
-        DreamSeedState,
-        DreamSettings,
-        DreamState,
-        DreamStats,
-        DreamWakeResult,
-        GardenState,
-        GomokuState,
-        JailbreakEntry,
-        LoreEntry,
-        MobileActivationResult,
-        MobilePollResult,
-        MoodStateSnapshot,
-        PhoneControlDebugResult,
-        PromptAssets,
-        PromptAssetOption,
-        ReplyTarget,
-        ReadingLibraryBook,
-        ReadingPageResult,
-        ReadingState;
+        BackendActiveCharacter, BackendDiagnostics, BackendDreamSettingsSummary, BackendPhoneControlStatus, BackendStatusSummary, BehaviorDecisionStatus, PhoneControlDebugResult;
 import '../models/screen_context.dart';
-import '../models/session_scope.dart';
-import 'app_settings_store.dart';
-import 'http_request_budget.dart';
-import 'mobile_realtime_socket.dart';
 import 'api/activity_api.dart';
 import 'api/backend_transport.dart';
 import 'api/chat_api.dart';
@@ -65,7 +23,11 @@ export 'api/backend_transport.dart';
 /// in below. The public API of this class is unchanged. Diagnostics,
 /// behaviour-test and screen-context push endpoints stay in this file.
 class BackendClient extends BackendTransportCore
-    with BackendChatApi, BackendDreamApi, BackendActivityApi, BackendSettingsApi {
+    with
+        BackendChatApi,
+        BackendDreamApi,
+        BackendActivityApi,
+        BackendSettingsApi {
   BackendClient({
     required super.baseUrl,
     required super.settingsStore,
@@ -314,5 +276,5 @@ class BackendClient extends BackendTransportCore
 
   @visibleForTesting
   static String debugExtractError(String body, int statusCode) =>
-      extractErrorInternal(body, statusCode);
+      BackendTransportCore.extractErrorInternal(body, statusCode);
 }

@@ -121,7 +121,7 @@ class PhoneControlService : Service() {
         while (step <= MAX_STEPS) {
             if (cancelRequested) return LoopOutcome("已取消", "你取消了这次操作")
 
-            val observation = YexuanAccessibilityService.capturePhoneControlObservation()
+            val observation = CompanionAccessibilityService.capturePhoneControlObservation()
                 ?: return LoopOutcome("任务已停止", "读取屏幕失败，已停止")
 
             val response = try {
@@ -161,17 +161,17 @@ class PhoneControlService : Service() {
 
     private fun executeAction(
         action: JSONObject,
-        observation: YexuanAccessibilityService.PhoneControlObservation,
+        observation: CompanionAccessibilityService.PhoneControlObservation,
     ): String {
         return when (action.optString("type")) {
             "tap" -> {
                 val ratio = ratioForAction(action, observation) ?: return "no_target"
-                if (YexuanAccessibilityService.performTapAtRatio(ratio.first, ratio.second)) "ok" else "failed"
+                if (CompanionAccessibilityService.performTapAtRatio(ratio.first, ratio.second)) "ok" else "failed"
             }
             "type" -> {
                 val ratio = ratioForAction(action, observation) ?: return "no_target"
                 val text = action.optString("text")
-                if (YexuanAccessibilityService.performTypeAtRatio(ratio.first, ratio.second, text)) {
+                if (CompanionAccessibilityService.performTypeAtRatio(ratio.first, ratio.second, text)) {
                     "ok"
                 } else {
                     "failed"
@@ -179,7 +179,7 @@ class PhoneControlService : Service() {
             }
             "scroll" -> {
                 val direction = action.optString("direction", "down")
-                if (YexuanAccessibilityService.performScroll(direction)) "ok" else "failed"
+                if (CompanionAccessibilityService.performScroll(direction)) "ok" else "failed"
             }
             else -> "unsupported_action_type"
         }
@@ -189,7 +189,7 @@ class PhoneControlService : Service() {
     // 时退化为协议里的 target_point（0~1 比例坐标），与后端契约一致。
     private fun ratioForAction(
         action: JSONObject,
-        observation: YexuanAccessibilityService.PhoneControlObservation,
+        observation: CompanionAccessibilityService.PhoneControlObservation,
     ): Pair<Float, Float>? {
         val nodeId = action.optString("target_node_id")
         if (nodeId.isNotBlank()) {
@@ -212,7 +212,7 @@ class PhoneControlService : Service() {
         token: String,
         taskId: String,
         step: Int,
-        observation: YexuanAccessibilityService.PhoneControlObservation,
+        observation: CompanionAccessibilityService.PhoneControlObservation,
         lastAction: JSONObject?,
         lastActionResult: String?,
     ): JSONObject {

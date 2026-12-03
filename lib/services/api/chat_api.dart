@@ -2,50 +2,12 @@ import '../../models/conversation_calendar.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
-
-import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../models/app_models.dart'
     show
-        ActivityChatResult,
-        ActivityCurrentState,
-        BackendActiveCharacter,
-        BackendChatResponse,
-        BackendDiagnostics,
-        BackendDreamSettingsSummary,
-        BackendPhoneControlStatus,
-        BackendStatusSummary,
-        BehaviorDecisionStatus,
-        ChatLogDates,
-        ChatLogDay,
-        ChessState,
-        DiaryDetail,
-        DiaryListItem,
-        DreamChatResponse,
-        DreamSeedState,
-        DreamSettings,
-        DreamState,
-        DreamStats,
-        DreamWakeResult,
-        GardenState,
-        GomokuState,
-        JailbreakEntry,
-        LoreEntry,
-        MobileActivationResult,
-        MobilePollResult,
-        MoodStateSnapshot,
-        PhoneControlDebugResult,
-        PromptAssets,
-        PromptAssetOption,
-        ReplyTarget,
-        ReadingLibraryBook,
-        ReadingPageResult,
-        ReadingState;
+        BackendChatResponse, ChatLogDates, ChatLogDay, MobileActivationResult, MobilePollResult, ReplyTarget;
 import '../../models/screen_context.dart';
-import '../../models/session_scope.dart';
-import '../app_settings_store.dart';
 import '../http_request_budget.dart';
 import '../mobile_realtime_socket.dart';
 import 'backend_transport.dart';
@@ -195,7 +157,10 @@ mixin BackendChatApi on BackendTransportCore {
         throw BackendException(
           response.statusCode == 404
               ? '文件已不存在或已过期'
-              : extractErrorInternal(text, response.statusCode),
+              : BackendTransportCore.extractErrorInternal(
+                  text,
+                  response.statusCode,
+                ),
           statusCode: response.statusCode,
         );
       }
@@ -247,7 +212,7 @@ mixin BackendChatApi on BackendTransportCore {
       if (response.statusCode < 200 || response.statusCode >= 300) {
         final text = utf8.decode(bytes, allowMalformed: true);
         throw BackendException(
-          extractErrorInternal(text, response.statusCode),
+          BackendTransportCore.extractErrorInternal(text, response.statusCode),
           statusCode: response.statusCode,
         );
       }
@@ -266,7 +231,11 @@ mixin BackendChatApi on BackendTransportCore {
   Future<Map<String, dynamic>> conversationState({
     required String token,
     required String sessionId,
-  }) => requestInternal('/conversation/state', token: token, sessionId: sessionId);
+  }) => requestInternal(
+    '/conversation/state',
+    token: token,
+    sessionId: sessionId,
+  );
 
   Future<Map<String, dynamic>> conversationAction(
     String action,
@@ -322,7 +291,7 @@ mixin BackendChatApi on BackendTransportCore {
 
   static String _legacyCharQuery(String? sessionId, String? characterId) {
     if (sessionId != null && sessionId.trim().isNotEmpty) return '';
-    return charQueryInternal(characterId);
+    return BackendTransportCore.charQueryInternal(characterId);
   }
 
   Future<MobileActivationResult> activateMobile({required String token}) async {
@@ -513,7 +482,7 @@ mixin BackendChatApi on BackendTransportCore {
         request.add(
           utf8.encode(
             '--$boundary\r\n'
-            'Content-Disposition: form-data; name="files"; filename="${multipartEscapeInternal(file.name)}"\r\n'
+            'Content-Disposition: form-data; name="files"; filename="${BackendTransportCore.multipartEscapeInternal(file.name)}"\r\n'
             'Content-Type: ${_contentTypeForFile(file.name)}\r\n\r\n',
           ),
         );
@@ -528,7 +497,7 @@ mixin BackendChatApi on BackendTransportCore {
           response.statusCode < 200 ||
           response.statusCode >= 300) {
         throw BackendException(
-          extractErrorInternal(body, response.statusCode),
+          BackendTransportCore.extractErrorInternal(body, response.statusCode),
           statusCode: response.statusCode,
         );
       }

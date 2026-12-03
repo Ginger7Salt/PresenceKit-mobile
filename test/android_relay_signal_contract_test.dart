@@ -3,14 +3,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+String _nativeSources({bool activity = false}) {
+  const root = 'android/app/src/main/kotlin/com/presencekit/mobile/';
+  final names = activity ? ['MainActivity.kt', 'NativeActivityRuntime.kt', 'NativeDevicePermissions.kt', 'ConnectionSettingsMethods.kt', 'ProfileSettingsMethods.kt', 'CapabilitySettingsMethods.kt', 'AppearanceSettingsMethods.kt'] : ['MobileNotificationService.kt', 'MobileRelayConsumer.kt', 'MobileBackgroundPolling.kt', 'MobileBackgroundTransport.kt', 'MobileNotificationPresenter.kt'];
+  return names.map((name) => File('$root$name').readAsStringSync()).join('\n');
+}
+
 void main() {
   test('background service status queries the live service lifecycle flag', () {
-    final activitySource = File(
-      'android/app/src/main/kotlin/com/presencekit/mobile/MainActivity.kt',
-    ).readAsStringSync();
-    final serviceSource = File(
-      'android/app/src/main/kotlin/com/presencekit/mobile/MobileNotificationService.kt',
-    ).readAsStringSync();
+    final activitySource = _nativeSources(activity: true);
+    final serviceSource = _nativeSources();
 
     expect(
       activitySource,
@@ -30,10 +32,7 @@ void main() {
     expect(serviceSource, contains('isServiceRunning = false'));
   });
 
-  final serviceSource = File(
-    'android/app/src/main/kotlin/com/presencekit/mobile/'
-    'MobileNotificationService.kt',
-  ).readAsStringSync();
+  final serviceSource = _nativeSources();
 
   test('relay event routes to poll instead of direct delivery', () {
     final signal = jsonEncode({
@@ -94,11 +93,11 @@ void main() {
   test('relay uses bounded fallback plus connected-socket safety polls', () {
     expect(
       serviceSource,
-      contains('private val relayFallbackThresholdMs = 60_000L'),
+      contains('internal val relayFallbackThresholdMs = 60_000L'),
     );
     expect(
       serviceSource,
-      contains('private val supplementalPollIntervalMs = 15 * 60 * 1000L'),
+      contains('internal val supplementalPollIntervalMs = 15 * 60 * 1000L'),
     );
     expect(serviceSource, contains('runConnectedSafetyPoll()'));
     expect(
@@ -108,11 +107,9 @@ void main() {
   });
 
   test('notification open is marked for a Flutter catch-up', () {
-    final activitySource = File(
-      'android/app/src/main/kotlin/com/presencekit/mobile/MainActivity.kt',
-    ).readAsStringSync();
+    final activitySource = _nativeSources(activity: true);
 
-    expect(serviceSource, contains('action = openLatestMessageAction'));
+    expect(serviceSource, contains('action = MobileNotificationService.openLatestMessageAction'));
     expect(
       activitySource,
       contains('MobileNotificationService.openLatestMessageAction'),

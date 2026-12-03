@@ -397,7 +397,7 @@ class FloatingBubbleService : Service() {
         for (packageName in packages) {
             val intent = packageManager.getLaunchIntentForPackage(packageName)
             if (intent != null) {
-                YexuanAccessibilityService.requestOpenCart(target)
+                CompanionAccessibilityService.requestOpenCart(target)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
                 return

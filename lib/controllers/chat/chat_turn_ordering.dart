@@ -34,9 +34,17 @@ List<ChatMessage> orderRowsByTurnGroups(
   }
 
   final anchors = <String, DateTime>{};
+  // Only explicit tool lineage requires a causal group. Without such a link,
+  // retain each row's server epoch so unrelated tools can stay between a user
+  // message and its later reply without inventing a turn association.
+  final toolGroups = input
+      .where((row) => row.role == 'tool')
+      .map(groupKey)
+      .whereType<String>()
+      .toSet();
   for (final row in input) {
     final turn = groupKey(row);
-    if (turn == null) continue;
+    if (turn == null || !toolGroups.contains(turn)) continue;
     final value = clock(row);
     final current = anchors[turn];
     if (current == null || value.isBefore(current)) anchors[turn] = value;

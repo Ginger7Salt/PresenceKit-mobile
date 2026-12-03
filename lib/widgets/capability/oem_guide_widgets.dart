@@ -2,23 +2,17 @@
 // bodies are verbatim; four sheet-internal private widgets were renamed
 // public because Dart privates cannot cross libraries.
 
-import 'dart:async';
 import 'package:flutter/material.dart';
-import '../screen_observation_settings.dart';
-import '../fcm_push_settings.dart';
-import '../ambient_permissions.dart';
-import '../phone_ambient_settings.dart';
-import '../settings_editor_widgets.dart';
-import '../../app_constants.dart';
 import '../../models/app_models.dart';
-import '../../models/background_status.dart';
-import '../../models/capability_status.dart';
 import '../../l10n/l10n.dart';
-import '../../models/screen_context.dart';
 import '../../widgets/common_widgets.dart';
 
 class OemBackgroundGuide extends StatelessWidget {
-  const OemBackgroundGuide({required this.c, required this.appDisplayName});
+  const OemBackgroundGuide({
+    super.key,
+    required this.c,
+    required this.appDisplayName,
+  });
 
   final YxPalette c;
   final String appDisplayName;

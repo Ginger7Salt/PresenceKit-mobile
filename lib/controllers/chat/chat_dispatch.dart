@@ -1,0 +1,394 @@
+import 'dart:async';
+
+import '../../models/app_models.dart';
+import '../../models/chat_artifact.dart';
+import '../../models/session_scope.dart';
+import '../../services/backend_client.dart';
+import '../../services/mobile_outbox_store.dart';
+
+import 'chat_runtime_state.dart';
+
+class ChatDispatchCallbacks {
+  ChatDispatchCallbacks({
+    required this.loadHistory,
+    required this.notifyListeners,
+    required this.internalBindUserTurn,
+    required this.internalSettleSend,
+    required this.internalShouldAppendSynchronousReply,
+    required this.internalAppendReply,
+    required this.internalAppendArtifacts,
+    required this.internalQueueExpired,
+    required this.internalStopQueued,
+    required this.internalRenderOutgoing,
+    required this.internalNowLabel,
+    required this.internalBeginLocalWait,
+    required this.internalWithLiveGrant,
+    required this.internalScopeStillLive,
+    required this.internalCaptureScope,
+    required this.internalOutboxScope,
+    required this.internalEndLocalWait,
+    required this.internalBeginNextQueuedWait,
+    required this.internalFlushHistoryRefresh,
+    required this.internalReportOutboxError,
+    required this.internalRequestOutboxDrain,
+  });
+  final Future<void> Function({bool reconcileLocal, bool backgroundRefresh})
+  loadHistory;
+  final void Function() notifyListeners;
+  final void Function(int id, String? turnId) internalBindUserTurn;
+  final bool Function({int? userId, String? requestId}) internalSettleSend;
+  final bool Function(BackendChatResponse response)
+  internalShouldAppendSynchronousReply;
+  final Future<void> Function(
+    String reply, {
+    String? displayText,
+    String? turnId,
+  })
+  internalAppendReply;
+  final Future<void> Function(
+    List<ChatArtifact> artifacts, {
+    String? time,
+    String? turnId,
+  })
+  internalAppendArtifacts;
+  final bool Function(OutboxEntry row) internalQueueExpired;
+  final Future<void> Function(
+    OutboxEntry row,
+    OutboxState state,
+    SessionScope scope,
+  )
+  internalStopQueued;
+  final ChatMessage Function(OutboxEntry row) internalRenderOutgoing;
+  final String Function() internalNowLabel;
+  final void Function(String requestId, int generation) internalBeginLocalWait;
+  final Future<T> Function<T>({
+    required SessionScope scope,
+    required int generation,
+    required Future<T> Function(PresenceSessionGrant grant) call,
+  })
+  internalWithLiveGrant;
+  final bool Function(int generation, SessionScope scope)
+  internalScopeStillLive;
+  final SessionScope Function(int generation) internalCaptureScope;
+  final String Function(SessionScope scope) internalOutboxScope;
+  final void Function({String? requestId, bool uncertain}) internalEndLocalWait;
+  final void Function(SessionScope scope) internalBeginNextQueuedWait;
+  final void Function() internalFlushHistoryRefresh;
+  final void Function(SessionScope scope) internalReportOutboxError;
+  final void Function() internalRequestOutboxDrain;
+}
+
+class ChatDispatch {
+  ChatDispatch(this.runtime, this.callbacks);
+  final ChatRuntimeState runtime;
+  final ChatDispatchCallbacks callbacks;
+
+  Future<void> internalApplyChatResponse({
+    required BackendChatResponse response,
+    required int userId,
+    required ChatMessage anchor,
+  }) async {
+    if (response.state == 'stopped' || response.state == 'interrupted') {
+      runtime.himTyping = false;
+      runtime.sent.removeWhere((row) => row.id == anchor.id);
+      await callbacks.loadHistory(
+        reconcileLocal: true,
+        backgroundRefresh: true,
+      );
+      return;
+    }
+    if (response.turnId != null &&
+        runtime.conversationControl.hidden.contains(response.turnId)) {
+      runtime.sent.removeWhere(
+        (row) => row.id == userId || row.id == anchor.id,
+      );
+      callbacks.notifyListeners();
+      return;
+    }
+
+    if (response.criticalWritten == false) {
+      throw const BackendException(
+        'execution_outcome_unknown',
+        statusCode: 503,
+      );
+    }
+    callbacks.internalBindUserTurn(userId, response.turnId);
+    final anchorIndex = runtime.sent.indexWhere((m) => m.id == anchor.id);
+    final restoredAnchor =
+        response.turnId != null &&
+        runtime.history.any(
+          (m) =>
+              m.role == 'reasoning' &&
+              (m.turnId == response.turnId || m.text == response.turnId),
+        );
+    if (anchorIndex >= 0 && restoredAnchor) {
+      runtime.sent.removeAt(anchorIndex);
+    } else if (anchorIndex >= 0) {
+      runtime.sent[anchorIndex] = ChatMessage(
+        id: anchor.id,
+        role: 'reasoning',
+        text: response.turnId ?? '',
+        time: anchor.time,
+        // A missing turn_id is not a send failure: the server accepted it.
+        turnId: response.turnId,
+      );
+    }
+    callbacks.internalSettleSend(userId: userId);
+    callbacks.notifyListeners();
+    runtime.lastBackendReply = response;
+    if (callbacks.internalShouldAppendSynchronousReply(response)) {
+      await callbacks.internalAppendReply(
+        response.reply,
+        displayText: response.displayText,
+        turnId: response.turnId,
+      );
+      await callbacks.internalAppendArtifacts(
+        response.artifacts,
+        turnId: response.turnId,
+      );
+    }
+  }
+
+  Future<void> internalExecuteOutgoing(
+    OutboxEntry row,
+    SessionScope scope,
+  ) async {
+    final generation = scope.generation;
+    final token = runtime.accessToken;
+    if (token == null) return;
+    if (callbacks.internalQueueExpired(row)) {
+      await callbacks.internalStopQueued(row, OutboxState.expired, scope);
+      return;
+    }
+    final stop = Completer<BackendChatResponse>();
+    runtime.preDispatchStops[row.requestId] = stop;
+    final user = callbacks.internalRenderOutgoing(row);
+    final anchor = ChatMessage(
+      role: 'reasoning',
+      text: '',
+      time: callbacks.internalNowLabel(),
+      requestId: row.requestId,
+    );
+    runtime.sent.add(anchor);
+    runtime.sending = true;
+    runtime.himTyping = false;
+    callbacks.internalBeginLocalWait(row.requestId, generation);
+    runtime.backendError = null;
+    runtime.replyClocks[row.requestId] = Stopwatch()..start();
+    while (runtime.replyClocks.length > 200) {
+      runtime.replyClocks.remove(runtime.replyClocks.keys.first);
+    }
+    callbacks.notifyListeners();
+
+    var dispatched = false;
+    var confirmed = false;
+    var expired = false;
+    try {
+      final pending = callbacks.internalWithLiveGrant(
+        scope: scope,
+        generation: generation,
+        call: (grant) async {
+          if (expired ||
+              grant.ownerId != scope.owner ||
+              grant.charId != scope.charId ||
+              grant.domain != 'reality' ||
+              token != runtime.accessToken) {
+            throw const BackendException('session_scope_stale');
+          }
+          if (!dispatched) {
+            if (callbacks.internalQueueExpired(row)) {
+              await callbacks.internalStopQueued(
+                row,
+                OutboxState.expired,
+                scope,
+              );
+              throw StateError('outbox_stopped');
+            }
+            if (!await runtime.outbox.setState(row, OutboxState.sending)) {
+              throw StateError('outbox_stopped');
+            }
+            row = row.withState(OutboxState.sending);
+            if (expired ||
+                !callbacks.internalScopeStillLive(generation, scope)) {
+              await runtime.outbox.setState(row, OutboxState.retryableFailed);
+              throw StateError('outbox_stopped');
+            }
+            callbacks.internalRenderOutgoing(row);
+            callbacks.notifyListeners();
+          }
+          runtime.preDispatchStops.remove(row.requestId);
+          dispatched = true;
+          final backend = runtime.backend();
+          return row.files.isEmpty
+              ? backend.sendChat(
+                  row.text,
+                  token: token,
+                  replyTo: row.replyTo,
+                  requestId: row.requestId,
+                  sessionId: grant.sessionId,
+                  voiceReceipt: row.voiceReceipt,
+                )
+              : backend.uploadFiles(
+                  files: row.files,
+                  token: token,
+                  message: row.caption,
+                  requestId: row.requestId,
+                  sessionId: grant.sessionId,
+                );
+        },
+      );
+      final response = await Future.any([pending, stop.future]).timeout(
+        runtime.outgoingAttemptTimeout,
+        onTimeout: () {
+          expired = true;
+          // The remote operation may still finish. Retain its original ID and
+          // consume its late result without keeping the sending slot occupied.
+          unawaited(
+            pending.then<void>(
+              (response) => internalReconcileLateOutgoing(
+                response,
+                row,
+                scope,
+                user,
+                anchor,
+              ),
+              onError: (Object error, StackTrace stack) {},
+            ),
+          );
+          throw TimeoutException('mobile_send_wait_expired');
+        },
+      );
+      if (response.criticalWritten == false) {
+        throw const BackendException(
+          'execution_outcome_unknown',
+          statusCode: 503,
+        );
+      }
+      // A replacement controller may already own a newer persisted snapshot.
+      // Leave reconciliation to it rather than committing this disposed cache.
+      if (runtime.session.disposed) return;
+      await runtime.outbox.setState(row, null);
+      confirmed = true;
+      if (!callbacks.internalScopeStillLive(generation, scope)) {
+        final live = callbacks.internalCaptureScope(runtime.session.generation);
+        if (!runtime.session.disposed &&
+            callbacks.internalOutboxScope(live) == row.scope) {
+          runtime.outboxStates.remove(row.requestId);
+          runtime.outboxRows.remove(row.requestId);
+          callbacks.internalSettleSend(requestId: row.requestId);
+          unawaited(callbacks.loadHistory(reconcileLocal: true));
+        }
+        return;
+      }
+      runtime.outboxStates.remove(row.requestId);
+      runtime.outboxRows.remove(row.requestId);
+      callbacks.internalEndLocalWait(requestId: row.requestId);
+      await internalApplyChatResponse(
+        response: response,
+        userId: user.id,
+        anchor: anchor,
+      );
+    } catch (error) {
+      if (confirmed || runtime.session.disposed) return;
+      final status = error is BackendException ? error.statusCode : null;
+      final state =
+          status == 401 || status == 403 || status == 413 || status == 422
+          ? OutboxState.blocked
+          : !dispatched ||
+                (error is BackendException && error.isSessionNotFound)
+          ? OutboxState.retryableFailed
+          : OutboxState.outcomeUnknown;
+      bool changed;
+      try {
+        changed = await runtime.outbox.setState(row, state, statusCode: status);
+      } catch (_) {
+        if (callbacks.internalScopeStillLive(generation, scope)) {
+          callbacks.internalRenderOutgoing(
+            row.withState(OutboxState.outcomeUnknown),
+          );
+        }
+        rethrow;
+      }
+      if (changed &&
+          callbacks.internalScopeStillLive(generation, scope) &&
+          !runtime.acceptedRequestIds.contains(row.requestId)) {
+        callbacks.internalRenderOutgoing(
+          row.withState(state, statusCode: status),
+        );
+        if (state != OutboxState.outcomeUnknown && error is BackendException) {
+          runtime.backendError = error.message;
+        }
+      }
+    } finally {
+      expired = true;
+      runtime.preDispatchStops.remove(row.requestId);
+      if (callbacks.internalScopeStillLive(generation, scope)) {
+        if (!confirmed) runtime.sent.removeWhere((m) => m.id == anchor.id);
+        runtime.sending = false;
+        callbacks.internalEndLocalWait(requestId: row.requestId);
+        if (runtime.pollingEnabled) {
+          callbacks.internalBeginNextQueuedWait(scope);
+        }
+        runtime.himTyping = false;
+        callbacks.notifyListeners();
+        unawaited(
+          callbacks.loadHistory(reconcileLocal: true, backgroundRefresh: true),
+        );
+        callbacks.internalFlushHistoryRefresh();
+      }
+    }
+  }
+
+  Future<void> internalReconcileLateOutgoing(
+    BackendChatResponse response,
+    OutboxEntry row,
+    SessionScope scope,
+    ChatMessage user,
+    ChatMessage anchor,
+  ) async {
+    if (runtime.session.disposed || response.criticalWritten == false) return;
+    try {
+      await runtime.outbox.setState(row, null);
+      if (runtime.session.disposed) return;
+      final live = callbacks.internalCaptureScope(runtime.session.generation);
+      if (callbacks.internalOutboxScope(live) != row.scope) return;
+      final accepted = runtime.acceptedRequestIds.contains(row.requestId);
+      runtime.outboxStates.remove(row.requestId);
+      runtime.outboxRows.remove(row.requestId);
+      callbacks.internalSettleSend(requestId: row.requestId);
+      if (callbacks.internalScopeStillLive(scope.generation, scope) &&
+          !accepted) {
+        await internalApplyChatResponse(
+          response: response,
+          userId: user.id,
+          anchor: anchor,
+        );
+      } else {
+        callbacks.notifyListeners();
+        unawaited(callbacks.loadHistory(reconcileLocal: true));
+      }
+    } catch (_) {
+      callbacks.internalReportOutboxError(scope);
+    }
+  }
+
+  Future<void> internalConfirmOutbox(
+    String requestId,
+    SessionScope scope,
+  ) async {
+    try {
+      final rows = await runtime.outbox.readScope(
+        callbacks.internalOutboxScope(scope),
+      );
+      final row = rows.where((row) => row.requestId == requestId).firstOrNull;
+      if (row == null || !await runtime.outbox.setState(row, null)) return;
+      if (!callbacks.internalScopeStillLive(scope.generation, scope)) return;
+      runtime.outboxStates.remove(requestId);
+      runtime.outboxRows.remove(requestId);
+      callbacks.notifyListeners();
+      callbacks.internalRequestOutboxDrain();
+    } catch (_) {
+      callbacks.internalReportOutboxError(scope);
+    }
+  }
+}

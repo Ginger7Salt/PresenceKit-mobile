@@ -109,8 +109,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     if (Platform.environment['CALENDAR_SCREENSHOTS'] != '1') return;
-    await (FontLoader('ReferenceSong')..addFont(rootBundle.load('assets/fonts/NotoSerifCJKsc-Regular.otf'))).load();
-    await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    await (FontLoader('ReferenceSong')
+          ..addFont(rootBundle.load('assets/fonts/NotoSerifCJKsc-Regular.otf')))
+        .load();
+    await (FontLoader(
+      'MaterialIcons',
+    )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
     final path = File('C:/Windows/Fonts/msyh.ttc');
     if (!path.existsSync()) return;
     final bytes = await path.readAsBytes();
@@ -181,34 +185,64 @@ void main() {
     },
   );
 
-  testWidgets('letter usage uses paper summary and real calendar data', (tester) async {
+  testWidgets('letter usage uses paper summary and real calendar data', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final c = dailyLayoutPalette(DailyLayout.letter, YxPalette.light);
     final boundary = GlobalKey();
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('zh'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: RepaintBoundary(key: boundary, child: Scaffold(
-        backgroundColor: c.surface,
-        body: ConversationPresentation(daily: DailyLayout.letter,
-          child: ConversationCalendarPage(c: c, palette: 'jade', name: 'Nova',
-            backend: CalendarBackend(), token: 'test', onBack: () {})),
-      )),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('zh'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: RepaintBoundary(
+          key: boundary,
+          child: Scaffold(
+            backgroundColor: c.surface,
+            body: ConversationPresentation(
+              daily: DailyLayout.letter,
+              child: ConversationCalendarPage(
+                c: c,
+                palette: 'jade',
+                name: 'Nova',
+                createController: () {
+                  final backend = CalendarBackend();
+                  return ConversationCalendarController(
+                    backend: () => backend,
+                    token: () => 'test',
+                  );
+                },
+                token: 'test',
+                onBack: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(LetterUsageSummary), findsOneWidget);
     expect(find.text('时光，有迹可循。'), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is Tooltip && w.message == '2026-09-10 · 30'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Tooltip && w.message == '2026-09-10 · 30',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     if (Platform.environment['CALENDAR_SCREENSHOTS'] == '1') {
       await tester.runAsync(() async {
-      final render = boundary.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      final picture = await render.toImage(pixelRatio: 2);
-      final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
-      await File('build/letter-usage.png').writeAsBytes(bytes!.buffer.asUint8List());
-      picture.dispose();
+        final render =
+            boundary.currentContext!.findRenderObject()
+                as RenderRepaintBoundary;
+        final picture = await render.toImage(pixelRatio: 2);
+        final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+        await File(
+          'build/letter-usage.png',
+        ).writeAsBytes(bytes!.buffer.asUint8List());
+        picture.dispose();
       });
     }
     await tester.binding.setSurfaceSize(const Size(320, 720));
@@ -236,7 +270,13 @@ void main() {
                   c: c,
                   palette: 'jade',
                   name: 'Nova',
-                  backend: CalendarBackend(),
+                  createController: () {
+                    final backend = CalendarBackend();
+                    return ConversationCalendarController(
+                      backend: () => backend,
+                      token: () => 'test',
+                    );
+                  },
                   token: 'test',
                   onBack: () {},
                 ),

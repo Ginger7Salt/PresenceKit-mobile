@@ -1,53 +1,15 @@
-import '../../models/conversation_calendar.dart';
+import '../../models/backend_exception.dart';
+export '../../models/backend_exception.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-import '../../models/app_models.dart'
-    show
-        ActivityChatResult,
-        ActivityCurrentState,
-        BackendActiveCharacter,
-        BackendChatResponse,
-        BackendDiagnostics,
-        BackendDreamSettingsSummary,
-        BackendPhoneControlStatus,
-        BackendStatusSummary,
-        BehaviorDecisionStatus,
-        ChatLogDates,
-        ChatLogDay,
-        ChessState,
-        DiaryDetail,
-        DiaryListItem,
-        DreamChatResponse,
-        DreamSeedState,
-        DreamSettings,
-        DreamState,
-        DreamStats,
-        DreamWakeResult,
-        GardenState,
-        GomokuState,
-        JailbreakEntry,
-        LoreEntry,
-        MobileActivationResult,
-        MobilePollResult,
-        MoodStateSnapshot,
-        PhoneControlDebugResult,
-        PromptAssets,
-        PromptAssetOption,
-        ReplyTarget,
-        ReadingLibraryBook,
-        ReadingPageResult,
-        ReadingState;
-import '../../models/screen_context.dart';
 import '../../models/session_scope.dart';
 import '../app_settings_store.dart';
 import '../http_request_budget.dart';
-import '../mobile_realtime_socket.dart';
 
 /// Public name for the scoped presence-session header (was the library
 /// private `_presenceSessionHeader` in backend_client.dart; renamed when
@@ -57,33 +19,6 @@ const presenceSessionHeader = 'X-Presence-Session';
 String mintRequestId() {
   final random = Random.secure();
   return 'req_${List.generate(16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
-}
-
-
-class BackendException implements Exception {
-  const BackendException(this.message, {this.statusCode});
-
-  final String message;
-  final int? statusCode;
-
-  bool get isSessionNotFound =>
-      statusCode == 404 && message == 'session_not_found';
-
-  bool get isInFlight => statusCode == 202 && message == 'in_flight';
-
-  bool get isOutcomeUnknown =>
-      statusCode == 503 && message == 'execution_outcome_unknown';
-
-  @override
-  String toString() => message;
-}
-
-class SessionScopeUnsupportedException extends BackendException {
-  const SessionScopeUnsupportedException() : super('session_scope_unsupported');
-}
-
-class BackendRequestCancelled extends BackendException {
-  const BackendRequestCancelled() : super('request_cancelled');
 }
 
 /// Transport core for [BackendClient]: connection fields, the shared
@@ -125,7 +60,8 @@ abstract class BackendTransportCore {
         ..idleTimeout = const Duration(seconds: 30);
       return transportSharedClient!;
     }
-    return transportHttpClientFactory()..connectionTimeout = const Duration(seconds: 3);
+    return transportHttpClientFactory()
+      ..connectionTimeout = const Duration(seconds: 3);
   }
 
   Future<bool> isAllowedBaseUrlInternal(String baseUrl) async {

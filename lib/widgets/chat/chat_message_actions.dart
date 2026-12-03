@@ -2,30 +2,16 @@
 // verbatim; _QuoteBar/_ChatDateDivider were renamed QuoteBar/ChatDateDivider
 // because Dart privates cannot cross libraries.
 
-import '../letter_flow_text.dart';
-import '../reference_typography.dart';
-import '../reverie_scene.dart';
 import '../../models/ui_layout.dart';
 import '../conversation_presentation.dart';
-import 'dart:math' as math;
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import '../../models/dream_appearance.dart';
-import '../dream_flow_chrome.dart';
 import 'package:flutter/services.dart';
-import '../../controllers/chat_controller.dart';
-import '../../controllers/voice_input_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/app_models.dart';
-import '../../services/character_naming.dart';
 import '../../widgets/common_widgets.dart';
-import '../chat_image.dart';
 import '../inline_display_text.dart';
-import '../assistant_markdown.dart';
-import '../../models/markdown_display.dart';
 import '../../models/inline_display.dart';
-import '../../models/screen_context.dart';
 
 enum ChatBubbleAction { copy, selectAll, reply, cancelSend, deleteRound }
 
@@ -209,7 +195,12 @@ class ReplyPreviewBar extends StatelessWidget {
 }
 
 class QuoteBar extends StatelessWidget {
-  const QuoteBar({required this.c, required this.text, this.dark = false});
+  const QuoteBar({
+    super.key,
+    required this.c,
+    required this.text,
+    this.dark = false,
+  });
   final YxPalette c;
   final String text;
   final bool dark;
