@@ -85,8 +85,8 @@ class NativeCapabilitiesInstrumentedTest {
 
     @Test
     fun accessibilityAndOverlayCapabilitiesFailClosedWithoutUserAuthorization() {
-        assertNull(YexuanAccessibilityService.captureScreenContext())
-        assertFalse(YexuanAccessibilityService.requestOpenCart("taobao"))
+        assertNull(CompanionAccessibilityService.captureScreenContext())
+        assertFalse(CompanionAccessibilityService.requestOpenCart("taobao"))
         val overlayIntent = Intent(
             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             android.net.Uri.parse("package:${context.packageName}"),
