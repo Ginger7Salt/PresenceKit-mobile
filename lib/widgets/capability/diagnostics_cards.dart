@@ -2,24 +2,15 @@
 // bodies are verbatim; four sheet-internal private widgets were renamed
 // public because Dart privates cannot cross libraries.
 
-import 'dart:async';
 import 'package:flutter/material.dart';
-import '../screen_observation_settings.dart';
-import '../fcm_push_settings.dart';
-import '../ambient_permissions.dart';
-import '../phone_ambient_settings.dart';
-import '../settings_editor_widgets.dart';
-import '../../app_constants.dart';
 import '../../models/app_models.dart';
-import '../../models/background_status.dart';
-import '../../models/capability_status.dart';
 import '../../l10n/l10n.dart';
 import '../../models/screen_context.dart';
 import '../../widgets/common_widgets.dart';
 import 'capability_sheet.dart';
 
 class SyncStatusSection extends StatelessWidget {
-  const SyncStatusSection({required this.c, required this.sheet});
+  const SyncStatusSection({super.key, required this.c, required this.sheet});
 
   final YxPalette c;
   final CapabilitySheet sheet;
@@ -331,6 +322,7 @@ class BehaviorDecisionDebugCard extends StatelessWidget {
 
 class DeveloperDiagnosticsToggle extends StatelessWidget {
   const DeveloperDiagnosticsToggle({
+    super.key,
     required this.c,
     required this.enabled,
     required this.onChanged,

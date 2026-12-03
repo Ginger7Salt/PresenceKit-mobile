@@ -1,8 +1,6 @@
 import 'package:flutter/services.dart';
 
 import '../../models/app_models.dart';
-import '../../models/background_status.dart';
-import '../../models/battery_status.dart';
 import '../../models/screen_context.dart';
 import '../platform_settings_channel.dart';
 

@@ -17,14 +17,14 @@ void main() {
         reason: 'Chat sync must wait for prompt assets and session bind.',
       );
       expect(
-        source.indexOf('await _loadPromptAssets()'),
+        source.indexOf('await loadPromptAssets()'),
         lessThan(source.indexOf('_startBackendSync();')),
         reason:
             'Do not start chat history before the session character is ready.',
       );
       expect(
         lineCount,
-        lessThanOrEqualTo(1499),
+        lessThanOrEqualTo(650),
         reason:
             'New domain state belongs in lib/controllers, not app_shell.dart.',
       );

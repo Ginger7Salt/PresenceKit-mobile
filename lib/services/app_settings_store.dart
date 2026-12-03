@@ -1,9 +1,3 @@
-import 'package:flutter/services.dart';
-
-import '../models/app_models.dart';
-import '../models/background_status.dart';
-import '../models/battery_status.dart';
-import '../models/screen_context.dart';
 import 'platform_settings_channel.dart';
 import 'app_settings/appearance_settings.dart';
 import 'app_settings/capability_state_settings.dart';
@@ -26,6 +20,7 @@ class AppSettingsStore
   static set debugForceChannelAvailable(bool value) =>
       PlatformSettingsChannel.debugForceChannelAvailable = value;
 
+  @override
   bool get channelAvailableInternal => PlatformSettingsChannel.available;
 
   const AppSettingsStore();

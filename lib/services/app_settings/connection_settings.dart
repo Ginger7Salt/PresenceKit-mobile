@@ -1,9 +1,5 @@
 import 'package:flutter/services.dart';
 
-import '../../models/app_models.dart';
-import '../../models/background_status.dart';
-import '../../models/battery_status.dart';
-import '../../models/screen_context.dart';
 import '../platform_settings_channel.dart';
 
 /// Settings group mixed into `AppSettingsStore` (Phase 2 split of
@@ -16,14 +12,16 @@ mixin ConnectionSettings {
 
   Future<String?> loadChatOutbox() async {
     if (!channelAvailableInternal) return null;
-    return PlatformSettingsChannel.channel.invokeMethod<String>('loadChatOutbox');
+    return PlatformSettingsChannel.channel.invokeMethod<String>(
+      'loadChatOutbox',
+    );
   }
 
   Future<void> saveChatOutbox(String value) async {
     if (!channelAvailableInternal) return;
-    await PlatformSettingsChannel.channel.invokeMethod<void>(
-      'saveChatOutbox', {'value': value},
-    );
+    await PlatformSettingsChannel.channel.invokeMethod<void>('saveChatOutbox', {
+      'value': value,
+    });
   }
 
   Future<String?> loadAppLanguage() async {

@@ -1,3 +1,6 @@
+import 'capability_status_text.dart';
+import 'sheet_header.dart';
+import '../../controllers/capability_diagnostics_controller.dart';
 // Capability widget split from capability_widgets.dart (Phase 3). Class
 // bodies are verbatim; four sheet-internal private widgets were renamed
 // public because Dart privates cannot cross libraries.
@@ -15,12 +18,10 @@ import '../../models/background_status.dart';
 import '../../models/capability_status.dart';
 import '../../l10n/l10n.dart';
 import '../../models/screen_context.dart';
-import '../../services/backend_client.dart';
 import '../../widgets/common_widgets.dart';
 import 'behavior_test_panels.dart';
 import 'diagnostics_cards.dart';
 import 'oem_guide_widgets.dart';
-
 
 class CapabilitySheet extends StatefulWidget {
   const CapabilitySheet({
@@ -111,26 +112,32 @@ class CapabilitySheet extends StatefulWidget {
 class _CapabilitySheetState extends State<CapabilitySheet>
     with WidgetsBindingObserver {
   late Future<CapabilityStatus> _statusFuture;
-  ScreenContextSnapshot? _screenSnapshot;
-  BehaviorDecisionStatus? _behaviorStatus;
-  String? _behaviorStatusError;
-  bool _loadingBehaviorStatus = false;
-  BackendDiagnostics? _diagnostics;
-  String? _diagnosticsError;
-  bool _loadingDiagnostics = false;
   bool _acting = false;
   bool _developerDiagnostics = false;
+  late final _diagnosticState = CapabilityDiagnosticsController(
+    loadBehaviorStatus: () => widget.onLoadBehaviorStatus(),
+    fetchDiagnostics: () => widget.onFetchDiagnostics(),
+    capture: () => widget.onCaptureScreenContext(),
+    push: (snapshot) => widget.onPushCapturedScreenContext(snapshot),
+    run: (action) => _run(action, refresh: false),
+  );
+  void _diagnosticsChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _statusFuture = widget.onLoadStatus();
+    _diagnosticState.addListener(_diagnosticsChanged);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _diagnosticState.removeListener(_diagnosticsChanged);
+    _diagnosticState.dispose();
     super.dispose();
   }
 
@@ -146,7 +153,10 @@ class _CapabilitySheetState extends State<CapabilitySheet>
     setState(() => _statusFuture = widget.onLoadStatus());
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  Future<void> _run(
+    Future<void> Function() action, {
+    bool refresh = true,
+  }) async {
     if (_acting) return;
     setState(() => _acting = true);
     try {
@@ -154,61 +164,8 @@ class _CapabilitySheetState extends State<CapabilitySheet>
     } finally {
       if (mounted) {
         setState(() => _acting = false);
-        _refresh();
+        if (refresh) _refresh();
       }
-    }
-  }
-
-  Future<void> _captureScreenContext() async {
-    if (_acting) return;
-    setState(() => _acting = true);
-    try {
-      final snapshot = await widget.onCaptureScreenContext();
-      if (mounted) setState(() => _screenSnapshot = snapshot);
-    } finally {
-      if (mounted) setState(() => _acting = false);
-    }
-  }
-
-  Future<void> _pushCapturedScreenContext() async {
-    final snapshot = _screenSnapshot;
-    if (snapshot == null || _acting) return;
-    await _run(() => widget.onPushCapturedScreenContext(snapshot));
-  }
-
-  Future<void> _loadBehaviorStatus() async {
-    if (_loadingBehaviorStatus) return;
-    setState(() {
-      _loadingBehaviorStatus = true;
-      _behaviorStatusError = null;
-    });
-    try {
-      final status = await widget.onLoadBehaviorStatus();
-      if (mounted) setState(() => _behaviorStatus = status);
-    } on BackendException catch (e) {
-      if (mounted) setState(() => _behaviorStatusError = e.message);
-    } catch (e) {
-      if (mounted) setState(() => _behaviorStatusError = e.toString());
-    } finally {
-      if (mounted) setState(() => _loadingBehaviorStatus = false);
-    }
-  }
-
-  Future<void> _loadDiagnostics() async {
-    if (_loadingDiagnostics) return;
-    setState(() {
-      _loadingDiagnostics = true;
-      _diagnosticsError = null;
-    });
-    try {
-      final d = await widget.onFetchDiagnostics();
-      if (mounted) setState(() => _diagnostics = d);
-    } on BackendException catch (e) {
-      if (mounted) setState(() => _diagnosticsError = e.message);
-    } catch (e) {
-      if (mounted) setState(() => _diagnosticsError = e.toString());
-    } finally {
-      if (mounted) setState(() => _loadingDiagnostics = false);
     }
   }
 
@@ -240,35 +197,11 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  child: Row(
-                    children: [
-                      Icon(Icons.health_and_safety_outlined, color: c.ink2),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          widget.controlsOnly
-                              ? context.l10n.settingsPermissionsTitle
-                              : context.l10n.capabilityTitle,
-                          style: serif(c, 22, weight: FontWeight.w500),
-                        ),
-                      ),
-                      YxIconButton(
-                        c: c,
-                        icon: Icons.refresh_rounded,
-                        onPressed: _acting ? () {} : _refresh,
-                        tooltip: context.l10n.capabilityRefreshTooltip,
-                      ),
-                      const SizedBox(width: 8),
-                      YxIconButton(
-                        c: c,
-                        icon: Icons.close_rounded,
-                        onPressed: () => Navigator.pop(context),
-                        tooltip: context.l10n.closeTooltip,
-                      ),
-                    ],
-                  ),
+                CapabilitySheetHeader(
+                  c: c,
+                  controlsOnly: widget.controlsOnly,
+                  acting: _acting,
+                  onRefresh: _refresh,
                 ),
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     status == null)
@@ -332,7 +265,7 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                     c: c,
                     icon: Icons.picture_in_picture_alt_outlined,
                     title: context.l10n.capabilityOverlayTitle,
-                    subtitle: _overlaySubtitle(status),
+                    subtitle: overlaySubtitle(context, status),
                     // 权限已授予不等于弹窗一定成功：部分厂商 ROM 会在实际弹出时
                     // 才拦截，因此这里同时看权限位和最近一次弹窗失败记录。
                     enabled:
@@ -459,12 +392,12 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                   if (widget.controlsOnly && _developerDiagnostics) ...[
                     ScreenContextDebugCard(
                       c: c,
-                      snapshot: _screenSnapshot,
+                      snapshot: _diagnosticState.screenSnapshot,
                       acting: _acting,
                       enabled: status.accessibilityEnabled,
                       uploadEnabled: status.screenContextUploadEnabled,
-                      onCapture: _captureScreenContext,
-                      onPush: _pushCapturedScreenContext,
+                      onCapture: _diagnosticState.captureScreen,
+                      onPush: _diagnosticState.pushScreen,
                     ),
                     BehaviorTestPanel(
                       c: c,
@@ -492,10 +425,10 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                     ),
                     BehaviorDecisionDebugCard(
                       c: c,
-                      status: _behaviorStatus,
-                      error: _behaviorStatusError,
-                      loading: _loadingBehaviorStatus,
-                      onRefresh: _loadBehaviorStatus,
+                      status: _diagnosticState.behaviorStatus,
+                      error: _diagnosticState.behaviorStatusError,
+                      loading: _diagnosticState.loadingBehaviorStatus,
+                      onRefresh: _diagnosticState.refreshBehavior,
                     ),
                   ],
                   CapabilityRow(
@@ -516,7 +449,7 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                       c: c,
                       icon: Icons.sync_lock_outlined,
                       title: context.l10n.capabilityBackgroundServiceTitle,
-                      subtitle: _backgroundServiceSubtitle(status),
+                      subtitle: backgroundServiceSubtitle(context, status),
                       enabled: status.backgroundNotificationsEnabled,
                       actionLabel: status.backgroundNotificationsEnabled
                           ? context.l10n.switchEnabledStatus
@@ -540,14 +473,16 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                       c: c,
                       icon: Icons.cell_tower_outlined,
                       title: context.l10n.capabilityRelayTitle,
-                      subtitle: _relayConnectionSubtitle(status),
+                      subtitle: relayConnectionSubtitle(context, status),
                       enabled:
                           status.relayConnectionStatus.displayStatus ==
                           RelayDisplayStatus.connected,
-                      actionLabel: _relayConnectionLabel(
+                      actionLabel: relayConnectionLabel(
+                        context,
                         status.relayConnectionStatus,
                       ),
-                      trailing: _relayStatusPill(
+                      trailing: relayStatusPill(
+                        context,
                         c,
                         status.relayConnectionStatus,
                       ),
@@ -556,7 +491,7 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                       c: c,
                       icon: Icons.notifications_paused_outlined,
                       title: context.l10n.capabilityGateTitle,
-                      subtitle: _notificationGateSubtitle(status),
+                      subtitle: notificationGateSubtitle(context, status),
                       enabled: status.notificationGateStatus.testModeEnabled,
                       actionLabel: status.notificationGateStatus.testModeEnabled
                           ? context.l10n.testingStatus
@@ -566,7 +501,7 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                       c: c,
                       icon: Icons.hub_outlined,
                       title: context.l10n.capabilityBackendTitle,
-                      subtitle: _backendCapabilitySubtitle(status),
+                      subtitle: backendCapabilitySubtitle(context, status),
                       enabled: status.backendReachable,
                       actionLabel: status.backendBusy
                           ? context.l10n.detectingStatus
@@ -600,10 +535,10 @@ class _CapabilitySheetState extends State<CapabilitySheet>
                     ),
                     BackendDiagnosticsCard(
                       c: c,
-                      diagnostics: _diagnostics,
-                      error: _diagnosticsError,
-                      loading: _loadingDiagnostics,
-                      onRefresh: _loadDiagnostics,
+                      diagnostics: _diagnosticState.diagnostics,
+                      error: _diagnosticState.diagnosticsError,
+                      loading: _diagnosticState.loadingDiagnostics,
+                      onRefresh: _diagnosticState.refreshDiagnostics,
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 22),
@@ -636,104 +571,5 @@ class _CapabilitySheetState extends State<CapabilitySheet>
         },
       ),
     );
-  }
-
-  String _backgroundServiceSubtitle(CapabilityStatus status) {
-    final poll = status.backgroundPollStatus;
-    final heartbeat = poll.lastPollAt == null
-        ? context.l10n.capabilityLastPollNone
-        : context.l10n.capabilityLastPoll(
-            _formatCapabilityTime(poll.lastPollAt!),
-          );
-    final error = poll.lastError == null
-        ? context.l10n.capabilityLastErrorNone
-        : context.l10n.capabilityLastError(poll.lastError!);
-    final service = status.backgroundServiceRunning
-        ? context.l10n.capabilityNativeRelayRunning
-        : context.l10n.capabilityNativeRelayStopped;
-    final pending = poll.pendingCount == null || poll.pendingLimit == null
-        ? ''
-        : '\n${context.l10n.capabilityPendingDelivery(poll.pendingCount!, poll.pendingLimit!)}';
-    return '$service。\n$heartbeat / $error$pending';
-  }
-
-  String _notificationGateSubtitle(CapabilityStatus status) {
-    return context.l10n.capabilityNotificationDeliveryPolicy;
-  }
-
-  String _overlaySubtitle(CapabilityStatus status) {
-    final base = context.l10n.capabilityOverlaySubtitle;
-    final overlayError = status.overlayErrorStatus;
-    if (overlayError.lastError == null) return base;
-    final at = overlayError.lastErrorAt == null
-        ? ''
-        : '（${_formatCapabilityTime(overlayError.lastErrorAt!)}）';
-    return context.l10n.capabilityOverlayLastError(
-      base,
-      at,
-      overlayError.lastError!,
-    );
-  }
-
-  String _relayConnectionLabel(RelayConnectionStatus relay) {
-    return switch (relay.displayStatus) {
-      RelayDisplayStatus.connected => context.l10n.relayConnected,
-      RelayDisplayStatus.connecting => context.l10n.relayConnecting,
-      RelayDisplayStatus.stopped => context.l10n.relayStopped,
-      RelayDisplayStatus.error => context.l10n.relayError,
-      RelayDisplayStatus.unconfigured => context.l10n.relayUnconfigured,
-    };
-  }
-
-  /// 与 [_relayConnectionLabel] 同源：状态指示灯必须显示同一个五态文案，
-  /// 不能各自从 connectionStatus/心跳时间独立派生，否则左右会互相矛盾。
-  Widget _relayStatusPill(YxPalette c, RelayConnectionStatus relay) {
-    final label = _relayConnectionLabel(relay);
-    return YxStatusPill(
-      c: c,
-      enabled: relay.displayStatus == RelayDisplayStatus.connected,
-      waiting: relay.displayStatus == RelayDisplayStatus.connecting,
-      enabledLabel: label,
-      disabledLabel: label,
-      waitingLabel: label,
-    );
-  }
-
-  String _relayConnectionSubtitle(CapabilityStatus status) {
-    final relay = status.relayConnectionStatus;
-    final delivered = relay.lastDeliveredAt == null
-        ? context.l10n.capabilitySignalNone
-        : context.l10n.capabilitySignalTime(
-            _formatCapabilityTime(relay.lastDeliveredAt!),
-          );
-    final heartbeat = relay.lastHeartbeatAt == null
-        ? context.l10n.capabilityHeartbeatNone
-        : context.l10n.capabilityHeartbeatTime(
-            _formatCapabilityTime(relay.lastHeartbeatAt!),
-          );
-    final error = relay.lastError == null
-        ? ''
-        : context.l10n.capabilityRelayLastError(relay.lastError!);
-    final configurationHint = relay.lastDeliveredAt == null
-        ? context.l10n.capabilityRelayConfigWarning
-        : '';
-    return '${_relayConnectionLabel(relay)}；$delivered / $heartbeat$error$configurationHint';
-  }
-
-  String _formatCapabilityTime(DateTime value) {
-    final local = value.toLocal();
-    String two(int number) => number.toString().padLeft(2, '0');
-    return '${two(local.month)}-${two(local.day)} '
-        '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
-  }
-
-  String _backendCapabilitySubtitle(CapabilityStatus status) {
-    final uri = Uri.tryParse(status.backendBaseUrl);
-    final host = uri?.host ?? '';
-    final needsReverse = host == '127.0.0.1' || host == 'localhost';
-    if (needsReverse) {
-      return context.l10n.capabilityLoopbackHint(status.backendBaseUrl);
-    }
-    return context.l10n.capabilityRemoteHint(status.backendBaseUrl);
   }
 }

@@ -1,53 +1,12 @@
-import '../../models/conversation_calendar.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-import 'dart:typed_data';
-
-import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../models/app_models.dart'
     show
-        ActivityChatResult,
-        ActivityCurrentState,
-        BackendActiveCharacter,
-        BackendChatResponse,
-        BackendDiagnostics,
-        BackendDreamSettingsSummary,
-        BackendPhoneControlStatus,
-        BackendStatusSummary,
-        BehaviorDecisionStatus,
-        ChatLogDates,
-        ChatLogDay,
-        ChessState,
-        DiaryDetail,
-        DiaryListItem,
-        DreamChatResponse,
-        DreamSeedState,
-        DreamSettings,
-        DreamState,
-        DreamStats,
-        DreamWakeResult,
-        GardenState,
-        GomokuState,
-        JailbreakEntry,
-        LoreEntry,
-        MobileActivationResult,
-        MobilePollResult,
-        MoodStateSnapshot,
-        PhoneControlDebugResult,
-        PromptAssets,
-        PromptAssetOption,
-        ReplyTarget,
-        ReadingLibraryBook,
-        ReadingPageResult,
-        ReadingState;
-import '../../models/screen_context.dart';
+        JailbreakEntry, LoreEntry, PromptAssets;
 import '../../models/session_scope.dart';
-import '../app_settings_store.dart';
 import '../http_request_budget.dart';
-import '../mobile_realtime_socket.dart';
 import 'backend_transport.dart';
 
 /// Domain endpoint group mixed into `BackendClient` (Phase 1 split of
@@ -333,7 +292,7 @@ mixin BackendSettingsApi on BackendTransportCore {
       final body = await budget.wait(response.transform(utf8.decoder).join());
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw BackendException(
-          extractErrorInternal(body, response.statusCode),
+          BackendTransportCore.extractErrorInternal(body, response.statusCode),
           statusCode: response.statusCode,
         );
       }

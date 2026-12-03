@@ -1,53 +1,9 @@
-import '../../models/conversation_calendar.dart';
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
-import 'dart:typed_data';
-
-import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../models/app_models.dart'
     show
-        ActivityChatResult,
-        ActivityCurrentState,
-        BackendActiveCharacter,
-        BackendChatResponse,
-        BackendDiagnostics,
-        BackendDreamSettingsSummary,
-        BackendPhoneControlStatus,
-        BackendStatusSummary,
-        BehaviorDecisionStatus,
-        ChatLogDates,
-        ChatLogDay,
-        ChessState,
-        DiaryDetail,
-        DiaryListItem,
-        DreamChatResponse,
-        DreamSeedState,
-        DreamSettings,
-        DreamState,
-        DreamStats,
-        DreamWakeResult,
-        GardenState,
-        GomokuState,
-        JailbreakEntry,
-        LoreEntry,
-        MobileActivationResult,
-        MobilePollResult,
-        MoodStateSnapshot,
-        PhoneControlDebugResult,
-        PromptAssets,
-        PromptAssetOption,
-        ReplyTarget,
-        ReadingLibraryBook,
-        ReadingPageResult,
-        ReadingState;
-import '../../models/screen_context.dart';
+        DreamChatResponse, DreamSettings, DreamState, DreamStats, DreamWakeResult, PromptAssetOption;
 import '../../models/session_scope.dart';
-import '../app_settings_store.dart';
-import '../http_request_budget.dart';
-import '../mobile_realtime_socket.dart';
 import 'backend_transport.dart';
 
 /// Domain endpoint group mixed into `BackendClient` (Phase 1 split of
@@ -60,7 +16,10 @@ mixin BackendDreamApi on BackendTransportCore {
     String? charId,
   }) async {
     return DreamState.fromJson(
-      await requestInternal('/dream/state${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/dream/state${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 
@@ -106,7 +65,10 @@ mixin BackendDreamApi on BackendTransportCore {
     String? charId,
   }) async {
     return DreamStats.fromJson(
-      await requestInternal('/dream/stats${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/dream/stats${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 
@@ -143,7 +105,10 @@ mixin BackendDreamApi on BackendTransportCore {
     String? charId,
   }) async {
     return DreamSettings.fromJson(
-      await requestInternal('/dream/settings${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/dream/settings${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 

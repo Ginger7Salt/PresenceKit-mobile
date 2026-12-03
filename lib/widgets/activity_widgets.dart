@@ -1,9 +1,10 @@
+import '../models/backend_exception.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../l10n/l10n.dart';
-import '../services/backend_client.dart';
+import '../controllers/activity_controller.dart';
 
 import '../widgets/chess_widgets.dart';
 import '../widgets/common_widgets.dart';
@@ -24,7 +25,7 @@ class ActivityHomePage extends StatefulWidget {
   });
 
   final YxPalette c;
-  final BackendClient backend;
+  final ActivityController backend;
   final String Function() requireToken;
   final VoidCallback onBack;
 
@@ -380,7 +381,7 @@ class DreamSeedScreen extends StatefulWidget {
   });
 
   final YxPalette c;
-  final BackendClient backend;
+  final ActivityController backend;
   final String Function() requireToken;
 
   @override

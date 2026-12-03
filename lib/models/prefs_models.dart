@@ -5,12 +5,6 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 
-import '../l10n/l10n.dart';
-import 'chat_artifact.dart';
-import 'chat_history_display.dart';
-import 'screen_context.dart';
-import 'tool_activity.dart';
-
 enum AppRoute {
   chat,
   dream,

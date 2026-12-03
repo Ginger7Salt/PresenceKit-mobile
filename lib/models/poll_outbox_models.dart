@@ -2,14 +2,7 @@
 // verbatim; only the private top-level helpers were renamed to internal
 // names in model_helpers.dart so sibling model files can share them.
 
-import 'dart:convert';
-import 'package:flutter/services.dart';
-
-import '../l10n/l10n.dart';
 import 'chat_artifact.dart';
-import 'chat_history_display.dart';
-import 'screen_context.dart';
-import 'tool_activity.dart';
 import 'chat_models.dart';
 import 'model_helpers.dart';
 

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../models/app_models.dart';
 import '../models/chat_artifact.dart';
-import '../services/backend_client.dart' show BackendException;
+import '../models/backend_exception.dart';
 import '../services/chat_artifact_saver.dart';
 import 'common_widgets.dart';
 import 'chat_image.dart';

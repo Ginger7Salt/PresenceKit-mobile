@@ -1,53 +1,11 @@
-import '../../models/conversation_calendar.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-import 'dart:typed_data';
-
-import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../models/app_models.dart'
     show
-        ActivityChatResult,
-        ActivityCurrentState,
-        BackendActiveCharacter,
-        BackendChatResponse,
-        BackendDiagnostics,
-        BackendDreamSettingsSummary,
-        BackendPhoneControlStatus,
-        BackendStatusSummary,
-        BehaviorDecisionStatus,
-        ChatLogDates,
-        ChatLogDay,
-        ChessState,
-        DiaryDetail,
-        DiaryListItem,
-        DreamChatResponse,
-        DreamSeedState,
-        DreamSettings,
-        DreamState,
-        DreamStats,
-        DreamWakeResult,
-        GardenState,
-        GomokuState,
-        JailbreakEntry,
-        LoreEntry,
-        MobileActivationResult,
-        MobilePollResult,
-        MoodStateSnapshot,
-        PhoneControlDebugResult,
-        PromptAssets,
-        PromptAssetOption,
-        ReplyTarget,
-        ReadingLibraryBook,
-        ReadingPageResult,
-        ReadingState;
-import '../../models/screen_context.dart';
-import '../../models/session_scope.dart';
-import '../app_settings_store.dart';
+        ActivityChatResult, ActivityCurrentState, ChessState, DiaryDetail, DiaryListItem, DreamSeedState, GardenState, GomokuState, MoodStateSnapshot, ReadingLibraryBook, ReadingPageResult, ReadingState;
 import '../http_request_budget.dart';
-import '../mobile_realtime_socket.dart';
 import 'backend_transport.dart';
 
 /// Domain endpoint group mixed into `BackendClient` (Phase 1 split of
@@ -60,7 +18,10 @@ mixin BackendActivityApi on BackendTransportCore {
     String? charId,
   }) async {
     return GardenState.fromJson(
-      await requestInternal('/garden/state${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/garden/state${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 
@@ -68,7 +29,10 @@ mixin BackendActivityApi on BackendTransportCore {
     required String token,
     String? charId,
   }) async {
-    final d = await requestInternal('/diary/list${charQueryInternal(charId)}', token: token);
+    final d = await requestInternal(
+      '/diary/list${BackendTransportCore.charQueryInternal(charId)}',
+      token: token,
+    );
     final rawEntries = d['entries'];
     if (rawEntries is! List) return const [];
     return rawEntries
@@ -84,7 +48,10 @@ mixin BackendActivityApi on BackendTransportCore {
     String? charId,
   }) async {
     return DiaryDetail.fromJson(
-      await requestInternal('/diary/$date${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/diary/$date${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 
@@ -95,7 +62,10 @@ mixin BackendActivityApi on BackendTransportCore {
     String? charId,
   }) async {
     return ActivityCurrentState.fromJson(
-      await requestInternal('/activity/current${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/activity/current${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 
@@ -104,7 +74,10 @@ mixin BackendActivityApi on BackendTransportCore {
     String? charId,
   }) async {
     return MoodStateSnapshot.fromJson(
-      await requestInternal('/mood/state${charQueryInternal(charId)}', token: token),
+      await requestInternal(
+        '/mood/state${BackendTransportCore.charQueryInternal(charId)}',
+        token: token,
+      ),
     );
   }
 
@@ -134,7 +107,7 @@ mixin BackendActivityApi on BackendTransportCore {
       request.add(
         utf8.encode(
           '--$boundary\r\n'
-          'Content-Disposition: form-data; name="file"; filename="${multipartEscapeInternal(filename)}"\r\n'
+          'Content-Disposition: form-data; name="file"; filename="${BackendTransportCore.multipartEscapeInternal(filename)}"\r\n'
           'Content-Type: application/pdf\r\n\r\n',
         ),
       );
@@ -144,7 +117,7 @@ mixin BackendActivityApi on BackendTransportCore {
       final body = await budget.wait(response.transform(utf8.decoder).join());
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw BackendException(
-          extractErrorInternal(body, response.statusCode),
+          BackendTransportCore.extractErrorInternal(body, response.statusCode),
           statusCode: response.statusCode,
         );
       }
@@ -167,7 +140,10 @@ mixin BackendActivityApi on BackendTransportCore {
   Future<List<ReadingLibraryBook>> readingLibrary({
     required String token,
   }) async {
-    final decoded = await requestInternal('/activity/reading/library', token: token);
+    final decoded = await requestInternal(
+      '/activity/reading/library',
+      token: token,
+    );
     final books = decoded['books'];
     if (books is! List) return const [];
     return books
@@ -218,7 +194,10 @@ mixin BackendActivityApi on BackendTransportCore {
   }
 
   Future<ReadingState> readingState({required String token}) async {
-    final decoded = await requestInternal('/activity/reading/state', token: token);
+    final decoded = await requestInternal(
+      '/activity/reading/state',
+      token: token,
+    );
     return ReadingState.fromJson(decoded);
   }
 
@@ -288,7 +267,10 @@ mixin BackendActivityApi on BackendTransportCore {
   }
 
   Future<GomokuState> gomokuState({required String token}) async {
-    final decoded = await requestInternal('/activity/gomoku/state', token: token);
+    final decoded = await requestInternal(
+      '/activity/gomoku/state',
+      token: token,
+    );
     return GomokuState.fromJson(decoded);
   }
 
@@ -373,7 +355,10 @@ mixin BackendActivityApi on BackendTransportCore {
   }
 
   Future<ChessState> chessState({required String token}) async {
-    final decoded = await requestInternal('/activity/chess/state', token: token);
+    final decoded = await requestInternal(
+      '/activity/chess/state',
+      token: token,
+    );
     return ChessState.fromJson(decoded);
   }
 
@@ -470,7 +455,10 @@ mixin BackendActivityApi on BackendTransportCore {
   }
 
   Future<DreamSeedState> dreamSeedState({required String token}) async {
-    final decoded = await requestInternal('/activity/dream_seed/state', token: token);
+    final decoded = await requestInternal(
+      '/activity/dream_seed/state',
+      token: token,
+    );
     return DreamSeedState.fromJson(decoded);
   }
 

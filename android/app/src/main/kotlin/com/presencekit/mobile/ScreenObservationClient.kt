@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.CountDownLatch
 
 /** The accessibility service owns this worker; no image or caption is persisted. */
-class ScreenObservationClient(private val service: YexuanAccessibilityService) : AutoCloseable {
+class ScreenObservationClient(private val service: CompanionAccessibilityService) : AutoCloseable {
     private val executor = Executors.newSingleThreadScheduledExecutor()
     @Volatile private var closed = false
     @Volatile private var lastInteraction = 0L
