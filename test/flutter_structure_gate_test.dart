@@ -2,6 +2,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+// Structure gate (Phase 0, 2026-12-03; final state after Phase 4).
+//
+// Phase 1-3 splits landed: backend_client.dart is a 318-line facade
+// over lib/services/api/; app_models.dart and the three widget
+// monoliths are thin export barrels (<= 10 lines) over domain files;
+// app_settings_store.dart is a 32-line facade over app_settings/
+// mixins. Remaining caps above the generic limit are documented
+// indivisible units: ChatController and _CompanionAppState are single
+// classes whose members cross-reference one private state pool (Dart
+// privates cannot cross libraries and part/part of is banned by this
+// gate), capability_sheet's State class is ~630 lines by itself, and
+// the two Kotlin monoliths are single Activity/Service classes - all
+// capped at measured size so they can only shrink. The generic cap
+// stays at 650 because three split files sit at 634-646 lines.
 // Phase 0 structure gate (2026-12-03).
 //
 // Caps below are the line counts measured on main HEAD 2ba123b, which is
