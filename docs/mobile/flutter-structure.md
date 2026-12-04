@@ -1,29 +1,36 @@
 # Flutter 结构
 
-> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移出，本篇只保留现行正文；移出内容曾归档于 docs/archive/flutter-structure-head-records.md，该归档件已随同日删除审计移出当前树，原文可由 git 历史找回。
+> 本篇是 Flutter 侧的现行结构说明：模块边界、状态所有权、生命周期与结构门禁。2026-12-03 的三仓拆分收尾（Phase 0–4）已把单体文件拆为 barrel + 领域子文件，本篇按拆分后的代码树重写；此前按日期追加的功能/施工记录（2026-09~11）已随 2026-12-04 文档整理移出当前树，git 历史可查，各功能的现行行为见对应主题篇（聊天投递见 `reliable-message-delivery.md`、生活记录见下表与 Android 能力篇、Dream 见 `dream-*.md`、财务见 `auto-bookkeeping.md`）。
 
+## 当前入口与模块边界
 
-## 梦境与生活记录界面收敛（2026-09-13）
+`lib/main.dart` 是薄入口，负责全局错误兜底、根 `MaterialApp` 和 `CompanionApp` 挂载。`part` / `part of` 已全部移除（结构门禁守卫）；`lib/` 下的 models、services、controllers、pages、widgets 都是独立 library，通过普通 `import` 建立编译器可检查的依赖边界。`lib/models/` 是叶子层，禁止 import controllers/widgets/pages/services（门禁守卫）。
 
-梦境动作/环境共用独立的 22px 水平外边距、14px 内边距和 0.7px 细框，底色不透明度在梦境 UI 设置中调节（默认 65%）。梦境输入栏采用主聊天的高度、内边距和发送样式，等待回复仍保留按钮与草稿；用户消息及等待气泡不显示身份/时间行。引用摘要增加灰色半透明底与外间距。
+| 路径 | 职责 |
+|---|---|
+| `lib/main.dart` | Flutter 入口、根主题、全局错误兜底 |
+| `lib/models/` | 数据模型按域拆分（chat/activity/dream/garden_diary/life_record/theme/prefs 等）；`app_models.dart` 只剩 barrel 级兼容入口（门禁上限 10 行） |
+| `lib/services/backend_client.dart` | 后端 HTTP 门面/barrel（门禁上限 318 行）；传输核心在 `services/api/backend_transport.dart`，领域 API 按域拆分：`chat_api.dart`、`dream_api.dart`、`activity_api.dart`、`settings_api.dart`（mixin 组合） |
+| `lib/services/app_settings_store.dart` | legacy MethodChannel 兼容实现（barrel，上限 32 行）；实现按域在 `services/app_settings/`：`connection_settings.dart`、`appearance_settings.dart`、`capability_state_settings.dart` |
+| `lib/services/` 其余 | `device_services.dart`（五个设备域门面）、`platform_settings_channel.dart`（共享 `presence_mobile/settings` 通道）、`life_records_service.dart`、`finance_service.dart`、`mobile_outbox_store.dart`、`mobile_realtime_socket.dart`、`network_status_service.dart` 等独立服务 |
+| `lib/controllers/` | 领域控制器（connection/chat/device/dream/garden/diary/theme/locale/life_records/finance 等） |
+| `lib/controllers/chat/` | ChatController 的协作者子文件：`chat_history.dart`、`chat_receive.dart`、`chat_outbox.dart`、`chat_dispatch.dart`、`chat_reveal.dart`、`chat_media.dart`、`chat_connection.dart`、`chat_runtime_state.dart`、`chat_turn_ordering.dart`；协作者不得反向 import 组合根 `chat_controller.dart`（门禁守卫） |
+| `lib/pages/app_shell.dart` | 组合根（630 行，门禁上限 650）：DI、路由、生命周期、可信 origin 确认和跨域连接切换；协作者在 `lib/pages/shell/`（`shell_host.dart`、`route_view.dart`、`connection_dialogs.dart`、`session_actions.dart`、`settings_actions.dart`、`device_actions.dart`、`shell_system_ui.dart`），不得反向 import `app_shell.dart` |
+| `lib/widgets/` | 场景页面与复用 UI；单体已拆为 barrel + 子目录：`widgets/chat/`（composer、him/you_message、chat_top_bar 等）、`widgets/capability/`（capability_sheet、diagnostics_cards 等）、`widgets/life_records/`（life_records_page、editor、thumbnail 等）；`chat_widgets.dart`、`capability_widgets.dart`、`life_records_widgets.dart` 只剩 barrel（门禁上限 6–10 行） |
+| `lib/l10n/` | 中英文 ARB、生成的 `AppLocalizations` 和稳定值展示映射 |
 
-生活记录移除列表底部说明、结果来源说明和校正窗口的同意说明/节点地址。识别结果的「确认导入」覆盖编辑表单中识别出的标题、明细及备注；无匹配字段的文本进入备注，JSON 未匹配内容亦保留。分类与日期沿用用户选择，用户仍须保存才提交，取消不落盘。服务端识别证据不改写。
+Android 侧：Kotlin 按能力拆分（`MainActivity.kt`、`MobileNotificationService.kt` 等均受 650 行门禁）；财务原生在 `android/app/src/main/kotlin/com/presencekit/mobile/finance/`。详见 `../android/native-capabilities.md`。
 
-三面闭环：管理面继续拥有生活记录 enabled/effective、识别路由与审计；桌面无新增配置要求。导入沿既有 save → 原生队列 → capability/sync，保留 origin+owner、revision、operation_id、user_edited_fields、ack 和冲突处理。Dream HTTP、逐段 reveal、退出门控、通知与 TTL 不变；本次仅新增本机 appearance 偏好，无新业务队列或台账。真机视觉与触摸验收仍待进行。
+## 结构门禁（test/flutter_structure_gate_test.dart）
 
-## 梦境醒来与显示（2026-09-13）
+- 通用上限 650 行：所有手写 Dart/Kotlin 文件（生成代码除外）；已拆单体以 barrel 上限守住（见上表），拆分前已超限的三个 widget 文件（settings_editor 1013、theme 837、settings 815）冻结在实测上限，只许 shrink 不许 grow。
+- `lib/` 下禁止 `part` / `part of` 回潮。
+- `lib/models/` 不得 import 上层（controllers/widgets/pages/services）。
+- `lib/widgets/` 不得直接 import `services/backend_client.dart`，必须经 controller。
+- chat/shell 协作者不得 import 各自组合根。
+- `test/app_shell_structure_test.dart` 另守 app_shell 的会话启动顺序（先 `loadPromptAssets()` 再 `_startBackendSync()`）与 650 行上限。
 
-DreamController 负责关闭确认、防重入、迟到响应失效和串行段落展示；DreamPage 采用稳定消息 key，复用主聊天逐字组件，全部梦境正文左对齐。调用链、三面核对与验收边界见 [dream-wake-and-reveal.md](dream-wake-and-reveal.md)。
-
-## Chat history reconciliation and tool receipts (2026-09-13)
-
-Canonical reasoning anchors bound local turn reconciliation; legacy clocks normalize to HH:mm. ToolActivityRow renders existing history receipts with a local showToolActivity preference. ChatController caches authenticated `GET /chat/media/{sha256}` bytes in-process; YouMessage prefers local attachments, otherwise CanonicalChatImage. Implementation, three-surface audit and acceptance limits: [chat-history-and-tools.md](chat-history-and-tools.md).
-
-## Chat 协调层（2026-09-17）
-
-`ChatSessionCoordinator` 是 ChatController 内部对象，记录 hydration、send/reveal、history read 与 connection generation 四组可并行维度，不是单一状态枚举，也不引入通用状态框架。允许：发送/上传与 live poll、用户刷新与在途发送、reveal 期间把新分段排到队尾、分页与发送并行。禁止：dispose 或 generation bump 后应用迟到结果；静默历史刷新覆盖正在发送或 reveal 的气泡；并发第二路 history/sync/refresh/send/poll；把 queued send 或失败气泡当成可丢弃中间态。公开 `sending`/`himTyping` 与 reconciliation 算法不变。角色切换走 `resetForConnectionChange` 升代。
-
-## AppShell 职责收口（2026-09-17）
+## 状态所有权
 
 不新建平行 theme / profile-status / connection / device 状态源。现有所有权：
 
@@ -37,70 +44,18 @@ Canonical reasoning anchors bound local turn reconciliation; legacy clocks norma
 | `ProfileAppearanceController` | 本机会话角色（origin+owner）、角色备注名/头像、prompt assets（代际守卫）、聊天与梦境背景、外观 prefs | 主题预设、用户字体；不写服务器 active 作为本机切换 |
 | `CapabilitySettingsController` | 后台通知/表情/语音开关、能力页只读快照 | 设备 Timer、权限请求执行 |
 | `AttachmentCoordinator` | 选文件、类型/大小校验、预览名 | 实际上传与气泡发送 |
+| `ChatController`（+ `controllers/chat/` 协作者） | 历史加载/分页、发送队列、附件回复、去重、前台 mobile poll、ack、聊天滚动与 reveal | 领域外状态；`ChatSessionCoordinator` 记录 hydration、send/reveal、history read 与 connection generation 四组可并行维度 |
 | `app_shell.dart` | DI、路由、生命周期、可信 HTTP origin 确认、跨域连接切换 | 领域 Timer、角色资料槽、能力标志 |
 
-组合根仍弹出 Token/节点/中继/裁剪/附言对话框，不把安全授权迁到无 UI 的隐式执行路径。凭据写入 persist-first；token/owner/节点变更由 `_invalidateIdentity` 转发各 controller，AppShell 不逐字段清领域状态。本机会话角色切换（非服务器 active）后由组合根清空日记/花园、隔离 Dream 本地展示（不 POST exit）并 `resetForConnectionChange`。`ProfileAppearanceController` 发现 `session_scope=v1` 并 bind `POST /v1/sessions`；`ChatController` / 日历 / 上传 / 历史 / 媒体 / 思考带 `X-Presence-Session`。本地 `SessionScope` 仍冻结 origin/owner/char/generation 供回包与媒体缓存校验。Dream 独立。
+组合根仍弹出 Token/节点/中继/裁剪/附言对话框，不把安全授权迁到无 UI 的隐式执行路径。凭据写入 persist-first；token/owner/节点变更由 `_invalidateIdentity` 转发各 controller，AppShell 不逐字段清领域状态。本机会话角色切换（非服务器 active）后由组合根清空日记/花园、隔离 Dream 本地展示（不 POST exit）并 `resetForConnectionChange`。`ProfileAppearanceController` 发现 `session_scope=v1` 并 bind `POST /v1/sessions`；ChatController / 日历 / 上传 / 历史 / 媒体 / 思考带 `X-Presence-Session`。本地 `SessionScope` 仍冻结 origin/owner/char/generation 供回包与媒体缓存校验。Dream 独立。
 
+页面直接监听各自 controller：`ChatScene` 通过 `AnimatedBuilder` 监听 ChatController；`DreamPage`、`GardenPage`、`DiaryPage`、`LifeRecordsPage` 同理；app shell 不展开传递领域状态、加载标记和刷新回调。controller 通过构造注入获取 BackendClient、token getter 和设备门面，不反向依赖 app shell。
 
-## 聊天情况与角色资料设置（2026-09-12）
+连接状态呈现：五种聊天布局共用 `ChatConnectionAvatar`，头像右下角红绿点直接读 `mobileActive && mobileError == null`（绿 = mobile channel 已激活且当前无收件错误），点击头像进入投递详情；顶栏不另放状态文字或浮块（原工单 51，现行行为）。
 
-新增 `ConversationCalendarController` / `ConversationCalendarPage` 和类型化日统计模型；页面拥有控制器生命周期，组合根只注入 HTTP 连接、凭据、角色显示名和本机配色。日周月年热力图、日期详情和连续天数的口径见 [conversation-calendar.md](conversation-calendar.md)。角色资料由侧栏移入设置同级折叠卡片，合并头像/名称编辑，去除重复行及开发说明。生活记录编辑器显式覆盖 dialog/input 主题，主聊天“现在”标签使用顶栏前景色。
+## 生活记录状态模型
 
-## 手机交互工单 19（2026-09-12）
-
-自己的气泡接入回复；长按菜单先释放 composer 焦点，全选打开只读、有选区的富文本窗口，可复制所选文字。ChatController 恢复/通知入口重读正式历史，并解析已有 assistant_display_text；思考使用 9.5px 紧凑按钮，锚点保留日期关联但不显示时间，防止正文重复日期栏。
-
-设置分别显示日间/夜间背景导入和清除，YxPrefs/ChatAppearanceSettings 保存两个槽位，组合根按实际主题选图，删除背景不会丢失其他外观选项。原生槽位兼容与相册路径见 android/native-capabilities.md。
-
-生活记录使用 72×72 缩略图、单行标题/明细与两行备注摘要，完整内容仍在查看校正中；类别和失败提示交换位置，失败用可读红色，操作位于卡片右下并保留内边距。页面、图标、筛选控件和编辑器使用当前配色，避免根亮色 Theme 造成夜间黑字。仅手机呈现，无新增组合根领域状态/Timer、管理面业务开关或桌面设置；旧图和识别失败边界见 known-issues。
-
-设置栏目标题（2026-09-12）：权限与功能、通知闸门测试模式、能力检查和梦境设置共用 `_settingsSectionTitleStyle`，统一为 16px、w600、当前主题 ink1。截图开关直接放系统配置，使用 SettingsRow + Switch，能力页只读状态标记。analyze、截图控件回归通过，真实设备更新后的视觉验收仍 open。
-
-## 设置与生活记录布局（2026-09-12）
-
-侧栏用户头像选图后复用 `AvatarCropDialog` / `ImageCropViewport`，确认裁剪才保存，取消保留原头像。梦境背景、颜色与字号集中到梦境设置的「梦境 UI」分组；独立 `dream_appearance_settings.dart` 提供实时文字预览，色盘内也同步预览。界面字号与正文字号共用 `SettingsRow` 排版，系统字体沿用语言项的无下划线选择样式，设置滑块占整行。
-
-生活记录采用双采集按钮、搜索/日历同行、横向分类、左图右文卡片；缩略图只读现有本机图片缓存，缺图或读取失败显示占位。保留日期筛选、分页、校正/删除确认、冲突处理、手动同步和队列观测。
-
-三面闭环：这批变更只调整手机本机显示与既有头像文件的写入前裁剪，无新落盘字段、后台能力或业务开关，管理面和桌面无需同步配置。生活记录仍由既有 capability、scope、owner/realm 隔离及原生同步队列负责，未变更接口字段、revision、ack、TTL、重试、通知或权限。真机触摸裁剪与布局视觉验收仍待进行。
-
-外观设置拆成日间/夜间两个独立列表项；预设使用名称、色块、选中标记和更多菜单，编辑/重置/复制/导出不再堆叠按钮。侧栏用户头像通过 image_picker 的 gallery 来源打开相册，选图后缩至最长边 1024 并在本机保存；不新增上传、后端开关或权限。
-
-思考旁白：正文左对齐，按钮居中；两者共享主题 surfaceSoft 底面。外边距上下从 10px 改为 0，设置中 `reasoningOpacity` 可调底面不透明度（0–100%，默认 85%），经既有 appearance prefs 通道保存。仅改变本机外观，管理面/桌面无需同步业务配置，reasoning 读取、鉴权、消息关联、poll/ack 与通知链路不变。
-
-下拉刷新现在无条件重读最新聊天历史，再执行 mobile catch-up；按角色、日期、时间、正文逐条对账，保留本地消息标识与正在发送/失败/附件消息。旧日志缺少稳定 ID 时这一兼容对账不等同于后端精确关联。主题管理支持 JSON 文件导入/导出，导入校验完整 schema，始终新增本机副本，不覆盖同名 ID。
-
-`PersonalizationController` 管理本机字体与用户资料，`personalization_widgets.dart` 提供侧栏编辑和字体选择。`ReasoningController`/`reasoning_widgets.dart` 管理单回合读取与旁白展示；不新增组合根领域 Timer。主题与字体恢复不阻塞聊天连接初始化。
-
-## 外观调整（2026-09-11）
-
-手机群聊路由、页面和专属 HTTP 门面已移除，不删除后端数据。Dream 动作/感受取消斜体；旁白、聊天、动作分别持久化字号与颜色。主题预览支持点选区域打开色盘，日夜模式使用下拉框、分别选择预设；雾窗颜色来自桌面 presence-glass 的 OKLCH 色值转换。
-
-三面检查：以上均为本机显示，管理面无需增加业务开关或审计，桌面功能独立保留；不改 mobile 请求字段、去重、ack、TTL、后台权限和通知。长回复分段等待上限缩短，跳过展示覆盖当前批次剩余内容；真实网络长回复仍需真机复验。
-
-## 设置分组（2026-09-11）
-
-`SettingsPage` 顶部固定显示访问 Token、后端节点和用户 ID；未配齐时解释自部署后端与鉴权初始化，配齐后仅显示「已配置」（不等同于联网验证成功）。其余按系统配置、外观、梦境折叠分组，能力检查单独入口。简单开关同行排列，复杂编辑器纵向布局适配窄屏。
-
-主聊天世界书/破限编辑已移除，设置页不再请求 `/lorebook`、`/jailbreak-entries` 或 Reality prompt assets。DreamController 负责动态世界/破限列表与独立设置，UI 不硬编码资产名；保留旧单选字段的读取兼容，写入使用 `jailbreak_presets`。记忆范围、感知边界、清明模式与桌面端共用后端字段，梦境中禁止修改。设置路由订阅控制器以同步保存状态、语言、主题及连接变化。
-
-`CapabilitySheet.controlsOnly` 复用原权限确认与设备门面，系统配置入口提供权限和功能操作；能力检查入口只提供观测、连通测试与刷新。无新增领域 Timer、持久状态或原生通道。
-
-## 生活记录（2026-09-11）
-
-侧栏 `AppRoute.lifeRecords` → `LifeRecordsPage`，由独立 `LifeRecordsController`
-持有查询条件、分页、缓存/同步状态、30 秒前台重试与 generation 防串号。
-`LifeRecordEditor` 提供图片确认、日期/类别及条目校正（数量、单位、金额、币种）；
-`models/life_record.dart` 负责记录展示模型，中英文文案同步维护并 gen-l10n。
-`app_shell.dart` 只负责 controller 注入、连接监听、路由和前后台生命周期，不新增领域 Timer。
-
-`LifeRecordsService` 是 `presence_mobile/life_records` 专用门面；持久化与前后台共享传输
-由 Android `LifeRecordsStore` / `LifeRecordsSync` / `LifeRecordsJobService` 实现。
-这是 Android 优先能力，其他平台明确提示不支持采集/离线存储；其余页面仍可使用。
-识别和角色工具已在后端实现，本地显示的排队状态不代表上传或识别完成。
-
-三组状态分开推导，不合成一个 Dart/Kotlin enum。`LOCAL_PENDING` 等只作概念映射，存储仍用
-`queued` / `retry` / `conflict` / `rejected` / `failed`。
+三组状态分开推导，不合成一个 Dart/Kotlin enum。`LOCAL_PENDING` 等只作概念映射，存储仍用 `queued` / `retry` / `conflict` / `rejected` / `failed`。
 
 | 维度 | 权威 | 取值 | 展示 |
 |---|---|---|---|
@@ -108,55 +63,13 @@ Canonical reasoning anchors bound local turn reconciliation; legacy clocks norma
 | 记录同步 | `revision`、`local_deleted`、是否仍有 `local_operations` | 未发送 revision=0；ack 或无 pending 的 merge 可推进 revision；tombstone 为 `local_deleted` | 删除中 / 已存本机 |
 | 后端识别 | 记录 body `recognition_status` | pending、processing、ready、failed；客户端不可写 | 仅无 pending 时显示识别中 / 已识别 / 识别失败 |
 
-`LifeRecord` 映射：`pending`=有 local_operations，`conflict`=state==conflict，
-`failed`=failed\|rejected，`deleted`=`local_deleted`，`recognition`=`recognition_status`。
-冲突卡片只提供「采用电脑版本」；取消或未确认不得调用 `acceptServer`，也不得用 query/merge
-丢本地意图。keep-local 合并入口仍为 open，见 known-issues。手机只读
-`/life-records/observability` 与 capabilities 的 enabled/effective，不新增管理开关。
+`LifeRecord` 映射：`pending`=有 local_operations，`conflict`=state==conflict，`failed`=failed|rejected，`deleted`=`local_deleted`，`recognition`=`recognition_status`。冲突卡片只提供「采用电脑版本」；取消或未确认不得调用 `acceptServer`，也不得用 query/merge 丢本地意图。keep-local 合并入口仍为 open，见 known-issues。手机只读 `/life-records/observability` 与 capabilities 的 enabled/effective，不新增管理开关。原生队列与同步细节见 `../android/native-capabilities.md`。
 
-## 当前入口与模块边界
+## 布局与外观
 
-`lib/main.dart` 是薄入口，负责全局错误兜底、根 `MaterialApp` 和 `CompanionApp` 挂载。历史 `part` / `part of` 结构已全部移除；`lib/` 下的 models、services、controllers、pages、widgets 现在都是独立 library，通过普通 `import` 建立编译器可检查的依赖边界。
+`DailyLayout` 提供经典、书信（A）、粉色梦核（E）、黑粉夜航（F）与微信风格五套日常界面；`DreamLayout` 独立提供经典/月夜剧场，流体外观（theatre/orbit，`dream_flow.frag` 原生 Shader）见 `dream-flow-appearance.md`。布局选择、日夜配色与个性化分别保留，升级默认经典。`ThemeController` 通过既有主题 JSON 保存布局与每套日夜颜色，旧主题格式兼容；颜色导入只导入颜色资产。参考排版（衬线体、刊头字体、字号/行高口径）由 `reference_typography` 与 `LetterFlowText` 实现，字体来源与许可见 `assets/fonts/README.md`。所有布局保留原鉴权、历史/轮询、附件、引用、重试、梦境退出与通知协议。
 
-主要目录职责：
-
-| 路径 | 职责 |
-|---|---|
-| `lib/main.dart` | Flutter 入口、根主题、全局错误兜底 |
-| `lib/pages/app_shell.dart` | 组合根、路由、应用生命周期、可信 origin 确认和跨域连接切换 |
-| `lib/controllers/connection_controller.dart` | 节点、token、owner、可信 origin、中继配置与 BackendClient 重建 |
-| `lib/controllers/chat_controller.dart` | 历史加载/分页、发送、附件回复、去重、前台 mobile poll、ack 与聊天滚动 |
-| `lib/controllers/profile_appearance_controller.dart` | 角色资料槽、prompt assets、聊天/梦境背景与外观 prefs |
-| `lib/controllers/capability_settings_controller.dart` | 后台通知等设置开关与能力页快照 |
-| `lib/controllers/attachment_coordinator.dart` | 附件选取与校验；上传仍走 ChatController |
-| `lib/controllers/device_controller.dart` | 锁屏、购物/悬浮窗、语音、屏幕上下文和传感器 Timer |
-| `lib/controllers/dream_controller.dart` | Dream state/settings/stats/messages 与轮询 |
-| `lib/controllers/garden_controller.dart` | 花园状态与刷新 Timer |
-| `lib/controllers/diary_controller.dart` | 日记列表和详情加载 |
-| `lib/controllers/theme_controller.dart` | 多颜色预设、旧数据迁移、`mods/` 资产加载、Web localStorage 与导出 |
-| `lib/controllers/locale_controller.dart` | 跟随系统/中文/英文选择、即时切换与语言偏好持久化 |
-| `lib/services/backend_client.dart` | 后端 HTTP 请求 |
-| `lib/l10n/` | 中英文 ARB、生成的 `AppLocalizations` 和稳定值展示映射 |
-| `lib/services/device_services.dart` | 五个设备域门面 |
-| `lib/services/app_settings_store.dart` | legacy MethodChannel 兼容实现；由域门面包装，不再由 app shell 直接调用 |
-| `lib/widgets/` | 场景页面和复用 UI |
-
-## 状态所有权
-
-- `edge_refresh.dart` 只持有边缘拖动动画，恢复逻辑属于 `ChatController.refreshConnection`。
-- `image_crop_viewport.dart` 使用原图坐标进行有界裁切，供头像和背景编辑共用；导出不截取 UI。
-- `SceneBackground` 在 app shell 的 Scaffold 外绘制主聊天/Dream 背景，避免 IME 压缩背景画布。
-- `ChatMessage.attachments` / `uploadNote` 是当前会话的上传预览及重试载荷，`chat_image.dart` 负责原图查看；不作为后端历史或本地长期存储。
-- 图片预览最大宽高为 126×170（原预览宽高各减半），点开仍查看原图；附言单独使用用户气泡颜色、字体和透明度。
-- `BottomSystemInset` 仅占用 `MediaQuery.padding.bottom`，替代固定 22px 的仿导航条。主聊天/Dream 的系统底部区域填黑，IME 显示时不重复预留导航高度；空草稿不显示计数字符占位行。
-
-- `ChatScene` 直接通过 `AnimatedBuilder` 监听 `ChatController`。
-- `DreamPage`、`GardenPage`、`DiaryPage` 直接监听各自 controller；app shell 不再展开传递领域状态、加载标记和刷新回调。
-- 资料页的本机备注名编辑弹窗属于纯 UI，位于 `profile_widgets.dart`；保存走 `ProfileAppearanceController`。
-- Token、后端节点和中继设置对话框位于 `settings_dialog_widgets.dart`；可信 HTTP origin 确认仍在组合根。附件由 `AttachmentCoordinator` 选取校验，`upload_feedback_widgets.dart` 负责可见反馈，上传仍走 `ChatController.uploadFiles`。
-- controller 通过构造注入获取 BackendClient、token getter 和设备门面，不反向依赖 app shell。
-- `AppSettingsStore` 保留 `presence_mobile/settings` channel 兼容契约；Dart 侧由 `SettingsStore`、`VoiceService`、`DeviceControlService`、`ScreenSensorService`、`RelayStatusService` 分域使用。
-- 根 `MaterialApp` 监听 `LocaleController`；设置页语言项位于第一行，切换后整棵 Flutter UI 即时按新 locale 重建。完整契约见 `localization.md`。
+聊天呈现细则：正文左对齐的思考旁白（`ReasoningController`/`reasoning_widgets.dart`，底面不透明度 `reasoningOpacity` 可调）；`showChatTime`（默认 true）控制消息头时间显示；图片预览最大 126×170，点开看原图；`BottomSystemInset` 按 `MediaQuery.padding.bottom` 占位；下拉刷新无条件重读最新聊天历史再执行 mobile catch-up。Inline 字效（hl/big/sm）由 `models/inline_display.dart` 解析、`/widgets/inline_display_text.dart` 渲染，契约见 [mobile-channel.md](../protocols/mobile-channel.md)。
 
 ## 生命周期
 
@@ -170,64 +83,8 @@ Canonical reasoning anchors bound local turn reconciliation; legacy clocks norma
 
 ## 当前结构债
 
-`app_shell.dart` 已把 profile/appearance、capability 设置开关和附件校验迁出；测试上限仍是 `<= 1499` 行，不按 `<=600` 行验收。组合根保留 DI、路由、生命周期、可信 origin 确认和跨域连接。后续新增领域功能仍必须进入现有 controller 或新建 controller/widget，不得把领域字段、Timer 或成组业务方法加回 app shell。
+超限冻结三件（settings_editor_widgets 1013、theme_widgets 837、settings_widgets 815）只许 shrink；后续拆分时同步收紧门禁上限。新增领域功能必须进入现有 controller 或新建 controller/widget，不得把领域字段、Timer 或成组业务方法加回 app shell 或组合根。
 
 ## 验证
 
 常用门禁为 `flutter analyze`、`flutter test`、`flutter build apk --debug --flavor dev`。本机若在测试套件启动前出现 `HttpException: Connection closed before full header was received` 且目标为随机 `127.0.0.1` 端口，应记录为 Flutter tester 回环环境故障；不能据此把断言标成通过。
-
-## Inline chat typography (2026-09-09)
-
-`models/inline_display.dart` owns the desktop-compatible paired-tag parser, canonical-text validation and paragraph style slicing. `widgets/inline_display_text.dart` builds TextSpans with theme red emphasis and font-size scaling. `ChatController` carries optional displayText through HTTP replies and live/catch-up polling without changing dedup/ack/voice logic. `HimMessage` and `AnimatedRevealText` use rich text for display and selection; copy/reply use canonical text. No state is added to app_shell.
-
-聊天时间开关（2026-09-11）：设置 → 外观提供 `showChatTime`，默认 true，控制角色和用户消息头的时间；日期分隔及消息原始时间不变。经现有 appearance prefs 通道持久化，重启和删除背景后保留。纯本机外观，无后端/桌面开关、权限、队列或通知协议变化。
-
-LifeRecordsController 的保存/连接/手动同步在 busy 期间合并为后续一轮，手动标志保留；缓存读取失败不阻断原生同步。复用原 30 秒恢复定时器，未向组合根增加状态。
-
-
-## 按需截图三端接入（2026-09-12，partial）
-
-详见仓库 `docs/screen-observation-2026-09-12.md`。后端 `observe_user_screen` 通过独立 HTTP poll/result 请求活跃电脑或手机的新截图，UUID/凭据绑定、20 秒 TTL、30 秒设备新鲜度和本地授权均参与门控；图像只在内存中处理。
-
-管理面提供全局开关、effective state 与 `/perception/screen/status` 无正文观测；电脑视觉观察页、手机系统配置页各有独立本地授权，默认关闭。全局开启时自主工具继承启用，显式工具禁用优先；角色消息继续走原通知/免打扰链路。桌面 IPC 新增可选 onDemandEnabled；手机使用专用 screen_observation 通道与无障碍 worker，不改 mobile poll/ack/relay。
-
-实现及构建/定向测试通过，真实双设备、锁屏、OEM 后台及 VLM/消息联合验收保持 open。管理面既有国际化测试 3 项失败保持 open，详见施工记录，不能将静态检查作为真实设备验收。
-
-## 截图设置位置与样式修正（2026-09-12，partial）
-
-手机按需截图开关移到 SettingsPage 的系统配置分组，复用 SettingsRow + Switch；能力权限页仅显示 CapabilityRow 状态标记，不再显示灰色禁用开关。系统配置中的权限操作子页不重复放置截图开关。桌面按需截图使用与“允许视觉观察”一致的左侧标题/说明、右侧滑动开关布局。两端 AGENTS.md 已写入复用周围 UI 风格约定，手机额外明确设置与权限观测边界。
-
-三面检查：后端管理开关、effective state、观测端点、截图请求/TTL/去重和原生授权闸门不变。本次仅移动本机设置入口和统一控件；手机可先保存本地授权，实际截图仍须 Android 11+、无障碍及未锁屏。真实手机更新安装后的交互验收仍 open。
-
-
-## 整套日常与梦境界面（工单 30）
-
-`DailyLayout` 提供经典、书信、粉色梦核、黑粉夜航与微信风格；`DreamLayout` 独立提供经典/月夜剧场。布局选择在真实设置的外观折叠卡中，升级默认经典。`ThemeController` 通过既有主题 JSON 保存布局与每套日夜颜色，旧主题格式兼容；颜色导入仍只导入颜色资产。
-
-`ReferenceLayoutShell` 负责 A/E/F 持续导航，`ChatScene`/`DreamPage` 只组装既有控制器。`ConversationPresentation` 提供组件样式上下文。`reference_art`/`reverie_scene`/`moonlit_scene` 实现插画与场景；`reference_collection_widgets` 接入日记和花园的真实数据。日记列表按可见条目读取正文预览，完整详情仍按原入口打开；不批量预读整个日记库。
-
-设置继续使用连接优先的折叠卡片。所有布局保留原鉴权、历史/轮询、附件、引用、重试、梦境退出与通知协议；无后端或桌面接口影响。测试参考数据仅在 test/ 中，不写入正式页面。
-
-验收边界与逐项证据见 [工单 30](../../cc-tasks/30-mobile-layout-switching.md) 和 [详细界面工单](ui-layout-work-order.md)。
-
-## 参考排版（工单 31）
-
-`reference_typography` 将 A/E/C 的中文衬线体固定到内置 Noto Serif CJK SC，E/F 英文刊头使用 Libre Baskerville；F 主标题与信窗正文保持参考的无衬线体。来源、固定提交、校验值与 OFL 见 assets/fonts/README.md；自选字体继续优先。`LetterFlowText` 以真实首段富文本行边界环绕 96×105 插画，后续文本恢复全宽；逐字展示仍由原 AnimatedRevealText 管理。字号、行高、留白和气泡分别按各套 CSS，设置保留原折叠卡。无后端、协议与原生接口影响。
-# 330 自动记账
-
-生活记录页组合 `FinanceController` 与独立 `FinancePage`。服务门面 `finance_service.dart` 使用专用Channel，原生拥有持久队列与网络；页面生命周期刷新真实系统授权，控制器丢弃旧owner/origin结果，编辑器固定开启时的作用域。UI使用既有YxPalette/serif/Theme/卡片与中英文l10n，不在AppShell新增领域状态。参见 [实现和验收](auto-bookkeeping-330.md)。
-
-
-## 2026-11-27：单轮删除与服务端停止
-
-Reality 聊天新增 Session-scoped `/conversation/state`、精确 turn delete 与 execution/request stop；WS `conversation_changed` 只做无正文 revision 提示。前台 2s state 补校准独立于原 ACK/seq/history_index，删除按 canonical turn_id 屏蔽迟到 history/WS/HTTP，恢复重读已加载旧日页。停止只保留安全已见前缀为显示记录，不写普通记忆，不保证上游停止计费或撤回已完成工具动作。
-
-桌面 `shared/api/conversation.ts` → allowlisted Tauri `conversation_request`；右键确认删除，输入区停止与独立删除记录列表/详情/恢复/repair。`chat.recovery` 为 desktop profile 专用，手机 profile 不含。手机 `ConversationControl` → BackendClient，长按确认删除、输入区停止，仍 final-only WS，无恢复 API/UI。权限、归档、失败与 CAS 状态以后端为真；没有新增本地能力开关。
-
-观测：后端 executions/state/mutations 与 desktop archive。自动化覆盖 scoped 请求、真实取消、迟到/重连过滤、长按菜单；desktop 隔离组件浏览器验收不等于 native/双设备/真实模型验收。未安装新包、未生产部署。旧无可靠来源的 facts/identity 不做猜测批量删除，恢复向量待既有 missing-projection 修复，Dossier 源恢复后需重算。
-
-
-验收补记：control HTTP + recovery upload + outbox deadline + interaction + realtime 共 92 passed；analyze no issues；`flutter build apk --debug --flavor dev --no-pub` 成功（仅构建，未安装）。未选 flavor 的 assembleDebug 曾触发两个 flavor 同写 l10n 的 Gradle 依赖检查，改用仓内既定 dev 命令通过，未改 Gradle 签名/发布配置。旧日恢复回归撤销重读后会在可见 restored answer 断言真实失败，还原后通过。停止状态也可在重开时结束旧未知请求；withdrawn_requests 清理无 turn_id 的本机副本，但不补发。实体手机/后台与生产服务仍未验收。
-
-
-单次停止精确选当前 running（其次 stop_requested/queued）一个 execution，保留后续排队输入；未准入只针对本机当前 request 保存停止意图，不把该按钮做成清空队列。

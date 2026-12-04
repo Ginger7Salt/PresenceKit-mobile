@@ -105,4 +105,4 @@ spike/push_relay_ntfy/
 
 ## Conclusion
 
-See [docs/reference/push-relay-spike.md](../../docs/reference/push-relay-spike.md).
+The spike conclusion document was removed from the tree in the 2026-12-04 docs cleanup (see git history); current relay behaviour is specified in `docs/protocols/relay-publish-contract.md`.

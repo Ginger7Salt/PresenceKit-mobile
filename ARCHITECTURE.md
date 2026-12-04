@@ -1,15 +1,6 @@
 # ARCHITECTURE.md - PresenceKit-mobile 架构总览
 
-生活记录（2026-09-17）：独立 `LifeRecordsController` / `LifeRecordsPage` 处理饮食、账单、
-购物车的图片确认、结构化校正和日期查询；`LifeRecordsService` 经专用 native channel 调用
-Android SQLite outbox 与 JobScheduler。前后台共享 `LifeRecordsSync`，复用安全策略和凭据，
-不走聊天 ingest 或 mobile 消息 ack。操作态 / 记录同步态 / 识别态分开记录，未确认冲突不自动
-覆盖本地。识别、正式数据、角色查询及 enabled/effective 属于后端管理面；状态表见
-`docs/mobile/flutter-structure.md` 与 `docs/android/native-capabilities.md`。
-
-`PresenceKit-mobile` 是陪伴系统的 Android 优先移动客户端。它连接 PresenceKit 后端（旧名 Emerald-presence / qq-st-bot），提供手机聊天、后台主动消息、屏幕上下文上报、悬浮提醒和用户确认后的本机动作。
-
-主题显示（2026-10-10）：日夜偏好仍唯一归属 ThemeController；黑粉梦核合并旧日夜皮肤。引用信封恢复及 HTML 文本样式仅属 Flutter 显示层，书信使用情况复用 ConversationCalendarController，不新增后端状态或接口。
+`PresenceKit-mobile` 是陪伴系统的 Android 优先移动客户端。它连接 PresenceKit 后端（旧名 Emerald-presence / qq-st-bot），提供手机聊天、后台主动消息、屏幕上下文上报、悬浮提醒和用户确认后的本机动作。生活记录由独立 `LifeRecordsController` / `LifeRecordsPage` + native SQLite outbox 处理（不走聊天 ingest 或 mobile 消息 ack，三态分离，状态表见 `docs/mobile/flutter-structure.md` 与 `docs/android/native-capabilities.md`）。
 
 ## 系统边界
 
@@ -47,10 +38,10 @@ Flutter 入口 `lib/main.dart` 约 164 行：
 - `main.dart` 是薄入口，声明全局错误兜底和根 MaterialApp；历史 `part` 挂载已移除。
 - `pages/app_shell.dart` 中的 `CompanionApp` 负责组合根、路由和生命周期；连接、聊天、设备、Dream、花园、日记状态由 `controllers/` 持有。
 - `services/platform_settings_channel.dart` 持有 `MethodChannel('presence_mobile/settings')`；`services/app_settings_store.dart` 是兼容实现，五个设备门面负责按域调用。
-- `services/backend_client.dart` 直接用 `dart:io` `HttpClient` 调后端 HTTP。
-- `models/` 保存数据/config 定义，`widgets/` 按聊天、能力、设置、日记、花园等领域保存 Flutter UI。
+- `services/backend_client.dart` 是后端 HTTP 门面（barrel）；传输核心在 `services/api/backend_transport.dart`，领域 API 按 chat/dream/activity/settings 拆分在 `services/api/`。
+- `models/` 按域保存数据/config 定义，`widgets/` 按聊天、能力、设置、日记、花园等领域保存 Flutter UI（单体已拆为 barrel + `widgets/chat/`、`widgets/capability/`、`widgets/life_records/` 子目录）。聊天控制器协作者在 `lib/controllers/chat/`，组合根协作者在 `lib/pages/shell/`。
 
-Dart `part` 结构已移除，models/services/controllers/pages/widgets 通过普通 import 建立独立 library 边界。controller 与设备门面已接入；资料、Dream、Token、节点和中继的纯 UI 对话框已在 `widgets/`，剩余 UI 协调结构债以 `docs/mobile/flutter-structure.md` 为准。
+Dart `part` 结构已移除，models/services/controllers/pages/widgets 通过普通 import 建立独立 library 边界；结构由 `test/flutter_structure_gate_test.dart` 守门（650 行通用上限、models 叶子层、widgets 不直连 backend_client）。细节以 `docs/mobile/flutter-structure.md` 为准。
 
 Android 原生入口是 `MainActivity.kt`：
 
@@ -163,7 +154,9 @@ YexuanAccessibilityService
 | `lib/services/platform_settings_channel.dart` | 共享 Android `presence_mobile/settings` 通道 |
 | `lib/services/app_settings_store.dart` | legacy MethodChannel 方法的兼容实现 |
 | `lib/services/device_services.dart` | Settings/Voice/Device/Screen/Relay 五个域门面 |
-| `lib/services/backend_client.dart` | 后端 HTTP、上传、mobile channel 和 sensor API |
+| `lib/services/backend_client.dart` | 后端 HTTP 门面（barrel）；实现见 `lib/services/api/`（transport + chat/dream/activity/settings） |
+| `lib/controllers/chat/` | ChatController 协作者（history/receive/outbox/dispatch/reveal/media/connection/turn_ordering） |
+| `lib/pages/shell/` | app_shell 组合根协作者（host/route/dialogs/actions） |
 | `lib/widgets/` | 按领域拆分的页面展示和可复用 Flutter 组件 |
 | `android/app/src/main/AndroidManifest.xml` | 权限、Activity、Service、Accessibility、DeviceAdmin 声明 |
 | `android/app/src/main/kotlin/.../MainActivity.kt` | MethodChannel 和原生能力入口 |
@@ -174,12 +167,12 @@ YexuanAccessibilityService
 
 ## 当前主要风险
 
-- Flutter 已形成独立 library/import 边界；连接、聊天、设备、Dream、Garden、Diary controller 已落地。app shell 仍有 profile/theme/capability/settings UI 协调待继续下沉。
+- Flutter 已形成独立 library/import 边界并由结构门禁守卫；剩余结构债为三个超限冻结的 widget 文件（只许 shrink），见 `docs/known-issues.md`。
 - owner/user id 已可在连接设置中配置并保存在普通设置存储；访问凭证由 `BackendSecurityPolicy` 优先从 Android Keystore 读取，legacy `SharedPreferences("yexuan_memery")` 仅保留兼容迁移语义。
 - 无障碍敏感过滤已接入，但仍需结合实际安装应用持续扩充包名和页级关键词，并补自动化测试。
 - 中继与补偿队列仍依赖后端落实 A1 同 id、补偿 TTL/容量上限和发布失败告警。
 - HTTP origin 已限制为 HTTPS、loopback、Tailscale 或用户确认过的 RFC1918 精确 IPv4 origin；前后台请求拒绝自动重定向。
-- 外卖/购物悬浮窗仍有硬编码示例订单内容，容易误导真实行为。
+- 外卖/购物悬浮窗已改为中性确认文案，不展示虚构商品/金额（历史硬编码示例订单已修）。
 
 完整列表见 `docs/known-issues.md`。
 
@@ -193,19 +186,8 @@ YexuanAccessibilityService
 | `DreamController` / `GardenController` / `DiaryController` | 各自页面状态与刷新/轮询 | 对应页面直接监听 |
 | `ThemeController` | 多颜色预设、旧单色盘迁移、内置 mod、Web 持久化与导出 | 设置页颜色预设管理器 |
 
-`app_shell.dart` 仍是组合根，不得新增领域字段、Timer 或成组业务方法；当前未下沉的 profile、theme、capability/settings、附件协调，以及可信 HTTP origin 等安全确认列为 `docs/mobile/flutter-structure.md` 记录的后续结构债。
+`app_shell.dart` 是组合根（约 630 行，门禁 ≤650），协作者在 `lib/pages/shell/`；不得新增领域字段、Timer 或成组业务方法，细则见 `docs/mobile/flutter-structure.md`。
 
+## 按需截图
 
-## 按需截图三端接入（2026-09-12，partial）
-
-详见仓库 `docs/screen-observation-2026-09-12.md`。后端 `observe_user_screen` 通过独立 HTTP poll/result 请求活跃电脑或手机的新截图，UUID/凭据绑定、20 秒 TTL、30 秒设备新鲜度和本地授权均参与门控；图像只在内存中处理。
-
-管理面提供全局开关、effective state 与 `/perception/screen/status` 无正文观测；电脑视觉观察页、手机系统配置页各有独立本地授权，默认关闭。全局开启时自主工具继承启用，显式工具禁用优先；角色消息继续走原通知/免打扰链路。桌面 IPC 新增可选 onDemandEnabled；手机使用专用 screen_observation 通道与无障碍 worker，不改 mobile poll/ack/relay。
-
-实现及构建/定向测试通过，真实双设备、锁屏、OEM 后台及 VLM/消息联合验收保持 open。管理面既有国际化测试 3 项失败保持 open，详见施工记录，不能将静态检查作为真实设备验收。
-
-## 截图设置位置与样式修正（2026-09-12，partial）
-
-手机按需截图开关移到 SettingsPage 的系统配置分组，复用 SettingsRow + Switch；能力权限页仅显示 CapabilityRow 状态标记，不再显示灰色禁用开关。系统配置中的权限操作子页不重复放置截图开关。桌面按需截图使用与“允许视觉观察”一致的左侧标题/说明、右侧滑动开关布局。两端 AGENTS.md 已写入复用周围 UI 风格约定，手机额外明确设置与权限观测边界。
-
-三面检查：后端管理开关、effective state、观测端点、截图请求/TTL/去重和原生授权闸门不变。本次仅移动本机设置入口和统一控件；手机可先保存本地授权，实际截图仍须 Android 11+、无障碍及未锁屏。真实手机更新安装后的交互验收仍 open。
+后端 `observe_user_screen` 经独立 `presence_mobile/screen_observation` 通道与无障碍 worker 接入，本地授权默认关闭、只在系统配置页开启，能力页仅观测；门控与边界见 `docs/android/native-capabilities.md`。真实设备联合验收保持 open，见 `docs/known-issues.md`。

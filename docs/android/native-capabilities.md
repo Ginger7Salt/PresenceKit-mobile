@@ -1,7 +1,5 @@
 # Android 原生能力
 
-> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移出，本篇只保留现行正文；移出内容曾归档于 docs/archive/native-capabilities-head-records.md，该归档件已随同日删除审计移出当前树，原文可由 git 历史找回。
-
 
 梦境描写底色（2026-09-13）：getAppearancePrefs/setAppearancePrefs 新增本机 `dreamDescriptionOpacity`，Float，0–1，默认 0.65。YxPrefs、AppSettingsStore、PlatformSettingsChannel 与 MainActivity 同步；无权限、服务或通知变更。
 
@@ -19,6 +17,12 @@ Delivery：`stashPendingMobileEnvelopes` 在共享 origin+owner cursor 下暂存
 `profileDisplayName.{id}` / `profile_avatar_{id}.png`，无作用域时回落到
 `cachedCharacterDisplayName` / `profile_avatar.png`。点击仍只写
 `pendingOpenLatestMessage`，不切换本机会话、不改其他设备 active。
+
+## 设备感知入口与常驻通知去重（原工单 49，现行行为）
+
+设置 → 系统设置 → **设备感知与权限** 进入系统控制页：环境光、手机摆放、使用情况与电量保持可见；不可用、读取失败、硬件不支持和未知分别展示，读取失败可重试，返回前台重新读取。使用情况分享意愿与 OS grant 分开，未授权时提供系统设置入口；已开启但硬件不可用仍可撤销分享。普通能力检查只读，不放禁用开关。按需屏幕观察有 8 秒读取期限、失败重试与返回刷新；系统设置读取实际无障碍授权，不默认假设已授权。
+
+原生 `activateRelayConsumer()` 的常驻通知渲染在服务内串行比较最后成功渲染文字，相同文字直接返回；重复 start 保留当前文字，销毁后拒绝迟到更新。复用 60 秒不可用阈值作为瞬断宽限，持续失效仍显示真实周期补偿状态。
 
 ## 工单 19：相册与图片保留（2026-09-12）
 
@@ -231,29 +235,18 @@ Flutter 不在页面中直接调用平台通道：`SettingsStore`、`VoiceServic
 
 23/E（2026-09-17）：评估结论为**不引入**静态 `networkSecurityConfig`——它无法表达动态可信私网 origin；继续依赖 `BackendSecurityPolicy` + 各 HTTP 入口 `followRedirects/instanceFollowRedirects=false`。运动与步数权限仅在「权限与功能」显式申请；`DeviceController.pushSensorData` 无权限时跳过 steps，不弹系统对话框。
 
-2026-09-11 自动补传修复：前台同步忙时合并后续触发，保存后立即安排下一轮；缓存读取失败不再阻止上传。后台 foreground_only 的等待不再阻挡恢复前台。原生共享单线程保持顺序、账号隔离、同 operation_id 重试、凭证闸门与退避。复用已有 SQLite 队列、snapshot/observe 观测，没有新增持久队列、权限或通知链路。
+生活记录同步补充：前台同步忙时合并后续触发，保存后立即安排下一轮；缓存读取失败不阻止上传；后台 foreground_only 的等待不阻挡恢复前台。原生共享单线程保持顺序、账号隔离、同 operation_id 重试、凭证闸门与退避。
 
+## 按需截图（screen_observation 通道）
 
-## 按需截图三端接入（2026-09-12，partial）
+后端 `observe_user_screen` 通过独立 HTTP poll/result 请求活跃设备的新截图，UUID/凭据绑定、20 秒 TTL、30 秒设备新鲜度与本地授权共同门控；图像只在内存中处理。手机使用专用 `presence_mobile/screen_observation` 通道与无障碍 worker，本地授权在系统配置页（默认关闭），能力权限页仅显示状态标记；不改 mobile poll/ack/relay。真实双设备、锁屏、OEM 后台及 VLM/消息联合验收保持 open，见 known-issues。
 
-详见仓库 `docs/screen-observation-2026-09-12.md`。后端 `observe_user_screen` 通过独立 HTTP poll/result 请求活跃电脑或手机的新截图，UUID/凭据绑定、20 秒 TTL、30 秒设备新鲜度和本地授权均参与门控；图像只在内存中处理。
+## 环境感知与 FCM（314/315/317）
 
-管理面提供全局开关、effective state 与 `/perception/screen/status` 无正文观测；电脑视觉观察页、手机系统配置页各有独立本地授权，默认关闭。全局开启时自主工具继承启用，显式工具禁用优先；角色消息继续走原通知/免打扰链路。桌面 IPC 新增可选 onDemandEnabled；手机使用专用 screen_observation 通道与无障碍 worker，不改 mobile poll/ack/relay。
+314：照度和重力监听仅随 Activity 的 onResume/onPause 生效；亮屏与分类汇总单独使用 Android 使用情况访问，默认关闭，分类仅纳入系统可见且明确分类的游戏与影音，包名不进入上报。`AmbientSensors.sample()` 遍历 `AmbientSensors.keys` 生成测量或明确的不可用事实（2026-11-16 修复空字典缺陷，回归 `AmbientSensorsTest`）；上传失败日志只记录阶段、异常类型和 HTTP 状态码。
 
-实现及构建/定向测试通过，真实双设备、锁屏、OEM 后台及 VLM/消息联合验收保持 open。管理面既有国际化测试 3 项失败保持 open，详见施工记录，不能将静态检查作为真实设备验收。
+315/317：新安装默认关闭后台常驻接收，已保存开关继续生效，可在能力设置开启兼容接收。系统提醒走 Firebase receiver（auto-init 关闭，待用户同意与通知权限后启用）；Flavor-local google-services.json 被 Git 忽略。FCM 向后端注册与正文恢复使用 HTTPS 或 loopback。
 
-## 294 生成图产物
-既有 artifacts[] 支持可选 kind=image 和 image/png、image/jpeg、image/webp。沿原即时回复/推送/历史链路保留元数据，旧文本卡片兼容；chat scope 与会话/角色授权不变。使用固定id的原产物端点带鉴权加载，不拼接带token的图片URL。显示缩略图、放大和失败重试，25MiB有界传输。
-桌面使用 preview_chat_image IPC 返回data URL，下载使用原保存对话框；手机复用ChatImage全屏缩放，saveChatImage(name,mime,bytes) 经AppSettingsStore/PlatformSettingsChannel/MainActivity通道调用系统ACTION_CREATE_DOCUMENT保存二进制图片，不新增存储权限或后台服务。模型密钥、默认连接、角色白名单与用户prompt约束由后端管理面统一配置，客户端不复制设置。真实图像服务/原生窗口/真机保存器验收为observe。
-
-
-314: 照度和重力监听仅随 Activity 的 onResume/onPause 生效。亮屏与分类汇总单独使用 Android 使用情况访问，默认关闭。分类仅纳入系统可见且明确分类的游戏与影音，包名不会进入上报。
-
-2026-11-16 / 工单 60：修正 `AmbientSensors.sample()` 在 `buildMap` 内误遍历结果字典 `keys` 的问题；现显式遍历 `AmbientSensors.keys`，启用的来源会生成测量或明确的不可用事实。此前硬件监听正常也只返回空字典，Flutter 因而跳过整个上传。上传失败日志仅记录阶段、异常类型和 HTTP 状态码，不记录凭据、地址或观测值。前台限定、单项同意、使用情况权限、30 秒上传周期和后端 120 秒 TTL 均不变；后端与桌面无需改动，无协议变化。回归 `AmbientSensorsTest` 修复前失败（预期三项、实际空集合），修复后通过。
-
-315: 新安装默认关闭后台常驻接收。已保存的开关继续生效，可在能力设置开启兼容接收。
-
-317 system alerts use the Firebase receiver with auto-init off until consent and notification permission. Flavor-local google-services.json is ignored by Git. FCM uses HTTPS or loopback for backend registration and body recovery.
 # 330 自动记账
 
 独立 `finance.PaymentNotificationListenerService`，不复用主动通知/无障碍服务。通知读取需要系统专用授权；默认关闭，本地开关按可信后端 origin + owner 隔离。精确包名范围：微信、支付宝、工商银行、建设银行、招商银行；不扫描应用列表，不读取短信。只处理开启后的新通知；汇总通知跳过，不在重连枚举旧通知。
