@@ -429,7 +429,17 @@ class ChatController extends ChangeNotifier {
   set lastBackendReply(BackendChatResponse? value) =>
       runtime.lastBackendReply = value;
   ChatMessage? get replyTarget => runtime.replyTarget;
-  set replyTarget(ChatMessage? value) => runtime.replyTarget = value;
+  ReplyTarget? get replyQuote => runtime.replyQuote;
+  set replyTarget(ChatMessage? value) {
+    runtime.replyTarget = value;
+    runtime.replyQuote = value == null
+        ? null
+        : ReplyTarget.fromMessage(
+            value,
+            messages: [...runtime.history, ...runtime.sent],
+          );
+  }
+
   DateTime Function() get clock => runtime.clock;
   set clock(DateTime Function() value) => runtime.clock = value;
   bool get canStopGeneration => runtime.canStopGeneration;
@@ -512,7 +522,7 @@ class ChatController extends ChangeNotifier {
   }
 
   void setReplyTarget(ChatMessage message) {
-    runtime.replyTarget = message;
+    replyTarget = message;
     notifyListeners();
   }
 
@@ -533,7 +543,7 @@ class ChatController extends ChangeNotifier {
 
   void clearReplyTarget() {
     if (runtime.replyTarget == null) return;
-    runtime.replyTarget = null;
+    replyTarget = null;
     notifyListeners();
   }
 

@@ -167,30 +167,58 @@ class ReplyTarget {
     required this.text,
     required this.timestamp,
     this.messageId,
+    this.focusText,
+    this.segmentIndex,
   });
 
-  factory ReplyTarget.fromMessage(ChatMessage message) => ReplyTarget(
-    text: message.text,
-    timestamp: message.timestamp,
-    messageId:
-        message.turnId != null &&
-            (message.role == 'you' || message.role == 'him')
-        ? '${message.turnId}:${message.role == 'you' ? 'user' : 'assistant'}'
-        : null,
-  );
+  factory ReplyTarget.fromMessage(
+    ChatMessage message, {
+    Iterable<ChatMessage>? messages,
+  }) {
+    final siblings = message.turnId == null
+        ? [message]
+        : (messages ?? [message])
+              .where(
+                (item) =>
+                    item.turnId == message.turnId &&
+                    item.role == message.role &&
+                    item.text.trim().isNotEmpty,
+              )
+              .toList();
+    final index = siblings.indexWhere((item) => item.id == message.id);
+    return ReplyTarget(
+      text: message.text,
+      timestamp: siblings.isEmpty
+          ? message.timestamp
+          : siblings.first.timestamp,
+      messageId:
+          message.turnId != null &&
+              (message.role == 'you' || message.role == 'him')
+          ? '${message.turnId}:${message.role == 'you' ? 'user' : 'assistant'}'
+          : null,
+      focusText: message.text.trim().isEmpty ? null : message.text,
+      segmentIndex: index < 0 ? null : index,
+    );
+  }
 
   final String text;
   final DateTime timestamp;
   final String? messageId;
-
+  final String? focusText;
+  final int? segmentIndex;
   static const _maxTextLength = 200;
-
   Map<String, dynamic> toJson() => {
     'text': text.length > _maxTextLength
         ? text.substring(0, _maxTextLength)
         : text,
     'ts': timestamp.millisecondsSinceEpoch / 1000,
     if (messageId != null) 'message_id': messageId,
+    if (focusText != null)
+      'focus_text': focusText!.length > _maxTextLength
+          ? focusText!.substring(0, _maxTextLength)
+          : focusText,
+    if (segmentIndex != null && segmentIndex! >= 0)
+      'segment_index': segmentIndex,
   };
 }
 

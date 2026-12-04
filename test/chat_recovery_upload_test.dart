@@ -298,37 +298,57 @@ void main() {
     }
   }
 
-  test('persisted queued voice stays in A and resumes with a fresh A grant', () async {
-    // Covers a receipt already committed before a Session/character change.
-    final store = MobileOutboxStore(settings.loadChatOutbox, settings.saveChatOutbox);
-    await store.enqueue((sequence) => OutboxEntry(
-      requestId: 'queued_voice_fixture',
-      scope: jsonEncode(['http://127.0.0.1:8080', 'owner', 'char-a', 'reality', 'mobile']),
-      sequence: sequence,
-      createdAt: DateTime.now(),
-      text: 'queued transcript',
-      voiceReceipt: 'voice_fixture',
-    ));
-    controller.dispose();
-    character = 'char-b';
-    controller = buildController();
-    backend.offline = false;
-    await controller.start();
-    await settle();
-    expect(backend.chats, 0);
-    expect(controller.sent.where((m) => m.text == 'queued transcript'), isEmpty);
-    character = 'char-a';
-    await controller.resetForConnectionChange();
-    await settle();
-    expect(backend.sentSessionIds, ['sess-char-a']);
-    expect(backend.sentRequestIds, ['queued_voice_fixture']);
-    expect(backend.sentVoiceReceipts, ['voice_fixture']);
-    expect(controller.sent.where((m) => m.text == 'queued transcript'), hasLength(1));
-    await controller.resetForConnectionChange();
-    await settle();
-    expect(backend.chatExecutions, 1);
-    expect(backend.chats, 1);
-  });
+  test(
+    'persisted queued voice stays in A and resumes with a fresh A grant',
+    () async {
+      // Covers a receipt already committed before a Session/character change.
+      final store = MobileOutboxStore(
+        settings.loadChatOutbox,
+        settings.saveChatOutbox,
+      );
+      await store.enqueue(
+        (sequence) => OutboxEntry(
+          requestId: 'queued_voice_fixture',
+          scope: jsonEncode([
+            'http://127.0.0.1:8080',
+            'owner',
+            'char-a',
+            'reality',
+            'mobile',
+          ]),
+          sequence: sequence,
+          createdAt: DateTime.now(),
+          text: 'queued transcript',
+          voiceReceipt: 'voice_fixture',
+        ),
+      );
+      controller.dispose();
+      character = 'char-b';
+      controller = buildController();
+      backend.offline = false;
+      await controller.start();
+      await settle();
+      expect(backend.chats, 0);
+      expect(
+        controller.sent.where((m) => m.text == 'queued transcript'),
+        isEmpty,
+      );
+      character = 'char-a';
+      await controller.resetForConnectionChange();
+      await settle();
+      expect(backend.sentSessionIds, ['sess-char-a']);
+      expect(backend.sentRequestIds, ['queued_voice_fixture']);
+      expect(backend.sentVoiceReceipts, ['voice_fixture']);
+      expect(
+        controller.sent.where((m) => m.text == 'queued transcript'),
+        hasLength(1),
+      );
+      await controller.resetForConnectionChange();
+      await settle();
+      expect(backend.chatExecutions, 1);
+      expect(backend.chats, 1);
+    },
+  );
 
   test(
     'deleted remote round removes an unknown request-only local bubble',
@@ -1620,11 +1640,40 @@ void main() {
   );
 
   test(
+    'quoting the third bubble freezes focus before history refresh',
+    () async {
+      backend.offline = false;
+      backend.day = ChatLogDay.fromJson({
+        'date': '2026-12-04',
+        'entries': [
+          {
+            'time': '12:00',
+            'turn_id': 'original',
+            'assistant': 'same\nmiddle\nsame',
+          },
+        ],
+      });
+      await controller.loadHistory();
+      final bubbles = controller.history.where((m) => m.role == 'him').toList();
+      controller.setReplyTarget(bubbles[2]);
+      controller.history.clear();
+      controller.send('that one');
+      await settle();
+      final wire = backend.sentReplyTargets.single!.toJson();
+      expect(wire['message_id'], 'original:assistant');
+      expect(wire['focus_text'], 'same');
+      expect(wire['segment_index'], 2);
+    },
+  );
+
+  test(
     'retry preserves the exact quoted wire payload and request identity',
     () async {
       final quote = ReplyTarget(
         text: 'quoted',
         messageId: 'original:assistant',
+        focusText: 'selected bubble',
+        segmentIndex: 1,
         timestamp: DateTime(2026, 9, 13, 12),
       );
       backend.authRejected = true;
@@ -2116,43 +2165,46 @@ void main() {
     expect(forcedBinds, 0);
   });
 
-  test('session_not_found fails the message without rebinding or replay', () async {
-    backend.offline = false;
-    backend.sessionMisses = 1;
-    var forcedBinds = 0;
-    final scoped = ChatController(
-      backend: () => backend,
-      token: () => 'test-token',
-      settings: SettingsStore(settings),
-      relay: RelayStatusService(settings),
-      deliveryOrigin: () => 'http://127.0.0.1:8080',
-      deliveryOwner: () => 'owner',
-      deliveryCharId: () => 'char-a',
-      resolvePresenceSession:
-          ({required String charId, bool force = false}) async {
-            if (force) forcedBinds += 1;
-            return PresenceSessionGrant(
-              sessionId: force ? 'sess-rebound' : 'sess-$charId',
-              charId: charId,
-              ownerId: 'owner',
-              domain: 'reality',
-            );
-          },
-    );
-    addTearDown(scoped.dispose);
-    scoped.send('ping');
-    for (var i = 0; i < 20 && (scoped.sending || backend.chats < 2); i++) {
-      await Future<void>.delayed(Duration.zero);
-    }
-    expect(backend.chats, 1);
-    expect(backend.sentSessionIds, ['sess-char-a']);
-    expect(backend.sentRequestIds, hasLength(1));
-    expect(backend.sentRequestIds.first, startsWith('req_'));
-    expect(forcedBinds, 0);
-    expect(scoped.backendError, 'session_not_found');
-    expect(scoped.sent.where((m) => m.role == 'him'), isEmpty);
-    expect(scoped.sent.singleWhere((m) => m.role == 'you').failed, isTrue);
-  });
+  test(
+    'session_not_found fails the message without rebinding or replay',
+    () async {
+      backend.offline = false;
+      backend.sessionMisses = 1;
+      var forcedBinds = 0;
+      final scoped = ChatController(
+        backend: () => backend,
+        token: () => 'test-token',
+        settings: SettingsStore(settings),
+        relay: RelayStatusService(settings),
+        deliveryOrigin: () => 'http://127.0.0.1:8080',
+        deliveryOwner: () => 'owner',
+        deliveryCharId: () => 'char-a',
+        resolvePresenceSession:
+            ({required String charId, bool force = false}) async {
+              if (force) forcedBinds += 1;
+              return PresenceSessionGrant(
+                sessionId: force ? 'sess-rebound' : 'sess-$charId',
+                charId: charId,
+                ownerId: 'owner',
+                domain: 'reality',
+              );
+            },
+      );
+      addTearDown(scoped.dispose);
+      scoped.send('ping');
+      for (var i = 0; i < 20 && (scoped.sending || backend.chats < 2); i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(backend.chats, 1);
+      expect(backend.sentSessionIds, ['sess-char-a']);
+      expect(backend.sentRequestIds, hasLength(1));
+      expect(backend.sentRequestIds.first, startsWith('req_'));
+      expect(forcedBinds, 0);
+      expect(scoped.backendError, 'session_not_found');
+      expect(scoped.sent.where((m) => m.role == 'him'), isEmpty);
+      expect(scoped.sent.singleWhere((m) => m.role == 'you').failed, isTrue);
+    },
+  );
 
   test('manual retry reuses the failed bubble request_id', () async {
     backend.authRejected = true;

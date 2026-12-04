@@ -8,6 +8,8 @@ class HistoryReplyTo {
     required this.text,
     this.timestamp,
     this.messageId,
+    this.focusText,
+    this.segmentIndex,
     this.author,
     required this.verificationStatus,
   });
@@ -21,6 +23,8 @@ class HistoryReplyTo {
       'text',
       'ts',
       'message_id',
+      'focus_text',
+      'segment_index',
       'author',
       'verification_status',
     };
@@ -32,9 +36,16 @@ class HistoryReplyTo {
           ? DateTime.fromMillisecondsSinceEpoch((ts * 1000).round())
           : null,
       messageId: raw['message_id']?.toString(),
+      focusText: raw['focus_text'] is String
+          ? raw['focus_text'] as String
+          : null,
+      segmentIndex:
+          raw['segment_index'] is int && (raw['segment_index'] as int) >= 0
+          ? raw['segment_index'] as int
+          : null,
       author: raw['author']?.toString(),
-      verificationStatus:
-          (raw['verification_status'] ?? 'unverified').toString(),
+      verificationStatus: (raw['verification_status'] ?? 'unverified')
+          .toString(),
     );
   }
 
@@ -44,6 +55,8 @@ class HistoryReplyTo {
 
   final DateTime? timestamp;
   final String? messageId;
+  final String? focusText;
+  final int? segmentIndex;
 
   /// Backend-declared author: 'user' or 'assistant'. Display does not
   /// branch on it; it is carried for parity with the wire contract.
@@ -58,7 +71,10 @@ class HistoryReplyTo {
   /// no trustworthy fragment, so nothing is quoted: the bubble renders as
   /// a plain message rather than hanging a placeholder card, keeping the
   /// projected clean body the only thing on screen.
-  String? get displayQuote => isUnavailable || text.isEmpty ? null : text;
+  String? get displayQuote {
+    final quote = focusText?.trim().isNotEmpty == true ? focusText! : text;
+    return isUnavailable || quote.isEmpty ? null : quote;
+  }
 }
 
 /// Resolve the visible body and quote for a history user row.

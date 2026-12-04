@@ -81,7 +81,10 @@ class ChatOutbox {
         id,
         body: {'operation_id': operation},
       );
-      if (runtime.replyTarget?.turnId == id) runtime.replyTarget = null;
+      if (runtime.replyTarget?.turnId == id) {
+        runtime.replyTarget = null;
+        runtime.replyQuote = null;
+      }
     } finally {
       runtime.controlBusy = false;
       if (!runtime.session.disposed) callbacks.notifyListeners();
@@ -157,7 +160,11 @@ class ChatOutbox {
         replyToOverride ??
         (runtime.replyTarget == null
             ? null
-            : ReplyTarget.fromMessage(runtime.replyTarget!));
+            : (runtime.replyQuote ??
+                  ReplyTarget.fromMessage(
+                    runtime.replyTarget!,
+                    messages: [...runtime.history, ...runtime.sent],
+                  )));
     final saved = await internalEnqueueOutgoing(
       value,
       replyTo: replyTo,
@@ -537,7 +544,7 @@ class ChatOutbox {
     timestamp: row.createdAt,
     retainOnRefresh: true,
     requestId: row.requestId,
-    quotedText: row.replyTo?.text,
+    quotedText: row.replyTo?.focusText ?? row.replyTo?.text,
     quotedLabel: row.replyTo == null ? null : 'reply',
     retryReplyTo: row.replyTo,
     attachments: row.files,

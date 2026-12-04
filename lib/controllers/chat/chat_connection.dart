@@ -333,6 +333,7 @@ class ChatConnection {
     runtime.showJumpToLatest = false;
     runtime.unreadHimCount = 0;
     runtime.replyTarget = null;
+    runtime.replyQuote = null;
     runtime.outboxError = null;
     if (runtime.revealWake?.isCompleted == false) {
       runtime.revealWake!.complete();
