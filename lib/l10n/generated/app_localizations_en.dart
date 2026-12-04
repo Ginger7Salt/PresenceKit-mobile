@@ -2714,6 +2714,123 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStickerTitle => 'Receive stickers';
 
   @override
+  String get vaultTitle => 'Password vault';
+
+  @override
+  String get vaultSettingsSubtitle => 'Store sign-in credentials and fill them in when asked';
+
+  @override
+  String get vaultAdd => 'Add credential';
+
+  @override
+  String get vaultEmpty => 'No credentials saved yet';
+
+  @override
+  String get vaultRetry => 'Retry';
+
+  @override
+  String get vaultPendingTitle => 'Waiting for you';
+
+  @override
+  String get vaultPendingHint => 'A sign-in detail needs your input';
+
+  @override
+  String get vaultFillAction => 'Fill in';
+
+  @override
+  String get vaultReject => 'Decline';
+
+  @override
+  String get vaultFieldLabel => 'Name';
+
+  @override
+  String get vaultFieldSecret => 'Password / secret';
+
+  @override
+  String get vaultFieldKind => 'Type';
+
+  @override
+  String get vaultFieldSite => 'Site';
+
+  @override
+  String get vaultFieldUrl => 'URL';
+
+  @override
+  String get vaultFieldUsername => 'Username';
+
+  @override
+  String get vaultFieldNotes => 'Notes';
+
+  @override
+  String get vaultFieldEnabled => 'Enabled';
+
+  @override
+  String get vaultSave => 'Save';
+
+  @override
+  String get vaultSaveAndEnable => 'Save and enable';
+
+  @override
+  String get vaultCancel => 'Cancel';
+
+  @override
+  String get vaultDelete => 'Delete';
+
+  @override
+  String get vaultDeleteConfirmTitle => 'Delete this credential?';
+
+  @override
+  String get vaultDeleteConfirmBody => 'This cannot be undone.';
+
+  @override
+  String get vaultEdit => 'Edit';
+
+  @override
+  String get vaultView => 'View';
+
+  @override
+  String get vaultClose => 'Close';
+
+  @override
+  String get vaultNewTitle => 'New credential';
+
+  @override
+  String get vaultEditTitle => 'Edit credential';
+
+  @override
+  String get vaultRequestTitle => 'Sign-in detail requested';
+
+  @override
+  String get vaultSecretUnchangedHint => 'Leave blank to keep the current secret';
+
+  @override
+  String get vaultRequiredHint => 'Name and secret are required';
+
+  @override
+  String get vaultKindPassword => 'Password';
+
+  @override
+  String get vaultKindApiKey => 'API key';
+
+  @override
+  String get vaultKindToken => 'Token';
+
+  @override
+  String get vaultKindCookie => 'Cookie';
+
+  @override
+  String get vaultKindSshKey => 'SSH key';
+
+  @override
+  String get vaultKindOther => 'Other';
+
+  @override
+  String get vaultEnabledLabel => 'Enabled';
+
+  @override
+  String get vaultDisabledLabel => 'Disabled';
+
+  @override
   String get settingsStickerSubtitle =>
       'Disable to stop receiving sticker messages';
 

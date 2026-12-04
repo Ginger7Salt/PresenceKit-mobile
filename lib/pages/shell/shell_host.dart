@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/attachment_coordinator.dart';
 import '../../controllers/capability_settings_controller.dart';
 import '../../controllers/chat_controller.dart';
+import '../../controllers/vault_controller.dart';
 import '../../controllers/life_records_controller.dart';
 import '../../controllers/connection_controller.dart';
 import '../../controllers/device_controller.dart';
@@ -55,6 +56,9 @@ abstract interface class ShellHost {
   String localizeVoiceError(String error);
   String requireAdminToken();
   ChatController get chatController;
+  VaultController get vaultController;
+  bool get isForeground;
+  void openVaultPage();
   GardenController get gardenController;
   String? get currentCharacterId;
   DeviceControlService get deviceService;

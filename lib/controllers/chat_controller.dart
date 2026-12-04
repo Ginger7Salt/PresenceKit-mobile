@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/app_models.dart';
 import '../models/chat_artifact.dart';
+import '../models/vault_models.dart';
 import '../models/screen_context.dart';
 import '../models/session_scope.dart';
 import '../services/backend_client.dart';
@@ -45,6 +46,7 @@ class ChatController extends ChangeNotifier {
     resolvePresenceSession,
     String? Function()? presenceBindError,
     VoiceInputScope? Function()? voiceScope,
+    void Function(CredentialRequest request)? onCredentialRequest,
     Stream<void>? networkChanges,
     localWaitTimeout = const Duration(seconds: 120),
     outgoingAttemptTimeout = const Duration(seconds: 120),
@@ -117,6 +119,7 @@ class ChatController extends ChangeNotifier {
         }
       },
     );
+    _receive.onCredentialRequest = onCredentialRequest;
     runtime.realtime = MobileRealtimeController(
       backend: runtime.backend,
       token: () => runtime.accessToken,
@@ -129,6 +132,7 @@ class ChatController extends ChangeNotifier {
       },
       isLive: () => runtime.pollingEnabled && !runtime.session.disposed,
       apply: _receive.internalApplyRealtimeFinal,
+      onCredentialRequest: onCredentialRequest,
       controlChanged: () => unawaited(
         runtime.conversationControl.sync().catchError((Object _) {}),
       ),

@@ -5,6 +5,7 @@
 import 'chat_artifact.dart';
 import 'chat_models.dart';
 import 'model_helpers.dart';
+import 'vault_models.dart';
 
 class MobilePollMessage {
   const MobilePollMessage({
@@ -24,6 +25,7 @@ class MobilePollMessage {
     this.sticker,
     this.artifacts = const [],
     this.behavior = const {},
+    this.credentialRequest,
   });
 
   factory MobilePollMessage.fromJson(Map<String, dynamic> json) {
@@ -58,6 +60,12 @@ class MobilePollMessage {
       sticker: StickerPayload.fromJson(json['sticker']),
       artifacts: ChatArtifact.parseList(json['artifacts']),
       behavior: behavior,
+      credentialRequest:
+          json['type'] == 'credential_request' && json['credential_request'] is Map
+          ? CredentialRequest.fromJson(
+              Map<String, dynamic>.from(json['credential_request'] as Map),
+            )
+          : null,
     );
   }
 
@@ -77,6 +85,13 @@ class MobilePollMessage {
   final StickerPayload? sticker;
   final List<ChatArtifact> artifacts;
   final Map<String, dynamic> behavior;
+
+  /// Non-message queue event: a vault fill-in request (PR-4). Such items
+  /// carry no chat content and must be routed to the vault, never rendered
+  /// as a chat bubble.
+  final CredentialRequest? credentialRequest;
+
+  bool get isCredentialRequestEvent => credentialRequest != null;
 
   Map<String, dynamic> toQueueItemJson() => {
     'id': id,
@@ -105,6 +120,23 @@ class MobilePollMessage {
     if (sticker != null) 'sticker': sticker!.toJson(),
     if (artifacts.isNotEmpty)
       'artifacts': [for (final a in artifacts) a.toJson()],
+    if (credentialRequest != null) ...{
+      'type': 'credential_request',
+      'credential_request': {
+        'credential_request_id': credentialRequest!.credentialRequestId,
+        'label': credentialRequest!.label,
+        'kind': credentialRequest!.kind,
+        'site_name': credentialRequest!.siteName,
+        'url': credentialRequest!.url,
+        'username': credentialRequest!.username,
+        'notes': credentialRequest!.notes,
+        'sandbox_task_id': credentialRequest!.sandboxTaskId,
+        'status': credentialRequest!.status,
+        if (credentialRequest!.expiresAt != null)
+          'expires_at':
+              credentialRequest!.expiresAt!.millisecondsSinceEpoch / 1000.0,
+      },
+    },
   };
 
   ChatMessage toChatMessage() {
@@ -264,7 +296,8 @@ class MobilePollResult {
                 .where(
                   (message) =>
                       message.content.trim().isNotEmpty ||
-                      message.sticker != null,
+                      message.sticker != null ||
+                      message.isCredentialRequestEvent,
                 )
                 .toList(growable: false)
           : const [],

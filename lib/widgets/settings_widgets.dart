@@ -12,6 +12,7 @@ import '../models/app_models.dart';
 
 import '../widgets/common_widgets.dart';
 import '../widgets/settings_editor_widgets.dart';
+import 'settings_module.dart';
 
 TextStyle _settingsSectionTitleStyle(YxPalette c) =>
     TextStyle(fontSize: 16, color: c.ink1, fontWeight: FontWeight.w600);
@@ -75,6 +76,7 @@ class SettingsPage extends StatelessWidget {
     required this.onBackgroundNotifications,
     required this.onNotificationTestMode,
     required this.onOpenCapabilities,
+    this.onOpenVault,
     required this.stickerEnabled,
     required this.autoPlayVoice,
     required this.onStickerEnabledChanged,
@@ -137,6 +139,7 @@ class SettingsPage extends StatelessWidget {
   final ValueChanged<bool> onBackgroundNotifications;
   final ValueChanged<bool> onNotificationTestMode;
   final VoidCallback onOpenCapabilities;
+  final VoidCallback? onOpenVault;
   final bool stickerEnabled;
   final bool autoPlayVoice;
   final ValueChanged<bool> onStickerEnabledChanged;
@@ -223,7 +226,7 @@ class SettingsPage extends StatelessWidget {
                   tooltip: l10n.settingsEditBackendTooltip,
                 ),
               ),
-              _SettingsModule(
+              SettingsModule(
                 c: c,
                 title: l10n.settingsSystemModule,
                 icon: Icons.tune_rounded,
@@ -316,7 +319,7 @@ class SettingsPage extends StatelessWidget {
                   ScreenObservationSettings(c: c),
                 ],
               ),
-              _SettingsModule(
+              SettingsModule(
                 c: c,
                 title: l10n.settingsProfileTitle,
                 icon: Icons.badge_outlined,
@@ -369,7 +372,7 @@ class SettingsPage extends StatelessWidget {
                   if (profileContent != null) profileContent!,
                 ],
               ),
-              _SettingsModule(
+              SettingsModule(
                 c: c,
                 title: l10n.settingsAppearanceSection,
                 icon: Icons.palette_outlined,
@@ -594,7 +597,7 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ],
               ),
-              _SettingsModule(
+              SettingsModule(
                 c: c,
                 title: l10n.settingsDreamModule,
                 icon: Icons.cloud_outlined,
@@ -775,6 +778,23 @@ class SettingsPage extends StatelessWidget {
                   onTap: onOpenCapabilities,
                 ),
               ),
+              if (onOpenVault != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: ListTile(
+                    leading: Icon(Icons.lock_outline_rounded, color: c.character),
+                    title: Text(
+                      l10n.vaultTitle,
+                      style: _settingsSectionTitleStyle(c),
+                    ),
+                    subtitle: Text(l10n.vaultSettingsSubtitle),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: onOpenVault,
+                  ),
+                ),
               const SizedBox(height: 24),
             ],
           ),
@@ -784,32 +804,3 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-class _SettingsModule extends StatelessWidget {
-  const _SettingsModule({
-    required this.c,
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-  final YxPalette c;
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-    child: Material(
-      color: c.surfaceSoft,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        leading: Icon(icon, color: c.character),
-        title: Text(title, style: _settingsSectionTitleStyle(c)),
-        childrenPadding: const EdgeInsets.only(bottom: 12),
-        children: children,
-      ),
-    ),
-  );
-}
