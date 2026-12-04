@@ -1,7 +1,5 @@
 # Mobile Channel 协议现状
 
-> 【轻修记录 2026-12-02】本篇头部原叠加的施工/验收记录已整段移出，本篇只保留现行正文；移出内容曾归档于 docs/archive/mobile-channel-head-records.md，该归档件已随同日删除审计移出当前树，原文可由 git 历史找回。
-
 
 ## Brief 253.6：转写语调关联
 
@@ -10,16 +8,7 @@ POST /transcribe（chat）保留 text，新路径可返回 tone/audio_perception
 后端再绑定 owner、角色、mobile 通道和文本摘要。编辑/跨作用域/过期/重复时仅丢语调，文字照常发送。
 缺字段兼容旧后端；不改变 mobile poll/ack、relay、通知与录音权限。
 
-聊天情况（2026-09-12）只读独立 `/chat-log/stats/calendar`，不扩展 mobile 消息字段、msg_id/turn_id、去重、ack、TTL 或通知。`calendarPalette` 仅通过本机 appearance prefs 通道保存，默认 jade，不上传后端；Dart 与 Android 读写键同步。
-
-工单 19（2026-09-12）：通知点击/恢复先重读正式聊天历史，再 catch-up；后台已 ack 的内容可从历史展示。消费历史现有 assistant_display_text，不改 mobile HTTP 字段、scope、msg_id/turn_id、seen、ack 或 TTL。自己消息可作为原 reply_to 引用目标；复制/全选和思考外观不改协议。旧历史无字效字段则保留纯文本。
-
-## IME awareness (2026-09-11)
-
-Backend-owned `ime_ingest` / `ime_awareness` flags and `ime_judge` routing are managed in the admin UI.
-IME Android owns recording, upload and realtime batching switches. This client keeps the existing proactive
-message/notification path; no new native switch, raw IME read permission, WS payload or ack protocol.
-Physical device delivery remains observe. Backend contract: docs/ime-ingest.md.
+IME 觉察为后端所有的功能（`ime_ingest` / `ime_awareness`），本机不新增原生开关、WS payload 或 ack 协议；后端契约见 `PresenceKit/docs/modules/companion/ime-ingest.md`。
 
 
 ## 生活记录队列边界（2026-09-17）
@@ -237,30 +226,12 @@ The Flutter parser mirrors desktop paired-tag rules (up to 200 characters, no ne
 后端 mobile/chat 与 mobile/poll 可附带 artifacts[]（id、filename、mime、size、download_url、previewable、可选 preview_url），不含正文与绝对路径；既有 ack/TTL 不变。下载与预览为 chat scope，路径 /chat/artifacts/{id} 与 /chat/artifacts/{id}/preview。手机解析该字段（`ChatArtifact`）并渲染文件卡片：预览走 `GET /chat/artifacts/{id}` 取文本应用内查看，下载经系统另存为；客户端只按 id 拼固定路径，不信任任意 download_url。历史 `GET /chat-log/{date}` entry 也带 `artifacts[]`（后端按 turn_id 持久化元数据）。聊天原图不走产物路径，而走 `GET /chat/media/{sha256}`；身份为 sha256，不把磁盘路径当 URL。
 
 
-## 工单284当前合同
+## 活动对话与生成图产物（要点）
 
-Reality 活动对话由同一 owner/char 的 canonical turn sink 落盘，使用原有脱敏、来源与回合去重。阅读、棋局和 Minecraft 保留独立交互界面；回复只由调用窗口消费，不进行全局主聊天伪流转播。结构化棋步、页面正文、文件和工具回执不批量转换成聊天消息。Dream 隔离不变。
+Reality 活动对话由同一 owner/char 的 canonical turn sink 落盘；活动请求可携带 request_id（重试复用同一值），返回 turn_id、msg_id、request_id、source_ref；新状态使用 revision 比较写入。完整合同以三仓总账为准，本篇不复制。生成图产物（artifacts kind=image）沿既有产物链路保留元数据，手机复用 ChatImage 全屏缩放与系统保存器（`saveChatImage`），不新增存储权限或后台服务；细节见上「聊天产物」。
 
-活动请求可携带 request_id，重试须复用同一值；返回 turn_id、msg_id、request_id、source_ref。配置 owner 是服务端身份，客户端不能用 uid 切换用户。新状态使用 revision 比较写入，旧快照拒绝覆盖；state_events 保留实际状态变化。活动对话的 canonical event 携带 activity_record 引用，派生记忆可通过源 event 回到完整分页记录。旧局部 transcript 可原地查询，不自动导入历史或增加指标。
+## FCM 系统提醒（317）与 ambient（314）
 
-GET /activity/records（state.read）默认仅列来源元数据；指定 source_ref 才读取原文。query_activity_records 使用 dispatcher 身份；未指定引用时关键词/时间查询跨当前身份的活动原文。概要是 revision 绑定的分段摘录，标注 coverage/pending，回复发送后构建；失败保留原文，后续对话或关闭重试。canonical 撤回也遮蔽已关联的局部召回，并使旧概要失效。
+317：`/mobile/push/devices/self`（PUT/DELETE）注册设备、`/mobile/push/devices/status`（GET）查状态、`/mobile/push/message`（GET 精确 ID/seq）读取单条；精确读取不推进共享 ACK cursor。系统提醒与兼容接收互斥；新安装默认关闭后台常驻接收，已保存开关继续生效。`getBackgroundPollStatus` 提供 `lastDeliveryStage` 供诊断。
 
-表达状态 has_signal=false 表示无短时信号，区别于明确 neutral。来源 turn/source_at/version/expires_at 可观测，最多30分钟且只读不续期；旧固定 mood 不转成新余韵。prompt 的 expression_afterglow 是可裁剪层，prompt_eligible 表示资格，实际注入以 prompt 观测为准。没有新增模型情绪检测、随机活动或成长等级控制开关。
-
-## 294 生成图产物
-既有 artifacts[] 支持可选 kind=image 和 image/png、image/jpeg、image/webp。沿原即时回复/推送/历史链路保留元数据，旧文本卡片兼容；chat scope 与会话/角色授权不变。使用固定id的原产物端点带鉴权加载，不拼接带token的图片URL。显示缩略图、放大和失败重试，25MiB有界传输。
-桌面使用 preview_chat_image IPC 返回data URL，下载使用原保存对话框；手机复用ChatImage全屏缩放，saveChatImage(name,mime,bytes) 经AppSettingsStore/PlatformSettingsChannel/MainActivity通道调用系统ACTION_CREATE_DOCUMENT保存二进制图片，不新增存储权限或后台服务。模型密钥、默认连接、角色白名单与用户prompt约束由后端管理面统一配置，客户端不复制设置。真实图像服务/原生窗口/真机保存器验收为observe。
-
-
-317 uses /mobile/push/devices/self (PUT/DELETE), /mobile/push/devices/status (GET), and /mobile/push/message (GET exact ID/seq). The exact read does not advance the shared ACK cursor. All existing poll, ACK and history behavior remains compatible.
-314: 新增可选独立 REST /sensor/ambient；手机聊天、轮询与 ACK 报文维持现有契约。315-A 的 getBackgroundPollStatus 增加 lastDeliveryStage，供诊断使用。
-
-## 工单331：多格式聊天附件（2026-11-16）
-
-`POST /upload/ingest` 新增 CSV/TSV、XLSX、PDF、PPTX、JSON/JSONL、YAML、HTML、XML、日志及常用代码文本。TXT/MD/DOCX与既有图片、语音入口继续保留。桌面TS/Rust/选择器与手机Dart/Android MIME同步；后缀校验不依赖操作系统上报的MIME。附件提示右侧可关闭，关闭不删除已选附件。
-
-保持单文档5MB、图片10MB、单文档不与图片混传、正文50万字符上限。Bearer/chat scope、session、request_id、trusted_user_text、media_refs、历史、重试、poll/ack和WS字段不变。全文复用资料库与read_document，不新增设置开关、权限或状态库，资料库既有只读观测继续适用。
-
-CSV按行保留空单元格、引号与换行；XLSX保留工作表和单元格地址，数字/日期以底层值呈现，公式以原文呈现且不执行；PPTX按页序提取正文和表格；PDF逐页提取文字。文档内图片、图表、PDF扫描页与版面尚无自动视觉识别，混合PDF对无文字页标记未读；全无文字返回422 `document_needs_ocr`，提示上传页面图片或转换为可搜索PDF。容器超限返回422 `document_container_too_large`；无效、加密或空正文返回既有 `file_parse_failed`。旧DOC/XLS/PPT需要转换；图片/语音继续走已有识别链。
-
-observe：真实安装版桌面、手机文件提供器/真机上传和真实模型阅读效果尚未验收；本地HTTP入口与浏览器IPC夹具分别验证各自边界，不能作为真实设备或生产验收。
+314：环境感知走独立 REST `/sensor/ambient`，手机聊天、轮询与 ACK 报文维持现有契约；字段与策略见 [sensor-event-protocol.md](sensor-event-protocol.md)。

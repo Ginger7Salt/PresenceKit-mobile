@@ -32,9 +32,22 @@
 
 不在本项目范围内的事：
 
-- 不修改后端仓库 `Emerald-presence`，除非用户明确把后端也纳入任务；例外：`Emerald-presence/docs/three-repo-interface-catalog.md` 等跨仓总账文档允许同步修改。
+- 不修改后端仓库 `Emerald-presence`，除非用户明确把后端也纳入任务；例外：后端 `PresenceKit/docs/contracts/three-repo/` 等跨仓总账文档允许同步修改。
 - 不修改 `Emerald-client`，它只是桌面客户端和文档组织参考。
 - 不把手机端变成记忆或人格的 single source of truth。
+
+## 文档规范
+
+新增、移动或修改文档必须遵守以下硬规则（与后端 `PresenceKit/docs/STRUCTURE.md` 同口径）：
+
+- **按模块归属 × 生命周期存放**：现行文档放 `docs/` 对应主题分区（overview/mobile/android/backend/protocols/quality），分区与代码模块的映射见 `docs/README.md` 索引；历史与过程记录不进现行区。
+- **禁止平铺**：新文档不得直接放在 `docs/` 根目录（`docs/README.md` 索引与 `docs/known-issues.md` 除外）。
+- **禁止头部追加流水**：不得在现行文档头部追加施工、验收、状态流水；过程记录写进工单，完工后把仍生效的结论沉淀进现行篇，原文删除（git 历史可查），不长期保留验收/交付快照充当文档。
+- **一篇一主题**：文件名即主题（英文 kebab-case）；现行区禁止日期型、工单号型文件名；单篇软上限 400 行、硬上限 800 行，超限先拆分。
+- **契约权威**：多端通用的接口契约以后端 `PresenceKit/docs/contracts/` 为唯一权威；本仓只记手机专属接入与本机行为，其他仓只留指针，不得复制正文另行维护。
+- **移动留指针、指针设过期**：移动或改名文档必须在旧路径留指针文件（写明新路径、日期、一句话说明），并同步更新 `docs/README.md` 索引；指针只是过渡件，合入 main 后即进入可清理状态，下一轮文档清理可删除，删前必须先清现行文档对它的全部引用。
+- **引用先验存**：引用仓内/跨仓路径前先验证目标存在；不存在的路径不得写入现行文档。
+- **known-issues 只记未解决**：`docs/known-issues.md` 只保留可证未解决条目；已修复条目直接删除（旧版在 git 历史）。
 
 ## 实机测试保护（用户指令）
 
@@ -74,7 +87,7 @@ Agent 的 Bash 工具是 Windows 上的 Git Bash（POSIX 语法），不是 Powe
 | 改 Flutter UI / 状态 | `docs/mobile/flutter-structure.md` |
 | 改 Android 原生能力 | `docs/android/native-capabilities.md` |
 | 改后端接口 / mobile channel | `docs/backend/integration.md` |
-| 整理或修改三仓接口、跨端设置/观测、调用链 | `Emerald-presence/docs/three-repo-interface-catalog.md`；本仓细节仍见 `docs/backend/integration.md` |
+| 整理或修改三仓接口、跨端设置/观测、调用链 | 后端 [`PresenceKit/docs/contracts/three-repo/`](https://github.com/cicikat/PresenceKit/tree/main/docs/contracts/three-repo)；本仓细节仍见 `docs/backend/integration.md` |
 | 改 sensor / 多端协议 | `docs/protocols/sensor-event-protocol.md` |
 | 查风险和技术债 | `docs/known-issues.md` |
 | 跑构建、测试、安装 | `docs/quality/testing-and-dev.md` |
@@ -165,7 +178,7 @@ docs/
 9. 发布时必须更新 `pubspec.yaml` 的 `version`（格式为 `x.y.z+build`）。侧边栏“设置”下方的版本号通过 `package_info_plus` 读取安装包元数据并自动同步，发布验收时须确认其显示值与 `pubspec.yaml` 一致；不得另行硬编码版本字符串。
 
 10. 现在这个阶段，凡新增、删除或修改的功能涉及设置项、落盘状态、接口/mobile channel 契约或跨端行为，都必须做三面闭环检查（纯样式、布局、文案、本仓内部重构可免，但需在提交或交付说明中写明「无跨端影响」）：查后端管理面板是否需要设置开关、默认值、effective state、只读观测或审计；查桌面前端和本手机端是否需要同步功能设置、能力检查、权限、降级或后台服务；再沿输入/触发器 → 后端接口/队列 → Flutter/Android → UI/通知的原调用链核对鉴权、字段、关联键、去重、ack、TTL、生命周期和 fallback，确认不会使原调用链或相邻功能失效。
-11. 新增落盘状态、trace、队列或台账时，观测端点必须同单提供；未做全的功能要写入本仓 `docs/known-issues.md`，并同步 `Emerald-presence/docs/three-repo-interface-catalog.md` 标明 `open`/`roadmap`/`observe`，不得把“接口存在”写成“功能完成”。
+11. 新增落盘状态、trace、队列或台账时，观测端点必须同单提供；未做全的功能要写入本仓 `docs/known-issues.md`，并同步后端 `PresenceKit/docs/contracts/three-repo/` 标明 `open`/`roadmap`/`observe`，不得把“接口存在”写成“功能完成”。
 
 ## 启动与调试
 
