@@ -4813,6 +4813,240 @@ abstract class AppLocalizations {
   /// **'接收表情包'**
   String get settingsStickerTitle;
 
+  /// No description provided for @vaultTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码保险箱'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultSettingsSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'保管登录凭据，需要时填写'**
+  String get vaultSettingsSubtitle;
+
+  /// No description provided for @vaultAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增凭据'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有保存的凭据'**
+  String get vaultEmpty;
+
+  /// No description provided for @vaultRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get vaultRetry;
+
+  /// No description provided for @vaultPendingTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'待填写'**
+  String get vaultPendingTitle;
+
+  /// No description provided for @vaultPendingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'有登录信息需要你填写'**
+  String get vaultPendingHint;
+
+  /// No description provided for @vaultFillAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'填写'**
+  String get vaultFillAction;
+
+  /// No description provided for @vaultReject.
+  ///
+  /// In zh, this message translates to:
+  /// **'拒绝填写'**
+  String get vaultReject;
+
+  /// No description provided for @vaultFieldLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get vaultFieldLabel;
+
+  /// No description provided for @vaultFieldSecret.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码 / 密钥'**
+  String get vaultFieldSecret;
+
+  /// No description provided for @vaultFieldKind.
+  ///
+  /// In zh, this message translates to:
+  /// **'类型'**
+  String get vaultFieldKind;
+
+  /// No description provided for @vaultFieldSite.
+  ///
+  /// In zh, this message translates to:
+  /// **'站点'**
+  String get vaultFieldSite;
+
+  /// No description provided for @vaultFieldUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'网址'**
+  String get vaultFieldUrl;
+
+  /// No description provided for @vaultFieldUsername.
+  ///
+  /// In zh, this message translates to:
+  /// **'账号'**
+  String get vaultFieldUsername;
+
+  /// No description provided for @vaultFieldNotes.
+  ///
+  /// In zh, this message translates to:
+  /// **'备注'**
+  String get vaultFieldNotes;
+
+  /// No description provided for @vaultFieldEnabled.
+  ///
+  /// In zh, this message translates to:
+  /// **'启用'**
+  String get vaultFieldEnabled;
+
+  /// No description provided for @vaultSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存'**
+  String get vaultSave;
+
+  /// No description provided for @vaultSaveAndEnable.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存并启用'**
+  String get vaultSaveAndEnable;
+
+  /// No description provided for @vaultCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get vaultCancel;
+
+  /// No description provided for @vaultDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get vaultDelete;
+
+  /// No description provided for @vaultDeleteConfirmTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除这条凭据？'**
+  String get vaultDeleteConfirmTitle;
+
+  /// No description provided for @vaultDeleteConfirmBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除后无法恢复。'**
+  String get vaultDeleteConfirmBody;
+
+  /// No description provided for @vaultEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑'**
+  String get vaultEdit;
+
+  /// No description provided for @vaultView.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看'**
+  String get vaultView;
+
+  /// No description provided for @vaultClose.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get vaultClose;
+
+  /// No description provided for @vaultNewTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'新增凭据'**
+  String get vaultNewTitle;
+
+  /// No description provided for @vaultEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑凭据'**
+  String get vaultEditTitle;
+
+  /// No description provided for @vaultRequestTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要你填写登录信息'**
+  String get vaultRequestTitle;
+
+  /// No description provided for @vaultSecretUnchangedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空则不修改原来的密钥'**
+  String get vaultSecretUnchangedHint;
+
+  /// No description provided for @vaultRequiredHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称和密钥不能为空'**
+  String get vaultRequiredHint;
+
+  /// No description provided for @vaultKindPassword.
+  ///
+  /// In zh, this message translates to:
+  /// **'密码'**
+  String get vaultKindPassword;
+
+  /// No description provided for @vaultKindApiKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'API 密钥'**
+  String get vaultKindApiKey;
+
+  /// No description provided for @vaultKindToken.
+  ///
+  /// In zh, this message translates to:
+  /// **'令牌'**
+  String get vaultKindToken;
+
+  /// No description provided for @vaultKindCookie.
+  ///
+  /// In zh, this message translates to:
+  /// **'Cookie'**
+  String get vaultKindCookie;
+
+  /// No description provided for @vaultKindSshKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'SSH 密钥'**
+  String get vaultKindSshKey;
+
+  /// No description provided for @vaultKindOther.
+  ///
+  /// In zh, this message translates to:
+  /// **'其他'**
+  String get vaultKindOther;
+
+  /// No description provided for @vaultEnabledLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'已启用'**
+  String get vaultEnabledLabel;
+
+  /// No description provided for @vaultDisabledLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'已停用'**
+  String get vaultDisabledLabel;
+
   /// No description provided for @settingsStickerSubtitle.
   ///
   /// In zh, this message translates to:

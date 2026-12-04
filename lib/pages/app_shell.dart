@@ -4,6 +4,7 @@ import 'shell/shell_host.dart';
 import 'shell/connection_dialogs.dart';
 import 'shell/device_actions.dart';
 import 'shell/settings_actions.dart';
+import 'shell/vault_actions.dart';
 import 'shell/route_view.dart';
 import '../models/dream_appearance.dart';
 import '../widgets/dream_flow_surface.dart';
@@ -17,6 +18,7 @@ import 'package:flutter/material.dart';
 import '../controllers/attachment_coordinator.dart';
 import '../controllers/capability_settings_controller.dart';
 import '../controllers/chat_controller.dart';
+import '../controllers/vault_controller.dart';
 import '../controllers/life_records_controller.dart';
 import '../controllers/connection_controller.dart';
 import '../controllers/device_controller.dart';
@@ -69,6 +71,7 @@ class _CompanionAppState extends State<CompanionApp>
   late final VoiceService _voiceService;
   late final VoiceInputController _voiceInputController;
   late final ChatController _chatController;
+  late final VaultController _vaultController;
   late final DreamController _dreamController;
   late final GardenController _gardenController;
   late final DiaryController _diaryController;
@@ -186,6 +189,11 @@ class _CompanionAppState extends State<CompanionApp>
       extraBackendError: () => _backendError,
     )..addListener(_handleShellChanged);
     _attachments = AttachmentCoordinator(settings: _settings);
+    _vaultController = VaultController(
+      backend: () => _backend,
+      token: () => _adminToken,
+    );
+    _vaultActions.attach();
     _chatController = ChatController(
       backend: () => _backend,
       token: () => _adminToken,
@@ -201,6 +209,7 @@ class _CompanionAppState extends State<CompanionApp>
       resolvePresenceSession: _profileAppearance.ensurePresenceSession,
       presenceBindError: () => _profileAppearance.sessionBindError,
       voiceScope: () => _profileAppearance.voiceScope,
+      onCredentialRequest: _vaultController.handleCredentialRequest,
     );
     _voiceInputController = VoiceInputController(
       voice: _voiceService,
@@ -288,6 +297,7 @@ class _CompanionAppState extends State<CompanionApp>
       _applySystemUi();
       if (_hasAdminToken) {
         _chatController.resumePolling();
+        _vaultActions.presentPendingIfAny();
         unawaited(_consumeNotificationOpen());
       }
     } else if (state == AppLifecycleState.paused ||
@@ -334,6 +344,7 @@ class _CompanionAppState extends State<CompanionApp>
     _deviceController.dispose();
     _voiceInputController.dispose();
     _chatController.dispose();
+    _vaultController.dispose();
     _dreamController.dispose();
     _themeController.removeListener(_handleThemeChanged);
     _themeController.dispose();
@@ -506,6 +517,14 @@ class _CompanionAppState extends State<CompanionApp>
   late final _sessionActions = ShellSessionActions(this);
   @override
   void openSettings() => _settingsActions.openSettings();
+  @override
+  VaultController get vaultController => _vaultController;
+  @override
+  bool get isForeground =>
+      _lifecycle == AppLifecycleState.resumed ||
+      _lifecycle == AppLifecycleState.inactive;
+  @override
+  void openVaultPage() => _vaultActions.openVaultPage();
 
   @override
   void openAttach() => _settingsActions.openAttach();
@@ -626,5 +645,6 @@ class _CompanionAppState extends State<CompanionApp>
   late final _connectionDialogs = ShellConnectionDialogs(this);
   late final _deviceActions = ShellDeviceActions(this);
   late final _settingsActions = ShellSettingsActions(this);
+  late final _vaultActions = ShellVaultActions(this);
   late final _routeView = ShellRouteView(this);
 }

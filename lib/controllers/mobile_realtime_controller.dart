@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import '../models/session_scope.dart';
+import '../models/vault_models.dart';
 import '../services/backend_client.dart';
 import '../services/mobile_realtime_socket.dart';
 
@@ -15,6 +16,7 @@ class MobileRealtimeController {
     required this.apply,
     required this.isLive,
     this.controlChanged,
+    this.onCredentialRequest,
   });
   final BackendClient Function() backend;
   final String? Function() token;
@@ -22,6 +24,11 @@ class MobileRealtimeController {
   final void Function(Map<String, dynamic>) apply;
   final bool Function() isLive;
   final void Function()? controlChanged;
+
+  /// Vault fill-in requests pushed over the realtime socket (PR-4). The
+  /// durable poll queue is the primary mobile path today; this branch
+  /// covers a socket `credential_request` frame if the backend sends one.
+  final void Function(CredentialRequest request)? onCredentialRequest;
   final String _clientId = mintRequestId();
   MobileRealtimeSocket? _socket;
   Timer? _retry;
@@ -144,6 +151,13 @@ class MobileRealtimeController {
           socket.pong(generation);
         } else if (frame['type'] == 'conversation_changed') {
           controlChanged?.call();
+        } else if (frame['type'] == 'credential_request' &&
+            frame['credential_request'] is Map) {
+          onCredentialRequest?.call(
+            CredentialRequest.fromJson(
+              Map<String, dynamic>.from(frame['credential_request'] as Map),
+            ),
+          );
         } else if (frame['type'] == 'final' && frame['message'] is Map) {
           final message = Map<String, dynamic>.from(frame['message'] as Map);
           if (_accept(message, scope)) {

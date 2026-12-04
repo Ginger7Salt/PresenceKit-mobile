@@ -115,6 +115,21 @@ Flutter `MobilePollMessage` 会读取：
 - `behavior.level`
 - `behavior.behavior_id`
 
+## 非消息事件：`credential_request`（保险箱填写请求）
+
+队列条目可为非消息事件：`type: "credential_request"`、`content` 为空，同级带
+`credential_request` 负载（`credential_request_id` / `label` / `kind` /
+`site_name` / `url` / `username` / `notes` / `sandbox_task_id` / `expires_at`，
+只有预填元数据、永不含秘密）。权威契约见后端
+`docs/contracts/three-repo/credential-vault.md` §10.4。手机端消费规则：
+
+- `MobilePollMessage.credentialRequest` 非空即事件，不进聊天渲染与回复去重管线；
+- 按 `credential_request_id` 去重，`expires_at` 已过期直接丢弃（仍随 seq ack）；
+- 应用前台时立即弹出预填填写对话框；启动/恢复时已在队列中的请求，在设置页
+  「密码保险箱」页顶部以待填卡片呈现；
+- 保存调 `POST /vault/credentials`（带 `credential_request_id`、`enabled: true`），
+  拒绝调 `POST /vault/requests/{credential_request_id}/cancel`。
+
 ## 前台消费
 
 前台每 5 秒读取 Android 原生后台服务运行状态。服务仍在退出过程中时暂时跳过；服务停止后请求：

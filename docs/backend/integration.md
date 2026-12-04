@@ -91,6 +91,7 @@ Token 明文只在创建/轮换时返回一次；吊销、轮换均走后端 `/a
 | 财务 | `/finance/capabilities`、`/finance/candidates[/sync|/{id}]`（`finance_ingest` scope） | FinanceService；合同见 [auto-bookkeeping.md](../mobile/auto-bookkeeping.md) 与后端 finance-ingest 文档 |
 | 手机自动化 | `POST /phone_control/step`、`GET /phone_control/status`、`POST /phone_control/debug/start` | PhoneControlService / 能力检查页；契约见 [phone-control-protocol.md](../protocols/phone-control-protocol.md) |
 | 推送设备 | `/mobile/push/devices/self`（PUT/DELETE）、`/mobile/push/devices/status`、`/mobile/push/message`（精确 ID/seq 读取，不推进共享 ACK cursor） | FCM 接入；见 [mobile-channel.md](../protocols/mobile-channel.md) |
+| 密码保险箱 | `GET/POST /vault/credentials`、`POST /vault/credentials/{id}/reveal`、`PATCH/DELETE /vault/credentials/{id}`、`GET /vault/requests/pending`、`POST /vault/requests/{id}/cancel`（全部要求 `admin` scope） | `services/api/vault_api.dart` → VaultController / 设置页「密码保险箱」；契约见后端 `docs/contracts/three-repo/credential-vault.md` |
 | 设置与诊断 | `GET/PATCH /settings/prompt-assets`、`GET /system/data-path`、`GET /system/meta-mode`、`GET /status`、`GET /characters/active-info`、`GET /lorebook`、`GET /jailbreak-entries` | 资料页 / 能力检查诊断（`services/api/settings_api.dart`） |
 | 语音 | `POST /transcribe`、`POST /tts/synthesize` | VoiceService / 播放链路；转写语调关联见 mobile-channel |
 
@@ -112,6 +113,7 @@ Token 明文只在创建/轮换时返回一次；吊销、轮换均走后端 `/a
 - `/mobile/poll` 队列现在是有 TTL、容量上限的非销毁式补偿副本；前后台消费后通过 `/mobile/ack` 推进共享游标，不再把队列当作实时双写消费路径。
 - 前台首次连接、切换节点、恢复或通知打开时，先加载正式聊天历史，再以非动画方式 catch-up durable queue；后续实时 poll 仍按正常气泡 reveal 展示，但服务端时间戳超过 15 秒的批次一律原子静态追加。历史与 queue 同时命中的同步回复按现有 `msg_id` / `turn_id` / 内容指纹去重。
 - 主动消息可以带 `behavior` metadata，手机端只消费 metadata，不自己定义触发规则。
+- 保险箱填写请求以非消息事件（`type: "credential_request"`，正文为空）进入同一 poll 队列：手机端按 `credential_request_id` 去重、按 `expires_at` 丢弃过期单，不渲染为聊天气泡，随队列 seq 一并 ack；前台立即弹出预填对话框，队列中已有的待填单在保险箱页顶部以卡片呈现。明文只出现在提交请求体与主人点「查看」后的 reveal 一次性响应中，不落本地存储、不进日志。
 - 屏幕上下文当前是实时上下文，不应被手机端直接长期记忆化。独立上传开关默认关闭；原生采集层会先过滤敏感页面。
 - `/upload/ingest` 与其他后端请求一样附带 `Authorization: Bearer <token>`。
 - 生活记录归属（原工单 288）：生活记录能力、上传、分页、识别重试请求携带 char_id；控制器随当前角色切换；原生离线队列以服务地址、owner、角色三项区分，任务保存创建时角色，后台同步继续使用该角色；旧无角色归属队列保留并停止自动上传，不能在切角色后认领给新角色。

@@ -2572,6 +2572,123 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsStickerTitle => '接收表情包';
 
   @override
+  String get vaultTitle => '密码保险箱';
+
+  @override
+  String get vaultSettingsSubtitle => '保管登录凭据，需要时填写';
+
+  @override
+  String get vaultAdd => '新增凭据';
+
+  @override
+  String get vaultEmpty => '还没有保存的凭据';
+
+  @override
+  String get vaultRetry => '重试';
+
+  @override
+  String get vaultPendingTitle => '待填写';
+
+  @override
+  String get vaultPendingHint => '有登录信息需要你填写';
+
+  @override
+  String get vaultFillAction => '填写';
+
+  @override
+  String get vaultReject => '拒绝填写';
+
+  @override
+  String get vaultFieldLabel => '名称';
+
+  @override
+  String get vaultFieldSecret => '密码 / 密钥';
+
+  @override
+  String get vaultFieldKind => '类型';
+
+  @override
+  String get vaultFieldSite => '站点';
+
+  @override
+  String get vaultFieldUrl => '网址';
+
+  @override
+  String get vaultFieldUsername => '账号';
+
+  @override
+  String get vaultFieldNotes => '备注';
+
+  @override
+  String get vaultFieldEnabled => '启用';
+
+  @override
+  String get vaultSave => '保存';
+
+  @override
+  String get vaultSaveAndEnable => '保存并启用';
+
+  @override
+  String get vaultCancel => '取消';
+
+  @override
+  String get vaultDelete => '删除';
+
+  @override
+  String get vaultDeleteConfirmTitle => '删除这条凭据？';
+
+  @override
+  String get vaultDeleteConfirmBody => '删除后无法恢复。';
+
+  @override
+  String get vaultEdit => '编辑';
+
+  @override
+  String get vaultView => '查看';
+
+  @override
+  String get vaultClose => '关闭';
+
+  @override
+  String get vaultNewTitle => '新增凭据';
+
+  @override
+  String get vaultEditTitle => '编辑凭据';
+
+  @override
+  String get vaultRequestTitle => '需要你填写登录信息';
+
+  @override
+  String get vaultSecretUnchangedHint => '留空则不修改原来的密钥';
+
+  @override
+  String get vaultRequiredHint => '名称和密钥不能为空';
+
+  @override
+  String get vaultKindPassword => '密码';
+
+  @override
+  String get vaultKindApiKey => 'API 密钥';
+
+  @override
+  String get vaultKindToken => '令牌';
+
+  @override
+  String get vaultKindCookie => 'Cookie';
+
+  @override
+  String get vaultKindSshKey => 'SSH 密钥';
+
+  @override
+  String get vaultKindOther => '其他';
+
+  @override
+  String get vaultEnabledLabel => '已启用';
+
+  @override
+  String get vaultDisabledLabel => '已停用';
+
+  @override
   String get settingsStickerSubtitle => '关闭时不接收表情包消息';
 
   @override

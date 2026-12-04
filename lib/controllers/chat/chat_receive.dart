@@ -4,6 +4,7 @@ import '../../models/app_models.dart';
 import '../../models/chat_artifact.dart';
 import '../../models/inline_display.dart';
 import '../../models/session_scope.dart';
+import '../../models/vault_models.dart';
 import '../../services/backend_client.dart';
 
 import 'chat_runtime_state.dart';
@@ -27,6 +28,7 @@ class ChatReceiveCallbacks {
     required this.internalAppendSticker,
     required this.internalAppendArtifacts,
     required this.internalSynthesizeAndPlay,
+    this.onCredentialRequest,
   });
   final bool Function({int? userId, String? requestId}) internalSettleSend;
   final void Function(String? requestId) internalObserveReplyApply;
@@ -60,12 +62,21 @@ class ChatReceiveCallbacks {
   })
   internalAppendArtifacts;
   final Future<void> Function(String text) internalSynthesizeAndPlay;
+
+  /// Vault fill-in request events from the poll queue (PR-4). Optional so
+  /// chat-only test harnesses keep working without a vault attached.
+  final void Function(CredentialRequest request)? onCredentialRequest;
 }
 
 class ChatReceive {
   ChatReceive(this.runtime, this.callbacks);
   final ChatRuntimeState runtime;
   final ChatReceiveCallbacks callbacks;
+
+  /// Wired by the composition root after construction (constructor
+  /// parameters are not visible to field initializers). Takes precedence
+  /// over [ChatReceiveCallbacks.onCredentialRequest].
+  void Function(CredentialRequest request)? onCredentialRequest;
 
   void internalApplyRealtimeFinal(Map<String, dynamic> message) {
     if (!runtime.pollingEnabled || runtime.session.disposed) return;
@@ -283,9 +294,22 @@ class ChatReceive {
         owner: owner,
       );
       if (stale()) return;
+      // Vault fill-in request events share the queue but are not chat
+      // messages: route them to the vault and keep them out of the chat
+      // classification below. They are still acked via maxSeq over the
+      // full [messages] list at the end.
+      final chatMessages = <MobilePollMessage>[];
+      for (final message in messages) {
+        final request = message.credentialRequest;
+        if (request != null) {
+          (onCredentialRequest ?? callbacks.onCredentialRequest)?.call(request);
+        } else {
+          chatMessages.add(message);
+        }
+      }
       // Reconcile unknown-outcome sends by the request_id the server echoes.
       var settled = false;
-      for (final message in messages) {
+      for (final message in chatMessages) {
         final rid = message.requestId;
         if (rid != null &&
             message.charId == runtime.deliveryCharId() &&
@@ -298,7 +322,7 @@ class ChatReceive {
       if (settled) callbacks.notifyListeners();
       final scope = callbacks.internalCaptureScope(generation);
       final fresh = <MobilePollMessage>[];
-      for (final message in messages) {
+      for (final message in chatMessages) {
         if (!scope.acceptsMessageChar(message.charId)) {
           continue;
         }

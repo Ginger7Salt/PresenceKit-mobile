@@ -201,6 +201,7 @@ class ShellSettingsActions {
                   );
                 },
                 onOpenCapabilities: host.openCapabilityCheck,
+                onOpenVault: host.openVaultPage,
                 stickerEnabled: host.capabilitySettings.stickerEnabled,
                 autoPlayVoice: host.capabilitySettings.autoPlayVoice,
                 onStickerEnabledChanged: (enabled) {
