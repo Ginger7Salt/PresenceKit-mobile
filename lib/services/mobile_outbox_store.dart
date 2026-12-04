@@ -121,6 +121,8 @@ class OutboxEntry {
                 ((quote['ts'] as num) * 1000).round(),
               ),
               messageId: quote['message_id'] as String?,
+              focusText: quote['focus_text'] as String?,
+              segmentIndex: quote['segment_index'] as int?,
             ),
       files: [
         for (final file in json['files'] as List<dynamic>)

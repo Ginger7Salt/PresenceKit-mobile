@@ -125,6 +125,7 @@ class ChatRuntimeState {
   String? lastMobileContent;
   BackendChatResponse? lastBackendReply;
   ChatMessage? replyTarget;
+  ReplyTarget? replyQuote;
   static const canonicalMediaCacheLimit = 32;
   final Map<String, Uint8List> canonicalMedia = {};
   final Map<String, Future<Uint8List?>> canonicalMediaInflight = {};

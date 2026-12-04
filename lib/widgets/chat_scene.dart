@@ -507,7 +507,7 @@ class ChatScene extends StatelessWidget {
             if (!messenger && controller.replyTarget != null)
               ReplyPreviewBar(
                 c: c,
-                text: controller.replyTarget!.text,
+                text: controller.replyQuote?.focusText ?? controller.replyTarget!.text,
                 label: l10n.chatReplyTo(
                   controller.replyTarget!.role == 'you'
                       ? l10n.chatRoleYou
@@ -531,7 +531,7 @@ class ChatScene extends StatelessWidget {
               replyPreview: messenger && controller.replyTarget != null
                   ? MessengerReplyPreview(
                       c: c,
-                      text: controller.replyTarget!.text,
+                      text: controller.replyQuote?.focusText ?? controller.replyTarget!.text,
                       author: controller.replyTarget!.role == 'you'
                           ? (userName.isNotEmpty ? userName : l10n.chatRoleYou)
                           : profileDisplayName,
