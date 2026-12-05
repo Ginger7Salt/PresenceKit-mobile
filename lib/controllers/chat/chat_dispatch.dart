@@ -8,6 +8,39 @@ import '../../services/mobile_outbox_store.dart';
 
 import 'chat_runtime_state.dart';
 
+/// Decide the Outbox state for a failed dispatch (E0-05).
+///
+/// Structured contract fields win when present: an explicit
+/// `outcome_unknown` execution state is never auto-replayed; `not_started`
+/// (or a confirmed `failed` the backend marks retryable) is safe to retry;
+/// a confirmed non-retryable failure is blocked. Without structured info
+/// the legacy heuristic applies: permanent 4xx -> blocked, not dispatched
+/// or session_not_found -> retryableFailed, otherwise outcomeUnknown.
+OutboxState outboxStateForDispatchError(
+  Object error, {
+  required bool dispatched,
+}) {
+  final exception = error is BackendException ? error : null;
+  final status = exception?.statusCode;
+  switch (exception?.executionState) {
+    case 'outcome_unknown':
+      return OutboxState.outcomeUnknown;
+    case 'not_started':
+      return OutboxState.retryableFailed;
+    case 'failed':
+      return exception!.retryable == true
+          ? OutboxState.retryableFailed
+          : OutboxState.blocked;
+  }
+  if (status == 401 || status == 403 || status == 413 || status == 422) {
+    return OutboxState.blocked;
+  }
+  if (!dispatched || (exception?.isSessionNotFound ?? false)) {
+    return OutboxState.retryableFailed;
+  }
+  return OutboxState.outcomeUnknown;
+}
+
 class ChatDispatchCallbacks {
   ChatDispatchCallbacks({
     required this.loadHistory,
@@ -291,13 +324,10 @@ class ChatDispatch {
     } catch (error) {
       if (confirmed || runtime.session.disposed) return;
       final status = error is BackendException ? error.statusCode : null;
-      final state =
-          status == 401 || status == 403 || status == 413 || status == 422
-          ? OutboxState.blocked
-          : !dispatched ||
-                (error is BackendException && error.isSessionNotFound)
-          ? OutboxState.retryableFailed
-          : OutboxState.outcomeUnknown;
+      final state = outboxStateForDispatchError(
+        error,
+        dispatched: dispatched,
+      );
       bool changed;
       try {
         changed = await runtime.outbox.setState(row, state, statusCode: status);
