@@ -310,6 +310,7 @@ class _YouMessageState extends State<YouMessage> {
                                                 kind: 'file',
                                               ),
                                               fontSize: prefs.fontSize,
+                                              textStyle: messageStyle,
                                             ),
                                     ),
                                   if (widget.uploadNote.isNotEmpty)
@@ -349,6 +350,7 @@ class _YouMessageState extends State<YouMessage> {
                                 attachment: attachment,
                                 fontSize: prefs.fontSize,
                                 bubbleOpacity: prefs.chatBubbleOpacity,
+                                textStyle: messageStyle,
                               )
                             : Text(text, style: messageStyle),
                         if (window &&
@@ -446,12 +448,17 @@ class UserAttachmentCard extends StatelessWidget {
     required this.attachment,
     required this.fontSize,
     this.bubbleOpacity = .94,
+    this.textStyle,
   });
 
   final YxPalette c;
   final AttachmentPlaceholder attachment;
   final double fontSize;
   final double bubbleOpacity;
+
+  /// Style of the surrounding message text; the filename is set in it
+  /// verbatim — no label line, no icon box, no bold.
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -477,82 +484,33 @@ class UserAttachmentCard extends StatelessWidget {
         ],
       );
     }
-    final icon = attachment.isImage
-        ? Icons.image_outlined
-        : Icons.attach_file_rounded;
-    final label = attachment.isImage
-        ? context.l10n.imageAttachment
-        : context.l10n.fileAttachment;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 188),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: c.surface.withValues(alpha: 0.42),
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(
-                color: c.userBubbleText.withValues(alpha: 0.18),
-              ),
-            ),
-            child: imageBytes == null
-                ? Icon(icon, color: c.userBubbleText, size: 19)
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: Image.memory(imageBytes, fit: BoxFit.cover),
-                  ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: mono(
-                    c,
-                    9.5,
-                    color: c.userBubbleText.withValues(alpha: 0.62),
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  attachment.filename.startsWith('data:')
-                      ? context.l10n.imageDecodeFailed
-                      : attachment.filename,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: serif(
-                    c,
-                    fontSize,
-                    color: c.userBubbleText,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                if (attachment.note.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    attachment.note,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: serif(
-                      c,
-                      math.max(12, fontSize - 1),
-                      color: c.userBubbleText.withValues(alpha: 0.72),
-                    ),
-                  ),
-                ],
-              ],
+    final style =
+        textStyle ?? serif(c, fontSize, color: c.userBubbleText);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          attachment.filename.startsWith('data:')
+              ? context.l10n.imageDecodeFailed
+              : attachment.filename,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+        if (attachment.note.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            attachment.note,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(
+              fontSize: math.max(12, fontSize - 1),
+              color: style.color?.withValues(alpha: 0.72),
             ),
           ),
         ],
-      ),
+      ],
     );
   }
 }
