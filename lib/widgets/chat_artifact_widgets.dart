@@ -7,9 +7,12 @@ import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../models/chat_artifact.dart';
 import '../models/backend_exception.dart';
+import '../models/ui_layout.dart';
 import '../services/chat_artifact_saver.dart';
+import 'chat/wujian_flow.dart';
 import 'common_widgets.dart';
 import 'chat_image.dart';
+import 'conversation_presentation.dart';
 import '../l10n/l10n.dart';
 
 typedef ArtifactFetcher =
@@ -60,6 +63,9 @@ class ArtifactMessage extends StatelessWidget {
     required this.fetch,
     this.bubbleOpacity = 1,
     this.saver = const ChatArtifactSaver(),
+    this.senderName,
+    this.senderAvatarBytes,
+    this.senderTime,
   });
 
   final YxPalette c;
@@ -67,14 +73,30 @@ class ArtifactMessage extends StatelessWidget {
   final ArtifactFetcher fetch;
   final double bubbleOpacity;
   final ChatArtifactSaver saver;
+  final String? senderName;
+  final Uint8List? senderAvatarBytes;
+  final String? senderTime;
 
   @override
   Widget build(BuildContext context) {
+    final letter =
+        ConversationPresentation.dailyOf(context) == DailyLayout.letter;
     return Padding(
-      padding: const EdgeInsets.only(left: 36, bottom: 14),
+      padding: letter
+          ? const EdgeInsets.only(bottom: 24)
+          : const EdgeInsets.only(left: 36, bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (letter && senderName != null) ...[
+            WujianByLine(
+              c: c,
+              name: senderName!,
+              time: senderTime,
+              avatarBytes: senderAvatarBytes,
+            ),
+            const SizedBox(height: 9),
+          ],
           for (final a in artifacts)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -253,13 +275,17 @@ class _ArtifactCardState extends State<ArtifactCard> {
   Widget build(BuildContext context) {
     final c = widget.c;
     final a = widget.artifact;
+    final letter =
+        ConversationPresentation.dailyOf(context) == DailyLayout.letter;
     return Container(
-      constraints: const BoxConstraints(maxWidth: 300),
+      constraints: BoxConstraints(maxWidth: letter ? double.infinity : 300),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       decoration: BoxDecoration(
-        color: c.surfaceSoft.withValues(alpha: widget.bubbleOpacity),
+        color: letter
+            ? wujianCardColor(c).withValues(alpha: widget.bubbleOpacity)
+            : c.surfaceSoft.withValues(alpha: widget.bubbleOpacity),
         border: Border.all(color: c.surfaceEdge),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(letter ? 12 : 6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
