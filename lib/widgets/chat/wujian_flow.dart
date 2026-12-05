@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -168,6 +169,213 @@ class WujianActivityFold extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Decorative marks for file bars. A file message picks one glyph from
+/// this pool, so the flow feels hand-touched rather than stamped out,
+/// while each individual message always wears the same mark.
+enum WujianFileMarkGlyph {
+  /// Four small diamonds in a square cluster (the prototype's own mark).
+  quadDiamonds,
+
+  /// Four-point sparkle star.
+  star4,
+
+  /// Single outlined diamond.
+  diamond,
+
+  /// Ring of small dots, echoing the Chat tab glyph.
+  dotRing,
+
+  /// Outlined triangle.
+  triangle,
+
+  /// Crescent moon.
+  crescent,
+}
+
+/// Stable pool index for [seed]: FNV-1a (32-bit) over the seed's code
+/// units, taken modulo the pool size. Pure and platform-independent —
+/// the same seed yields the same glyph on every build and rebuild,
+/// unlike identity-based hashing.
+int wujianFileMarkIndex(String seed) {
+  var hash = 0x811c9dc5;
+  for (final unit in seed.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return hash % WujianFileMarkGlyph.values.length;
+}
+
+WujianFileMarkGlyph wujianFileMarkGlyphFor(String seed) =>
+    WujianFileMarkGlyph.values[wujianFileMarkIndex(seed)];
+
+/// The small mark at the left edge of a file bar, drawn in the theme
+/// colour at a quiet alpha. [seed] decides the glyph (see
+/// [wujianFileMarkIndex]); the same message always renders the same one.
+class WujianFileMark extends StatelessWidget {
+  const WujianFileMark({
+    super.key,
+    required this.c,
+    required this.seed,
+    this.size = 16,
+  });
+
+  final YxPalette c;
+  final String seed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      size: Size.square(size),
+      painter: _WujianFileMarkPainter(
+        glyph: wujianFileMarkGlyphFor(seed),
+        color: c.character.withValues(alpha: .8),
+      ),
+    );
+  }
+}
+
+class _WujianFileMarkPainter extends CustomPainter {
+  const _WujianFileMarkPainter({required this.glyph, required this.color});
+
+  final WujianFileMarkGlyph glyph;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Draw in a 16-unit box, scaled to the requested size.
+    canvas.scale(size.width / 16, size.height / 16);
+    final fill = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3
+      ..strokeJoin = StrokeJoin.round;
+    switch (glyph) {
+      case WujianFileMarkGlyph.quadDiamonds:
+        for (final center in const [
+          Offset(4.2, 4.2),
+          Offset(11.8, 4.2),
+          Offset(4.2, 11.8),
+          Offset(11.8, 11.8),
+        ]) {
+          canvas.drawPath(_diamondPath(center, 2.1), fill);
+        }
+      case WujianFileMarkGlyph.star4:
+        canvas.drawPath(
+          Path()
+            ..moveTo(8, 1)
+            ..quadraticBezierTo(9.6, 6.4, 15, 8)
+            ..quadraticBezierTo(9.6, 9.6, 8, 15)
+            ..quadraticBezierTo(6.4, 9.6, 1, 8)
+            ..quadraticBezierTo(6.4, 6.4, 8, 1)
+            ..close(),
+          fill,
+        );
+      case WujianFileMarkGlyph.diamond:
+        canvas.drawPath(_diamondPath(const Offset(8, 8), 6.4), stroke);
+      case WujianFileMarkGlyph.dotRing:
+        for (var i = 0; i < 8; i++) {
+          final angle = i * math.pi / 4;
+          canvas.drawCircle(
+            Offset(8 + 5.4 * math.cos(angle), 8 + 5.4 * math.sin(angle)),
+            1.15,
+            fill,
+          );
+        }
+      case WujianFileMarkGlyph.triangle:
+        canvas.drawPath(
+          Path()
+            ..moveTo(8, 2.2)
+            ..lineTo(14.2, 13)
+            ..lineTo(1.8, 13)
+            ..close(),
+          stroke,
+        );
+      case WujianFileMarkGlyph.crescent:
+        final outer = Path()
+          ..addOval(Rect.fromCircle(center: const Offset(8, 8), radius: 6.4));
+        final cut = Path()
+          ..addOval(Rect.fromCircle(center: const Offset(11, 6), radius: 5.2));
+        canvas.drawPath(
+          Path.combine(PathOperation.difference, outer, cut),
+          fill,
+        );
+    }
+  }
+
+  Path _diamondPath(Offset center, double half) => Path()
+    ..moveTo(center.dx, center.dy - half)
+    ..lineTo(center.dx + half, center.dy)
+    ..lineTo(center.dx, center.dy + half)
+    ..lineTo(center.dx - half, center.dy)
+    ..close();
+
+  @override
+  bool shouldRepaint(_WujianFileMarkPainter oldDelegate) =>
+      oldDelegate.glyph != glyph || oldDelegate.color != color;
+}
+
+/// Rounded container bar for a file message, modelled on the prototype's
+/// "synced to space" strip: full width of the message column, the shared
+/// fold-card chrome, a small pooled mark at the left and the file's own
+/// content beside it. When [inkKey] or [onTap] is given the bar is one
+/// tappable surface (a null [onTap] renders it disabled, e.g. mid-load).
+class WujianFileBar extends StatelessWidget {
+  const WujianFileBar({
+    super.key,
+    required this.c,
+    required this.seed,
+    required this.child,
+    this.onTap,
+    this.inkKey,
+  });
+
+  final YxPalette c;
+
+  /// Seed for the mark pool: his files use the artifact id, mine use the
+  /// filename — either way the mark is stable per message.
+  final String seed;
+  final Widget child;
+  final VoidCallback? onTap;
+  final Key? inkKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: WujianFileMark(c: c, seed: seed),
+          ),
+          const SizedBox(width: 10),
+          Expanded(child: child),
+        ],
+      ),
+    );
+    return Container(
+      width: double.infinity,
+      decoration: wujianFoldDecoration(c),
+      child: inkKey == null && onTap == null
+          ? content
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: inkKey,
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(10),
+                child: content,
+              ),
+            ),
     );
   }
 }

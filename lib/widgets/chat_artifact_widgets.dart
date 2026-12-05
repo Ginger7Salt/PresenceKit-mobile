@@ -28,36 +28,9 @@ String formatArtifactSize(int bytes) {
   return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
 }
 
-IconData artifactIcon(ChatArtifact a) {
-  final name = a.filename.toLowerCase();
-  final mime = a.mime.toLowerCase();
-  if (mime.startsWith('image/')) return Icons.image_outlined;
-  if (mime == 'application/pdf' || name.endsWith('.pdf')) {
-    return Icons.picture_as_pdf_outlined;
-  }
-  if (name.endsWith('.csv')) return Icons.table_chart_outlined;
-  const code = [
-    '.json',
-    '.py',
-    '.js',
-    '.css',
-    '.html',
-    '.htm',
-    '.xml',
-    '.yaml',
-    '.yml',
-    '.toml',
-  ];
-  if (code.any(name.endsWith)) return Icons.code;
-  if (name.endsWith('.md') || name.endsWith('.txt')) {
-    return Icons.description_outlined;
-  }
-  return Icons.insert_drive_file_outlined;
-}
-
-/// 角色发送的文件消息：内容露在前面——图片直接是图片本身，文本直接
-/// 露正文前几行预览，其余类型退到一行小图标+文件名的最轻形态。
-/// 大小/类型等元信息不再单独成行展示。
+/// 角色发送的文件消息：内容露在前面——图片直接是图片本身（无框），
+/// 文件则收进一条圆角容器条：左侧一枚池选小标志，条内露正文前几行
+/// 预览，其余类型是小标志+文件名一行。大小/类型等元信息不单独成行。
 class ArtifactMessage extends StatelessWidget {
   const ArtifactMessage({
     super.key,
@@ -390,8 +363,9 @@ class _ArtifactCardState extends State<ArtifactCard> {
       );
     }
 
-    // Text-like files lead with their own content: the first lines are
-    // shown directly in the flow; tapping opens the full-text preview.
+    // Text-like files lead with their own content: the first lines sit
+    // inside the file bar next to its pooled mark; tapping the bar opens
+    // the full-text preview.
     final preview = _text == null ? '' : _previewOf(_text!);
     if (a.isTextLike && a.previewable && preview.isNotEmpty) {
       return ConstrainedBox(
@@ -400,8 +374,10 @@ class _ArtifactCardState extends State<ArtifactCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            InkWell(
-              key: const ValueKey('artifact-preview'),
+            WujianFileBar(
+              c: c,
+              seed: a.id,
+              inkKey: const ValueKey('artifact-preview'),
               onTap: _busy ? null : _preview,
               child: Text(
                 preview,
@@ -417,37 +393,27 @@ class _ArtifactCardState extends State<ArtifactCard> {
     }
 
     // Everything else (PDF, non-previewable text, or a text load that
-    // failed) falls back to the lightest form: one quiet row with a
-    // small icon and the filename. Tapping runs the existing action —
-    // full preview for previewable text, download otherwise.
+    // failed) falls back to the lightest bar: the pooled mark and the
+    // filename on one line. Tapping runs the existing action — full
+    // preview for previewable text, download otherwise.
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          InkWell(
-            key: const ValueKey('artifact-download'),
+          WujianFileBar(
+            c: c,
+            seed: a.id,
+            inkKey: const ValueKey('artifact-download'),
             onTap: _busy
                 ? null
                 : (a.isTextLike && a.previewable ? _preview : _download),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(artifactIcon(a), size: 20, color: c.ink2),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      a.filename,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: referenceUiText(c, 14.5, color: c.ink1),
-                    ),
-                  ),
-                ],
-              ),
+            child: Text(
+              a.filename,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: referenceUiText(c, 14.5, color: c.ink1),
             ),
           ),
           ..._statusWidgets(c),

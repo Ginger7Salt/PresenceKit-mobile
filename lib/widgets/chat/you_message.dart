@@ -486,31 +486,38 @@ class UserAttachmentCard extends StatelessWidget {
     }
     final style =
         textStyle ?? serif(c, fontSize, color: c.userBubbleText);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          attachment.filename.startsWith('data:')
-              ? context.l10n.imageDecodeFailed
-              : attachment.filename,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        ),
-        if (attachment.note.isNotEmpty) ...[
-          const SizedBox(height: 4),
+    // Files sit inside the shared file bar (pooled mark at the left);
+    // the filename keeps the surrounding message text style verbatim —
+    // no label line, no bold. Images above stay bare and never land here.
+    return WujianFileBar(
+      c: c,
+      seed: attachment.filename,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            attachment.note,
-            maxLines: 3,
+            attachment.filename.startsWith('data:')
+                ? context.l10n.imageDecodeFailed
+                : attachment.filename,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: style.copyWith(
-              fontSize: math.max(12, fontSize - 1),
-              color: style.color?.withValues(alpha: 0.72),
-            ),
+            style: style,
           ),
+          if (attachment.note.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              attachment.note,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: style.copyWith(
+                fontSize: math.max(12, fontSize - 1),
+                color: style.color?.withValues(alpha: 0.72),
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

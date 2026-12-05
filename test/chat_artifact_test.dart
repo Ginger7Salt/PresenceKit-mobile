@@ -13,6 +13,7 @@ import 'package:presencekit_mobile/services/backend_client.dart'
     show BackendException;
 import 'package:presencekit_mobile/services/chat_artifact_saver.dart';
 import 'package:presencekit_mobile/widgets/chat_artifact_widgets.dart';
+import 'package:presencekit_mobile/widgets/chat/wujian_flow.dart';
 import 'package:presencekit_mobile/widgets/chat/you_message.dart';
 
 const _id = 'a0b1c2d3e4f5a0b1c2d3e4f5a0b1c2d3';
@@ -205,8 +206,10 @@ void main() {
       });
       await tester.pumpAndSettle();
       // New spec: the image stands on its own — no filename, no size,
-      // no preview/download buttons around it.
+      // no preview/download buttons around it, and no file bar either:
+      // bars are for files, images stay bare.
       expect(find.byType(ChatImage), findsOneWidget);
+      expect(find.byType(WujianFileBar), findsNothing);
       expect(find.text('generated.png'), findsNothing);
       expect(find.textContaining('2.0 KB'), findsNothing);
       expect(find.byKey(const ValueKey('artifact-preview')), findsNothing);
@@ -277,9 +280,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // New spec: content first — the file's own lines are in the flow,
-      // with no filename header and no size/type meta line.
+      // New spec: content first, inside the file bar — the file's own
+      // lines sit next to the bar's pooled mark, with no filename
+      // header and no size/type meta line.
       expect(find.byKey(const ValueKey('artifact-preview')), findsOneWidget);
+      expect(find.byType(WujianFileBar), findsOneWidget);
+      expect(find.byType(WujianFileMark), findsOneWidget);
       expect(find.text('# 你好\n第二行'), findsOneWidget);
       expect(find.text('note.md'), findsNothing);
       expect(find.textContaining('2.0 KB'), findsNothing);
@@ -300,7 +306,7 @@ void main() {
     },
   );
 
-  testWidgets('pdf artifact is a light tappable row without meta', (
+  testWidgets('pdf artifact is a tappable file bar without meta', (
     tester,
   ) async {
     final artifact = ChatArtifact.parseList([
@@ -322,8 +328,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // New spec: the bar's left slot is the pooled mark, not a type
+    // icon; the filename alone carries the file's identity.
     expect(find.text('今晚行程单.pdf'), findsOneWidget);
-    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
+    expect(find.byType(WujianFileBar), findsOneWidget);
+    expect(find.byType(WujianFileMark), findsOneWidget);
+    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsNothing);
     expect(find.textContaining('KB'), findsNothing);
     expect(find.textContaining('application/pdf'), findsNothing);
     expect(find.byKey(const ValueKey('artifact-preview')), findsNothing);
@@ -348,8 +358,9 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('artifact-preview')), findsNothing);
-    // Non-previewable files render as the light row; its filename shows
+    // Non-previewable files render as a file bar; its filename shows
     // but the size/type meta line is gone.
+    expect(find.byType(WujianFileBar), findsOneWidget);
     expect(find.text('note.md'), findsOneWidget);
     expect(find.textContaining('2.0 KB'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('artifact-download')));
@@ -357,7 +368,7 @@ void main() {
     expect(find.text('文件已不存在或已过期'), findsOneWidget);
   });
 
-  testWidgets('my file attachment is a plain text line, no label or bold', (
+  testWidgets('my file attachment sits in a file bar, no label or bold', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -375,10 +386,70 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // New spec: my files get the same bar + pooled mark as his; the
+    // filename itself stays in plain message text style.
+    expect(find.byType(WujianFileBar), findsOneWidget);
+    expect(find.byType(WujianFileMark), findsOneWidget);
     expect(find.text('我的笔记.txt'), findsOneWidget);
     expect(find.text('文件附件'), findsNothing);
     final style = tester.widget<Text>(find.text('我的笔记.txt')).style!;
     expect(style.fontWeight, isNot(FontWeight.w600));
     expect(style.fontWeight, isNot(FontWeight.w700));
+  });
+
+  test('file mark pool pick is stable per seed and stays in range', () {
+    const seeds = [
+      'a0b1c2d3e4f5a0b1c2d3e4f5a0b1c2d3',
+      '0123456789abcdef0123456789abcde1',
+      '我的笔记.txt',
+      '今晚行程单.pdf',
+      'note.md',
+    ];
+    for (final seed in seeds) {
+      // Pure function of the seed: repeated picks never drift, so a
+      // message keeps the same mark across rebuilds.
+      expect(wujianFileMarkIndex(seed), wujianFileMarkIndex(seed));
+      expect(wujianFileMarkGlyphFor(seed), wujianFileMarkGlyphFor(seed));
+      expect(
+        wujianFileMarkIndex(seed),
+        inInclusiveRange(0, WujianFileMarkGlyph.values.length - 1),
+      );
+    }
+    // The pool actually varies across ordinary seeds.
+    final picked = seeds.map(wujianFileMarkGlyphFor).toSet();
+    expect(picked.length, greaterThanOrEqualTo(3));
+  });
+
+  testWidgets('same artifact keeps the same mark across rebuilds', (
+    tester,
+  ) async {
+    final artifact = ChatArtifact.parseList([
+      {..._payload(preview: false), 'filename': '行程单.pdf'},
+    ]).single;
+    Widget tree() => _host(
+      ArtifactCard(
+        c: YxPalette.light,
+        artifact: artifact,
+        fetch: (a, {onProgress}) async => Uint8List(0),
+      ),
+    );
+    await tester.pumpWidget(tree());
+    await tester.pumpAndSettle();
+    final first = tester
+        .widget<WujianFileMark>(find.byType(WujianFileMark))
+        .seed;
+    // A fresh tree (as a list rebuild would produce) renders the mark
+    // from the same seed, hence the same glyph.
+    await tester.pumpWidget(tree());
+    await tester.pumpAndSettle();
+    final second = tester
+        .widget<WujianFileMark>(find.byType(WujianFileMark))
+        .seed;
+    expect(first, artifact.id);
+    expect(second, first);
+    expect(
+      wujianFileMarkGlyphFor(first),
+      wujianFileMarkGlyphFor(second),
+    );
   });
 }
