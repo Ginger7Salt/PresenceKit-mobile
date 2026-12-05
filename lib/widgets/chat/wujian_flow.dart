@@ -115,59 +115,165 @@ class WujianChatEmptyState extends StatelessWidget {
   }
 }
 
-/// Prototype activity fold: one card per tool activity, spinner while
-/// running, activity name on the left and its status word on the right.
-class WujianActivityFold extends StatelessWidget {
-  const WujianActivityFold({
-    super.key,
-    required this.c,
-    required this.activity,
-  });
-  final YxPalette c;
-  final ToolActivity activity;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final label = switch (activity.status) {
+/// Status word for one activity, from the existing l10n mapping.
+String wujianActivityStatusWord(AppLocalizations l10n, String status) =>
+    switch (status) {
       'success' => l10n.toolActivitySuccess,
       'error' => l10n.toolActivityError,
       'pending_confirmation' => l10n.toolActivityPending,
       'running' => l10n.toolActivityRunning,
       _ => l10n.toolActivityUnknown,
     };
-    final Widget leading = switch (activity.status) {
+
+/// Small status glyph for one activity: spinner while running, check on
+/// success, error mark on failure, clock for anything unresolved.
+Widget wujianActivityStatusIcon(YxPalette c, String status, double size) =>
+    switch (status) {
       'running' => SizedBox(
-        width: 13,
-        height: 13,
-        child: CircularProgressIndicator(strokeWidth: 1.6, color: c.character),
+        width: size - 1,
+        height: size - 1,
+        child: CircularProgressIndicator(strokeWidth: 1.5, color: c.character),
       ),
-      'success' => Icon(Icons.check_circle_outline, size: 15, color: c.ok),
-      'error' => Icon(Icons.error_outline, size: 15, color: c.danger),
-      _ => Icon(Icons.schedule, size: 15, color: c.ink3),
+      'success' => Icon(Icons.check_circle_outline, size: size, color: c.ok),
+      'error' => Icon(Icons.error_outline, size: size, color: c.danger),
+      _ => Icon(Icons.schedule, size: size, color: c.ink3),
     };
-    return Semantics(
-      label: '${activity.name}: $label',
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        decoration: wujianFoldDecoration(c),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        child: Row(
-          children: [
-            leading,
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                activity.name,
-                style: referenceUiText(c, 12, color: c.ink2),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+
+/// The status a whole activity group presents at a glance: anything
+/// still live wins (running, then awaiting confirmation), then a
+/// failure, then an unknown outcome; success only when all succeeded.
+String wujianActivityGroupStatus(List<ToolActivity> activities) {
+  var sawError = false;
+  var sawUnknown = false;
+  for (final activity in activities) {
+    switch (activity.status) {
+      case 'running':
+        return 'running';
+      case 'pending_confirmation':
+        return 'pending_confirmation';
+      case 'error':
+        sawError = true;
+      case 'success':
+        break;
+      default:
+        sawUnknown = true;
+    }
+  }
+  if (sawError) return 'error';
+  if (sawUnknown) return 'unknown';
+  return 'success';
+}
+
+/// The one line a collapsed activity bar speaks for its group: the
+/// activity currently running (or awaiting confirmation) while the
+/// group is live; once everything is done, the single activity's own
+/// label, or a quiet "{n} tool calls" summary for a finished group.
+String wujianActivityGroupHeadline(
+  AppLocalizations l10n,
+  List<ToolActivity> activities,
+) {
+  for (final status in const ['running', 'pending_confirmation']) {
+    for (final activity in activities) {
+      if (activity.status == status) return activity.displayLabel;
+    }
+  }
+  if (activities.length == 1) return activities.first.displayLabel;
+  return l10n.toolActivityGroupCount(activities.length);
+}
+
+/// One turn's tool activities as a single quiet footnote bar: no card
+/// face, no border, type one step below the message body in the faintest
+/// ink. Collapsed it shows one representative line; tapping opens the
+/// per-activity detail, still in the same quiet register. A lone
+/// activity takes the same shape, so the flow stays consistent.
+class WujianActivityBar extends StatefulWidget {
+  const WujianActivityBar({
+    super.key,
+    required this.c,
+    required this.activities,
+    this.initiallyExpanded = false,
+  });
+  final YxPalette c;
+  final List<ToolActivity> activities;
+  final bool initiallyExpanded;
+
+  @override
+  State<WujianActivityBar> createState() => _WujianActivityBarState();
+}
+
+class _WujianActivityBarState extends State<WujianActivityBar> {
+  late bool expanded = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.c;
+    final l10n = context.l10n;
+    final activities = widget.activities;
+    final groupStatus = wujianActivityGroupStatus(activities);
+    final headline = wujianActivityGroupHeadline(l10n, activities);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            label:
+                '$headline: ${wujianActivityStatusWord(l10n, groupStatus)}',
+            child: InkWell(
+              onTap: () => setState(() => expanded = !expanded),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 5),
+                child: Row(
+                  children: [
+                    wujianActivityStatusIcon(c, groupStatus, 14),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        headline,
+                        style: referenceUiText(c, 13, color: c.ink3),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      expanded
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 16,
+                      color: c.ink3,
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Text(label, style: referenceUiText(c, 11, color: c.ink3)),
-          ],
-        ),
+          ),
+          if (expanded)
+            for (final activity in activities)
+              Padding(
+                padding: const EdgeInsets.only(left: 23, top: 2, bottom: 2),
+                child: Row(
+                  children: [
+                    wujianActivityStatusIcon(c, activity.status, 12),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        activity.displayLabel,
+                        style: referenceUiText(c, 12, color: c.ink3),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      wujianActivityStatusWord(l10n, activity.status),
+                      style: referenceUiText(c, 11, color: c.ink3),
+                    ),
+                  ],
+                ),
+              ),
+        ],
       ),
     );
   }

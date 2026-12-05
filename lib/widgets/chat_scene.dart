@@ -10,6 +10,7 @@ import '../controllers/chat_controller.dart';
 import '../services/mobile_outbox_store.dart';
 import '../controllers/voice_input_controller.dart';
 import '../models/app_models.dart';
+import '../models/tool_activity.dart';
 import '../l10n/l10n.dart';
 import 'chat_widgets.dart';
 import 'anchored_chat_list.dart';
@@ -149,6 +150,12 @@ class ChatScene extends StatelessWidget {
     final unreadHimCount = controller.unreadHimCount;
     final presence = PresenceSnapshot.current(l10n);
     final totalMessageCount = historyMessages.length + sentMessages.length;
+    ChatMessage? messageAt(int index) {
+      if (index < 0 || index >= totalMessageCount) return null;
+      return index < historyMessages.length
+          ? historyMessages[index]
+          : sentMessages[index - historyMessages.length];
+    }
     final hiddenMessageCount = math.max(
       0,
       totalMessageCount - visibleMessageLimit,
@@ -324,10 +331,40 @@ class ChatScene extends StatelessWidget {
                         return const SizedBox.shrink();
                       }
                       if (letter) {
-                        return WujianActivityFold(
-                          key: ValueKey('tool-${m.toolActivity!.eventId}'),
+                        // One turn/chain of tool activities renders as a
+                        // single quiet bar at the group's first visible
+                        // member; the other members render nothing. The
+                        // turn ordering already keeps a turn's tool rows
+                        // adjacent and seq-ordered.
+                        final activity = m.toolActivity!;
+                        var groupStart = globalMessageIndex;
+                        for (var i = globalMessageIndex - 1; i >= 0; i--) {
+                          final prev = messageAt(i);
+                          if (prev == null ||
+                              prev.role != 'tool' ||
+                              !activity.sameGroup(prev.toolActivity)) {
+                            break;
+                          }
+                          groupStart = i;
+                        }
+                        if (globalMessageIndex !=
+                            math.max(groupStart, hiddenMessageCount)) {
+                          return const SizedBox.shrink();
+                        }
+                        final group = <ToolActivity>[];
+                        for (var i = groupStart; i < totalMessageCount; i++) {
+                          final member = messageAt(i);
+                          if (member == null ||
+                              member.role != 'tool' ||
+                              !activity.sameGroup(member.toolActivity)) {
+                            break;
+                          }
+                          group.add(member.toolActivity!);
+                        }
+                        return WujianActivityBar(
+                          key: ValueKey('tool-group-${group.first.eventId}'),
                           c: c,
-                          activity: m.toolActivity!,
+                          activities: group,
                         );
                       }
                       final nextIndex = globalMessageIndex + 1;
