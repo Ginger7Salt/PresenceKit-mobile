@@ -23,6 +23,7 @@ import '../../widgets/dream_widgets.dart';
 import '../../widgets/garden_widgets.dart';
 import '../../widgets/profile_widgets.dart';
 import '../../controllers/studio_controller.dart';
+import '../../controllers/capability_status_controller.dart';
 import '../../widgets/life_hub_page.dart';
 import '../../widgets/personalization_widgets.dart';
 import '../../widgets/studio/studio_hub_page.dart';
@@ -38,6 +39,12 @@ class ShellRouteView {
     backend: () => host.backend,
     token: host.requireAdminToken,
   );
+
+  late final CapabilityStatusController capabilityStatusController =
+      CapabilityStatusController(
+        backend: () => host.backend,
+        token: host.requireAdminToken,
+      );
   Widget buildProfile({VoidCallback? onChanged}) {
     return ProfileSettingsContent(
       c: host.c,
@@ -208,6 +215,7 @@ class ShellRouteView {
           c: host.c,
           backend: ActivityController(host.backend),
           requireToken: host.requireAdminToken,
+          mcpController: capabilityStatusController,
           onBack: () => host.setState(() => host.route = AppRoute.chat),
         );
     }
