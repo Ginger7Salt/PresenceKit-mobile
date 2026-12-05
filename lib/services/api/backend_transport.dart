@@ -1,4 +1,5 @@
 import '../../models/backend_exception.dart';
+import '../../models/error_contract.dart';
 export '../../models/backend_exception.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -116,9 +117,10 @@ abstract class BackendTransportCore {
       if (response.statusCode == 202 ||
           response.statusCode < 200 ||
           response.statusCode >= 300) {
-        throw BackendException(
-          extractErrorInternal(responseBody, response.statusCode),
-          statusCode: response.statusCode,
+        throw parseBackendExceptionInternal(
+          responseBody,
+          response.statusCode,
+          retryAfter: response.headers['retry-after'],
         );
       }
       if (!expectJson) return const {};
@@ -147,14 +149,55 @@ abstract class BackendTransportCore {
     return '?${Uri(queryParameters: {'char_id': charId}).query}';
   }
 
+  /// Parse an error response body into a [BackendException] that keeps the
+  /// structured contract fields (E0-05). The user-facing message still comes
+  /// from [extractErrorInternal] so existing copy/behaviour is preserved,
+  /// but a structured safe message wins over the generic status text, and a
+  /// Map detail is never stringified into the message any more.
+  static BackendException parseBackendExceptionInternal(
+    String body,
+    int statusCode, {
+    String? retryAfter,
+  }) {
+    Object? decoded;
+    try {
+      decoded = jsonDecode(body);
+    } catch (_) {
+      decoded = null;
+    }
+    final parsed = parseErrorContract(
+      decoded,
+      httpStatus: statusCode,
+      headers: retryAfter == null ? const {} : {'retry-after': retryAfter},
+    );
+    var message = extractErrorInternal(body, statusCode);
+    final isEnvelope = decoded is Map && decoded['error'] is Map;
+    if (isEnvelope && parsed.message.isNotEmpty) {
+      message = parsed.message;
+    }
+    return BackendException.fromParsed(
+      parsed,
+      message: message,
+      statusCode: statusCode,
+    );
+  }
+
   static String extractErrorInternal(String body, int statusCode) {
     String? detail;
     try {
       final decoded = jsonDecode(body);
-      if (decoded is Map && decoded['detail'] != null) {
-        detail = decoded['detail'].toString();
-      } else if (decoded is Map && decoded['error'] != null) {
-        detail = decoded['error'].toString();
+      if (decoded is Map && decoded['detail'] is String) {
+        detail = decoded['detail'] as String;
+      } else if (decoded is Map &&
+          decoded['detail'] is Map &&
+          decoded['detail']['message'] is String) {
+        detail = decoded['detail']['message'] as String;
+      } else if (decoded is Map && decoded['error'] is String) {
+        detail = decoded['error'] as String;
+      } else if (decoded is Map &&
+          decoded['error'] is Map &&
+          decoded['error']['message'] is String) {
+        detail = decoded['error']['message'] as String;
       }
     } catch (_) {
       // Fall through to the status-based messages below.
