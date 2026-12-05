@@ -3148,8 +3148,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get referenceMoonlitSubtitle => '向下走进今晚的故事';
 
-  @override
-  String get referenceYourReply => '你的回信';
 
   @override
   String get dreamAppearanceTheme => '梦境外观主题';

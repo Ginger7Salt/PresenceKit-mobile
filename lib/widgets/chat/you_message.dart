@@ -19,6 +19,7 @@ import '../chat_image.dart';
 import '../../models/screen_context.dart';
 import 'chat_media_widgets.dart';
 import 'chat_message_actions.dart';
+import 'wujian_flow.dart';
 
 class YouMessage extends StatefulWidget {
   const YouMessage({
@@ -119,11 +120,12 @@ class _YouMessageState extends State<YouMessage> {
     final text = widget.text;
     final prefs = widget.prefs;
     final messageStyle = letter
-        ? referenceSerif(
+        ? referenceUiText(
             c,
-            14 * prefs.fontSize / 16,
-            height: 2.2,
-          ).copyWith(fontSize: 14 * prefs.fontSize / 16)
+            prefs.fontSize,
+            height: 1.85,
+            color: c.ink1,
+          )
         : window
         ? referenceUiText(
             c,
@@ -159,14 +161,14 @@ class _YouMessageState extends State<YouMessage> {
         top: messenger
             ? messengerCssPixels(context, 10)
             : letter
-            ? 4
+            ? 0
             : window
             ? 14
             : 0,
         bottom: messenger
             ? messengerCssPixels(context, 10)
             : letter
-            ? 22
+            ? 24
             : window
             ? 18
             : 14,
@@ -201,9 +203,7 @@ class _YouMessageState extends State<YouMessage> {
                   ),
                 if (widget.showHeader && !letter && !window && !messenger)
                   Text(
-                    letter
-                        ? context.l10n.referenceYourReply
-                        : messenger
+                    messenger
                         ? widget.time
                         : widget.prefs.showChatTime
                         ? '${context.l10n.chatRoleYou}  ${widget.time}'
@@ -236,6 +236,8 @@ class _YouMessageState extends State<YouMessage> {
                         ? EdgeInsets.zero
                         : messenger
                         ? EdgeInsets.all(messengerCssPixels(context, 10))
+                        : letter
+                        ? const EdgeInsets.only(left: 14)
                         : const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
@@ -288,16 +290,13 @@ class _YouMessageState extends State<YouMessage> {
                           : CrossAxisAlignment.end,
                       children: [
                         if (letter && widget.showHeader) ...[
-                          Text(
-                            context.l10n.referenceYourReply,
-                            style: referenceUiText(
-                              c,
-                              9,
-                              color: c.ink3,
-                              spacing: 1,
-                            ),
+                          WujianByLine(
+                            c: c,
+                            name: context.l10n.chatRoleYou,
+                            time: prefs.showChatTime ? widget.time : null,
+                            user: true,
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 9),
                         ],
                         widget.attachments.isNotEmpty
                             ? Column(

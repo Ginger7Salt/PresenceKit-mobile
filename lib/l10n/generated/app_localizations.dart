@@ -5941,12 +5941,6 @@ abstract class AppLocalizations {
   /// **'向下走进今晚的故事'**
   String get referenceMoonlitSubtitle;
 
-  /// No description provided for @referenceYourReply.
-  ///
-  /// In zh, this message translates to:
-  /// **'你的回信'**
-  String get referenceYourReply;
-
   /// No description provided for @dreamAppearanceTheme.
   ///
   /// In zh, this message translates to:
