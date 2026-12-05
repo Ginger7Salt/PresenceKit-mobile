@@ -326,26 +326,6 @@ class _HimMessageState extends State<HimMessage> {
                       text: widget.quotedText!,
                       author: widget.quotedAuthor,
                     ),
-                  if (letter &&
-                      widget.sticker == null &&
-                      widget.text.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    WujianMessageActions(
-                      c: c,
-                      onCopy: () => unawaited(
-                        Clipboard.setData(
-                          ClipboardData(
-                            text: validatedInlineDisplay(
-                              widget.text,
-                              widget.displayText,
-                            ).map((run) => run.text).join(),
-                          ),
-                        ),
-                      ),
-                      onReply: widget.onReply,
-                      onDeleteRound: widget.onDeleteRound,
-                    ),
-                  ],
                 ],
               ),
             ),

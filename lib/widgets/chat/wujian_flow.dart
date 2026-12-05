@@ -93,48 +93,6 @@ class WujianByLine extends StatelessWidget {
   }
 }
 
-/// Prototype `.msg-actions`: the small visible action row under his
-/// messages (copy / quote reply / delete round).
-class WujianMessageActions extends StatelessWidget {
-  const WujianMessageActions({
-    super.key,
-    required this.c,
-    this.onCopy,
-    this.onReply,
-    this.onDeleteRound,
-  });
-  final YxPalette c;
-  final VoidCallback? onCopy;
-  final VoidCallback? onReply;
-  final VoidCallback? onDeleteRound;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget action(String label, VoidCallback onTap) => InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-        child: Text(label, style: referenceUiText(c, 11, color: c.ink3)),
-      ),
-    );
-    return Row(
-      children: [
-        if (onCopy != null) action(l10n.copyAction, onCopy!),
-        if (onReply != null) ...[
-          const SizedBox(width: 14),
-          action(l10n.chatQuoteReplyAction, onReply!),
-        ],
-        if (onDeleteRound != null) ...[
-          const SizedBox(width: 14),
-          action(l10n.chatDeleteRound, onDeleteRound!),
-        ],
-      ],
-    );
-  }
-}
-
 /// Plain, honest empty state for the rebuilt flow: one quiet line, the
 /// composer below does the rest. No greeting page.
 class WujianChatEmptyState extends StatelessWidget {
