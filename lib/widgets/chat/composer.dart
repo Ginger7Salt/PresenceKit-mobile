@@ -25,9 +25,16 @@ class Composer extends StatefulWidget {
     required this.onVoiceRecordStop,
     required this.onVoiceRecordCancel,
     this.replyPreview,
+    this.generating = false,
+    this.onStopGeneration,
   });
 
   final Widget? replyPreview;
+
+  /// While the companion is generating, the send button morphs into a
+  /// stop button (Phase 1.2) wired to [onStopGeneration].
+  final bool generating;
+  final VoidCallback? onStopGeneration;
   final YxPalette c;
   final double bubbleOpacity;
   final double fontSize;
@@ -477,9 +484,19 @@ class _ComposerState extends State<Composer> {
                           padding: EdgeInsets.zero,
                         ),
                         onPressed: () {
+                          if (widget.generating &&
+                              widget.onStopGeneration != null) {
+                            widget.onStopGeneration!();
+                            return;
+                          }
                           unawaited(_submitDraft());
                         },
-                        icon: const Icon(Icons.send_rounded, size: 19),
+                        icon: Icon(
+                          widget.generating && widget.onStopGeneration != null
+                              ? Icons.stop_rounded
+                              : Icons.send_rounded,
+                          size: 19,
+                        ),
                       ),
                     );
                   }

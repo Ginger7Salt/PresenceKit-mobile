@@ -251,16 +251,26 @@ class _YouMessageState extends State<YouMessage> {
                             cssScale: messengerCssPixels(context, 1),
                           )
                         : BoxDecoration(
-                            color: (letter ? c.surfaceDeep : c.userBubble)
-                                .withValues(
-                                  alpha: flow
-                                      ? 0
-                                      : moonlit
-                                      ? .32
-                                      : prefs.chatBubbleOpacity,
-                                ),
+                            // Wujian letter style: no bubble fill for the
+                            // user's lines, just a 2px lotus-plum rule.
+                            color: letter
+                                ? Colors.transparent
+                                : c.userBubble.withValues(
+                                    alpha: flow
+                                        ? 0
+                                        : moonlit
+                                        ? .32
+                                        : prefs.chatBubbleOpacity,
+                                  ),
                             border: window
                                 ? Border.all(color: c.surfaceEdge)
+                                : letter
+                                ? Border(
+                                    left: BorderSide(
+                                      color: c.ink4,
+                                      width: 2,
+                                    ),
+                                  )
                                 : null,
                             borderRadius: window
                                 ? const BorderRadius.only(

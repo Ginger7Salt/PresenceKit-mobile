@@ -515,17 +515,6 @@ class ChatScene extends StatelessWidget {
                 ),
                 onCancel: controller.clearReplyTarget,
               ),
-            if (controller.canStopGeneration)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: controller.controlBusy
-                      ? null
-                      : () => controlAction(controller.stopGeneration),
-                  icon: const Icon(Icons.stop_circle_outlined, size: 18),
-                  label: Text(l10n.chatStopGeneration),
-                ),
-              ),
             Composer(
               key: const ValueKey('daily-composer'),
               replyPreview: messenger && controller.replyTarget != null
@@ -542,6 +531,10 @@ class ChatScene extends StatelessWidget {
               bubbleOpacity: prefs.chatBubbleOpacity,
               fontSize: prefs.fontSize,
               sending: backendBusy,
+              generating: controller.canStopGeneration,
+              onStopGeneration: controller.controlBusy
+                  ? null
+                  : () => controlAction(controller.stopGeneration),
               onOpenAttach: onOpenAttach,
               onSend: controller.send,
               onVoiceRecordStart: onVoiceRecordStart,
