@@ -86,7 +86,7 @@ class WujianByLine extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        if (time != null)
+        if (time != null && time!.isNotEmpty)
           Text(' · $time', style: referenceUiText(c, 12, color: c.ink3)),
       ],
     );
