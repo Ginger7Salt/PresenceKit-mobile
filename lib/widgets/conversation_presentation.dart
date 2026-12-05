@@ -242,7 +242,7 @@ class ConversationHeader extends StatelessWidget {
       ),
     );
   }
-
+}
 
 /// Reference geometry is expressed in logical pixels, independent of device DPI.
 TextStyle messengerText(
