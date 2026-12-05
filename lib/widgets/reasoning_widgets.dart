@@ -67,9 +67,9 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         decoration: wujianFoldDecoration(c).copyWith(
-          color: wujianCardColor(c).withValues(
-            alpha: widget.opacity.clamp(0, 1),
-          ),
+          color: wujianCardColor(
+            c,
+          ).withValues(alpha: widget.opacity.clamp(0, 1)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,11 +84,7 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.psychology_outlined,
-                      size: 16,
-                      color: c.ink2,
-                    ),
+                    Icon(Icons.psychology_outlined, size: 16, color: c.ink2),
                     const SizedBox(width: 7),
                     Text(
                       l10n.reasoningFoldTitle,
@@ -151,71 +147,71 @@ class _ReasoningPanelState extends State<ReasoningPanel> {
           builder: (context, _) => _buildFold(context),
         )
       : AnimatedBuilder(
-    animation: controller,
-    builder: (context, _) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: expanded
-              ? widget.c.surfaceSoft.withValues(
-                  alpha: widget.opacity.clamp(0, 1),
-                )
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    minimumSize: Size.zero,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+          animation: controller,
+          builder: (context, _) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: expanded
+                    ? widget.c.surfaceSoft.withValues(
+                        alpha: widget.opacity.clamp(0, 1),
+                      )
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: Size.zero,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          foregroundColor: widget.c.ink2,
+                          backgroundColor: widget.c.surfaceSoft.withValues(
+                            alpha: widget.opacity,
+                          ),
+                          textStyle: mono(widget.c, 9.5, color: widget.c.ink2),
+                        ),
+                        onPressed: () {
+                          setState(() => expanded = !expanded);
+                          if (expanded) controller.fetch(widget.turnId);
+                        },
+                        child: Text(
+                          expanded
+                              ? context.l10n.reasoningClose
+                              : context.l10n.reasoningOpen,
+                        ),
+                      ),
                     ),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: widget.c.ink2,
-                    backgroundColor: widget.c.surfaceSoft.withValues(
-                      alpha: widget.opacity,
-                    ),
-                    textStyle: mono(widget.c, 9.5, color: widget.c.ink2),
-                  ),
-                  onPressed: () {
-                    setState(() => expanded = !expanded);
-                    if (expanded) controller.fetch(widget.turnId);
-                  },
-                  child: Text(
-                    expanded
-                        ? context.l10n.reasoningClose
-                        : context.l10n.reasoningOpen,
-                  ),
+                    if (expanded)
+                      if (controller.text.isNotEmpty)
+                        SelectableText(
+                          '${context.l10n.reasoningHeading(widget.name)}\n${controller.text}',
+                          textAlign: TextAlign.left,
+                          style: serif(widget.c, 14, color: widget.c.ink2),
+                        )
+                      else if (widget.unavailable || controller.failed)
+                        TextButton(
+                          onPressed: () => controller.fetch(widget.turnId),
+                          child: Text(context.l10n.reasoningUnavailable),
+                        )
+                      else
+                        Text(
+                          context.l10n.loadingStatus,
+                          style: serif(widget.c, 13, color: widget.c.ink3),
+                        ),
+                    if (expanded) const SizedBox(height: 12),
+                  ],
                 ),
               ),
-              if (expanded)
-                if (controller.text.isNotEmpty)
-                  SelectableText(
-                    '${context.l10n.reasoningHeading(widget.name)}\n${controller.text}',
-                    textAlign: TextAlign.left,
-                    style: serif(widget.c, 14, color: widget.c.ink2),
-                  )
-                else if (widget.unavailable || controller.failed)
-                  TextButton(
-                    onPressed: () => controller.fetch(widget.turnId),
-                    child: Text(context.l10n.reasoningUnavailable),
-                  )
-                else
-                  Text(
-                    context.l10n.loadingStatus,
-                    style: serif(widget.c, 13, color: widget.c.ink3),
-                  ),
-              if (expanded) const SizedBox(height: 12),
-            ],
+            ),
           ),
-        ),
-      ),
-    ),
-  );
+        );
 }

@@ -159,7 +159,11 @@ class WujianChatEmptyState extends StatelessWidget {
 /// Prototype activity fold: one card per tool activity, spinner while
 /// running, activity name on the left and its status word on the right.
 class WujianActivityFold extends StatelessWidget {
-  const WujianActivityFold({super.key, required this.c, required this.activity});
+  const WujianActivityFold({
+    super.key,
+    required this.c,
+    required this.activity,
+  });
   final YxPalette c;
   final ToolActivity activity;
 

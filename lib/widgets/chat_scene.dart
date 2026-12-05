@@ -171,10 +171,7 @@ class ChatScene extends StatelessWidget {
       if (hiddenMessageCount > 0)
         MetaLine(c: c, text: l10n.chatHiddenOlder(hiddenMessageCount)),
       if (classic) MetaLine(c: c, text: todayLine),
-      if (letter &&
-          historyLoaded &&
-          totalMessageCount == 0 &&
-          !himTyping)
+      if (letter && historyLoaded && totalMessageCount == 0 && !himTyping)
         WujianChatEmptyState(c: c),
       if (!letter && historyLoaded && historyMessages.isEmpty)
         MetaLine(c: c, text: l10n.chatEmptyHistory),
@@ -518,7 +515,9 @@ class ChatScene extends StatelessWidget {
             if (!messenger && controller.replyTarget != null)
               ReplyPreviewBar(
                 c: c,
-                text: controller.replyQuote?.focusText ?? controller.replyTarget!.text,
+                text:
+                    controller.replyQuote?.focusText ??
+                    controller.replyTarget!.text,
                 label: l10n.chatReplyTo(
                   controller.replyTarget!.role == 'you'
                       ? l10n.chatRoleYou
@@ -531,7 +530,9 @@ class ChatScene extends StatelessWidget {
               replyPreview: messenger && controller.replyTarget != null
                   ? MessengerReplyPreview(
                       c: c,
-                      text: controller.replyQuote?.focusText ?? controller.replyTarget!.text,
+                      text:
+                          controller.replyQuote?.focusText ??
+                          controller.replyTarget!.text,
                       author: controller.replyTarget!.role == 'you'
                           ? (userName.isNotEmpty ? userName : l10n.chatRoleYou)
                           : profileDisplayName,
