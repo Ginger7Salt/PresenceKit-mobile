@@ -371,7 +371,10 @@ class _ComposerState extends State<Composer> {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            // Vertical padding lifts the single-line text onto the same
+            // centre line as the 36px icon slots and the 40px send disc;
+            // multi-line growth still bottom-aligns per the work order.
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
             child: TextField(
               controller: _controller,
               minLines: 1,
