@@ -333,6 +333,14 @@
   "stickerLoadFailed": "表情包加载失败",
   "fileAttachment": "文件附件",
   "composerPlaceholder": "对他说些什么…",
+  "composerPlaceholderNamed": "想对{name}说些什么…",
+  "@composerPlaceholderNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "attachmentTooltip": "附件",
   "releaseToSendTooltip": "松开发送",
   "holdToTalkTooltip": "长按说话",

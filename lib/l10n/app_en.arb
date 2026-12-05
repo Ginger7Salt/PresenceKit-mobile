@@ -333,6 +333,14 @@
   "stickerLoadFailed": "Sticker failed to load",
   "fileAttachment": "File attachment",
   "composerPlaceholder": "Say something to him…",
+  "composerPlaceholderNamed": "Say something to {name}…",
+  "@composerPlaceholderNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "attachmentTooltip": "Attachments",
   "releaseToSendTooltip": "Release to send",
   "holdToTalkTooltip": "Hold to talk",

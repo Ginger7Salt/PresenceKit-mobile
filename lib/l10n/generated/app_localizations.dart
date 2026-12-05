@@ -1682,6 +1682,12 @@ abstract class AppLocalizations {
   /// **'对他说些什么…'**
   String get composerPlaceholder;
 
+  /// No description provided for @composerPlaceholderNamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'想对{name}说些什么…'**
+  String composerPlaceholderNamed(String name);
+
   /// No description provided for @attachmentTooltip.
   ///
   /// In zh, this message translates to:

@@ -290,7 +290,7 @@ class _HimMessageState extends State<HimMessage> {
                                         ? referenceUiText(
                                             c,
                                             widget.prefs.fontSize,
-                                            height: 1.85,
+                                            height: 1.9,
                                             color: c.ink1,
                                           )
                                         : window

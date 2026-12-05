@@ -28,6 +28,7 @@ class Composer extends StatefulWidget {
     this.replyPreview,
     this.generating = false,
     this.onStopGeneration,
+    this.characterName = '',
   });
 
   final Widget? replyPreview;
@@ -36,6 +37,10 @@ class Composer extends StatefulWidget {
   /// stop button (Phase 1.2) wired to [onStopGeneration].
   final bool generating;
   final VoidCallback? onStopGeneration;
+
+  /// Character display name for the named composer placeholder
+  /// ("Say something to {name}…"); comes from session/profile data.
+  final String characterName;
   final YxPalette c;
   final double bubbleOpacity;
   final double fontSize;
@@ -324,6 +329,112 @@ class _ComposerState extends State<Composer> {
     );
   }
 
+  /// Wujian (letter) capsule row, prototype order: attach +, hold-to-talk
+  /// mic, text field, and an always-present round send button on the
+  /// right (pale while the draft is empty; morphs into the stop button
+  /// while generating, reusing the existing stop wiring).
+  Widget _wujianCapsuleRow(
+    BuildContext context, {
+    required TextStyle inputStyle,
+    required String? placeholder,
+  }) {
+    final c = widget.c;
+    final l10n = context.l10n;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        YxIconButton(
+          c: c,
+          icon: Icons.add_rounded,
+          borderless: true,
+          size: 36,
+          onPressed: widget.onOpenAttach,
+          tooltip: l10n.attachmentTooltip,
+        ),
+        Tooltip(
+          message: _recording
+              ? l10n.releaseToSendTooltip
+              : l10n.holdToTalkTooltip,
+          child: GestureDetector(
+            onLongPressStart: (_) => unawaited(_handleRecordStart()),
+            onLongPressEnd: (_) => unawaited(_handleRecordEnd()),
+            onLongPressCancel: _handleRecordCancel,
+            child: YxIconButton(
+              c: c,
+              borderless: true,
+              icon: _recording ? Icons.mic_rounded : Icons.mic_none_rounded,
+              size: 36,
+              onPressed: () {},
+              onDark: _recording,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: TextField(
+              controller: _controller,
+              minLines: 1,
+              maxLines: 3,
+              style: inputStyle,
+              decoration: InputDecoration.collapsed(
+                hintText: placeholder,
+                hintStyle: referenceUiText(c, widget.fontSize, color: c.ink3),
+              ),
+              onChanged: (value) => _draft.value = value,
+            ),
+          ),
+        ),
+        if (_transcribing)
+          const SizedBox(
+            width: 30,
+            height: 36,
+            child: Center(
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          ),
+        ValueListenableBuilder<String>(
+          valueListenable: _draft,
+          builder: (context, draft, _) {
+            final generating =
+                widget.generating && widget.onStopGeneration != null;
+            final hasText = draft.trim().isNotEmpty;
+            final enabled = generating || hasText;
+            return Tooltip(
+              message: l10n.sendAction,
+              child: GestureDetector(
+                onTap: !enabled
+                    ? null
+                    : generating
+                    ? widget.onStopGeneration
+                    : () => unawaited(_submitDraft()),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: enabled ? c.send : c.send.withValues(alpha: 0.30),
+                  ),
+                  child: Icon(
+                    generating
+                        ? Icons.stop_rounded
+                        : Icons.arrow_upward_rounded,
+                    size: 19,
+                    color: c.characterOn,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -338,7 +449,11 @@ class _ComposerState extends State<Composer> {
             (window ? 11 : 12) * widget.fontSize / 16,
           ).copyWith(fontSize: (window ? 11 : 12) * widget.fontSize / 16)
         : contentSerif(widget.c, widget.fontSize);
-    final placeholder = layout == DailyLayout.classic || letter
+    final placeholder = letter
+        ? (widget.characterName.trim().isNotEmpty
+              ? l10n.composerPlaceholderNamed(widget.characterName.trim())
+              : l10n.composerPlaceholder)
+        : layout == DailyLayout.classic
         ? l10n.composerPlaceholder
         : null;
     final entryRow = Row(
@@ -525,14 +640,18 @@ class _ComposerState extends State<Composer> {
             ),
           if (letter)
             Container(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(minHeight: 56),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
               decoration: BoxDecoration(
                 color: wujianCardColor(widget.c),
                 border: Border.all(color: widget.c.ink4),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(28),
               ),
-              child: entryRow,
+              child: _wujianCapsuleRow(
+                context,
+                inputStyle: inputStyle,
+                placeholder: placeholder,
+              ),
             )
           else
             entryRow,

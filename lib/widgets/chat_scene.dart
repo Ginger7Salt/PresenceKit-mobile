@@ -542,6 +542,7 @@ class ChatScene extends StatelessWidget {
               c: c,
               bubbleOpacity: prefs.chatBubbleOpacity,
               fontSize: prefs.fontSize,
+              characterName: profileDisplayName,
               sending: backendBusy,
               generating: controller.canStopGeneration,
               onStopGeneration: controller.controlBusy

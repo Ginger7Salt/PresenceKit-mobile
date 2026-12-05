@@ -907,6 +907,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composerPlaceholder => 'Say something to him…';
 
   @override
+  String composerPlaceholderNamed(String name) {
+    return 'Say something to $name…';
+  }
+
+  @override
   String get attachmentTooltip => 'Attachments';
 
   @override

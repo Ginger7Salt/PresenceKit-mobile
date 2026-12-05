@@ -120,7 +120,7 @@ class _YouMessageState extends State<YouMessage> {
     final text = widget.text;
     final prefs = widget.prefs;
     final messageStyle = letter
-        ? referenceUiText(c, prefs.fontSize, height: 1.85, color: c.ink1)
+        ? referenceUiText(c, prefs.fontSize, height: 1.9, color: c.ink1)
         : window
         ? referenceUiText(
             c,

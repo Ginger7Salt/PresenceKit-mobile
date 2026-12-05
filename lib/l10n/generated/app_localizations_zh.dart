@@ -840,6 +840,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composerPlaceholder => '对他说些什么…';
 
   @override
+  String composerPlaceholderNamed(String name) {
+    return '想对$name说些什么…';
+  }
+
+  @override
   String get attachmentTooltip => '附件';
 
   @override
