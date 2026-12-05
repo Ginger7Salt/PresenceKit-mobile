@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:presencekit_mobile/controllers/chat_controller.dart';
+import 'package:presencekit_mobile/controllers/voice_input_controller.dart';
 import 'package:presencekit_mobile/l10n/l10n.dart';
 import 'package:presencekit_mobile/models/app_models.dart';
 import 'package:presencekit_mobile/models/tool_activity.dart';
+import 'package:presencekit_mobile/models/ui_layout.dart';
+import 'package:presencekit_mobile/services/app_settings_store.dart';
+import 'package:presencekit_mobile/services/backend_client.dart';
+import 'package:presencekit_mobile/services/device_services.dart';
+import 'package:presencekit_mobile/widgets/chat/wujian_flow.dart';
+import 'package:presencekit_mobile/widgets/chat_scene.dart';
+import 'package:presencekit_mobile/widgets/conversation_presentation.dart';
 import 'package:presencekit_mobile/widgets/tool_activity_widgets.dart';
 
 void main() {
@@ -81,6 +90,286 @@ void main() {
     expect(bare.turnId, isNull);
     expect(bare.toolActivity!.seq, isNull);
   });
+
+  test('activity summary parses from summary, falls back to purpose, '
+      'then to the raw tool name', () {
+    Map<String, Object> json(Map<String, Object> extra) => {
+      'source': 'reality',
+      'event_id': 'e1',
+      'chain_id': 'c1',
+      'char_id': 'ch',
+      'tool_name': 'read_document',
+      'status': 'success',
+      ...extra,
+    };
+    final withSummary = ToolActivity.tryParse(
+      json({'summary': '整理今晚的安排'}),
+    )!;
+    expect(withSummary.summary, '整理今晚的安排');
+    expect(withSummary.displayLabel, '整理今晚的安排');
+    // summary wins over purpose when both are present.
+    final both = ToolActivity.tryParse(
+      json({'summary': '  汇总句  ', 'purpose': '目的句'}),
+    )!;
+    expect(both.summary, '汇总句');
+    // purpose alone is honoured.
+    final purposeOnly = ToolActivity.tryParse(json({'purpose': '目的句'}))!;
+    expect(purposeOnly.summary, '目的句');
+    expect(purposeOnly.displayLabel, '目的句');
+    // Blank or absent summary leaves the raw tool name as the label.
+    final blank = ToolActivity.tryParse(json({'summary': '   '}))!;
+    expect(blank.summary, isNull);
+    expect(blank.displayLabel, 'read_document');
+    final absent = ToolActivity.tryParse(json({}))!;
+    expect(absent.summary, isNull);
+    expect(absent.displayLabel, 'read_document');
+  });
+
+  test('sameGroup groups by turn first, then chain, never standalone', () {
+    ToolActivity activity({
+      required String eventId,
+      String? turnId,
+      String chainId = '',
+      String characterId = 'ch',
+    }) => ToolActivity(
+      eventId: eventId,
+      chainId: chainId,
+      characterId: characterId,
+      name: 'tool',
+      status: 'success',
+      turnId: turnId,
+    );
+    final a = activity(eventId: 'e1', turnId: 't1', chainId: 'c1');
+    // Same turn wins even across different chains.
+    expect(
+      a.sameGroup(activity(eventId: 'e2', turnId: 't1', chainId: 'c2')),
+      isTrue,
+    );
+    // Different turns of one chain stay separate bars.
+    expect(
+      a.sameGroup(activity(eventId: 'e3', turnId: 't2', chainId: 'c1')),
+      isFalse,
+    );
+    // Without turns, the chain groups.
+    final chained = activity(eventId: 'e4', chainId: 'c9');
+    expect(
+      chained.sameGroup(activity(eventId: 'e5', chainId: 'c9')),
+      isTrue,
+    );
+    expect(
+      chained.sameGroup(activity(eventId: 'e6', chainId: 'c8')),
+      isFalse,
+    );
+    // A different character never groups.
+    expect(
+      a.sameGroup(
+        activity(eventId: 'e7', turnId: 't1', characterId: 'other'),
+      ),
+      isFalse,
+    );
+    // Standalone activities (no turn, no chain) never group.
+    final solo = activity(eventId: 'e8');
+    expect(solo.sameGroup(activity(eventId: 'e9')), isFalse);
+    expect(solo.sameGroup(null), isFalse);
+  });
+
+  group('WujianActivityBar', () {
+    ToolActivity barActivity(
+      String eventId,
+      String name,
+      String status, {
+      String? summary,
+    }) => ToolActivity(
+      eventId: eventId,
+      chainId: 'c1',
+      characterId: 'ch',
+      name: name,
+      status: status,
+      turnId: 't1',
+      summary: summary,
+    );
+
+    Future<void> pumpBar(
+      WidgetTester tester,
+      List<ToolActivity> activities,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: WujianActivityBar(
+              c: YxPalette.light,
+              activities: activities,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets(
+      'collapsed finished group shows a quiet count line, no card chrome',
+      (tester) async {
+        await pumpBar(tester, [
+          barActivity('e1', 'read_schedule', 'success'),
+          barActivity('e2', 'build_checklist', 'success'),
+        ]);
+        expect(find.text('2 tool calls'), findsOneWidget);
+        expect(find.text('read_schedule'), findsNothing);
+        expect(find.text('build_checklist'), findsNothing);
+        final headline = tester.widget<Text>(find.text('2 tool calls'));
+        expect(headline.style!.fontSize, 13);
+        expect(headline.style!.color, YxPalette.light.ink3);
+        // No card face or border anywhere inside the bar.
+        expect(
+          find.descendant(
+            of: find.byType(WujianActivityBar),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.decoration is BoxDecoration,
+            ),
+          ),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('tap expands per-activity detail and collapses again', (
+      tester,
+    ) async {
+      await pumpBar(tester, [
+        barActivity('e1', 'read_schedule', 'success'),
+        barActivity('e2', 'build_checklist', 'error'),
+      ]);
+      await tester.tap(find.text('2 tool calls'));
+      await tester.pump();
+      expect(find.text('read_schedule'), findsOneWidget);
+      expect(find.text('build_checklist'), findsOneWidget);
+      expect(find.text('Call succeeded'), findsOneWidget);
+      expect(find.text('Call failed'), findsOneWidget);
+      await tester.tap(find.text('2 tool calls'));
+      await tester.pump();
+      expect(find.text('read_schedule'), findsNothing);
+      expect(find.text('build_checklist'), findsNothing);
+    });
+
+    testWidgets('collapsed live group speaks for the running activity', (
+      tester,
+    ) async {
+      await pumpBar(tester, [
+        barActivity('e1', 'read_schedule', 'success'),
+        barActivity('e2', 'build_checklist', 'running'),
+      ]);
+      expect(find.text('build_checklist'), findsOneWidget);
+      expect(find.text('read_schedule'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('single activity prefers its summary over the tool name', (
+      tester,
+    ) async {
+      await pumpBar(tester, [
+        barActivity(
+          'e1',
+          'build_checklist',
+          'success',
+          summary: 'Made a little checklist',
+        ),
+      ]);
+      expect(find.text('Made a little checklist'), findsOneWidget);
+      expect(find.text('build_checklist'), findsNothing);
+    });
+  });
+
+  testWidgets(
+    'letter scene groups one turn of tool rows into a single quiet bar',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      const store = AppSettingsStore();
+      final backend = BackendClient(
+        baseUrl: 'http://127.0.0.1:8080',
+        settingsStore: store,
+      );
+      final controller = ChatController(
+        backend: () => backend,
+        token: () => null,
+        settings: const SettingsStore(store),
+        relay: const RelayStatusService(store),
+      );
+      ChatMessage tool(String id, String name, String status, String turn) =>
+          ChatMessage(
+            role: 'tool',
+            text: name,
+            time: '22:00',
+            turnId: turn,
+            toolActivity: ToolActivity(
+              eventId: id,
+              chainId: 'chain-$turn',
+              characterId: 'ch',
+              name: name,
+              status: status,
+              turnId: turn,
+            ),
+          );
+      controller.history.addAll([
+        ChatMessage(role: 'him', text: '我先想一下。', time: '22:00'),
+        tool('e1', '读取今日安排', 'success', 'turn-a'),
+        tool('e2', '生成交互小清单', 'success', 'turn-a'),
+        ChatMessage(role: 'him', text: '清单做好了。', time: '22:08'),
+        tool('e3', '记下这笔账', 'running', 'turn-b'),
+      ]);
+      final c = dailyLayoutPalette(DailyLayout.letter, YxPalette.light);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('zh'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            backgroundColor: c.surface,
+            body: ChatScene(
+              c: c,
+              layout: DailyLayout.letter,
+              dark: false,
+              prefs: const YxPrefs(),
+              profileDisplayName: '林屿',
+              profileAvatarBytes: null,
+              userName: '我',
+              controller: controller,
+              onOpenDrawer: () {},
+              onOpenSettings: () {},
+              onRoute: (_) {},
+              onOpenAttach: () {},
+              onToggleTheme: () {},
+              onLockNow: () {},
+              onOpenOrderAccessibility: () {},
+              onOpenMeituan: () {},
+              onOpenTaobao: () {},
+              onShowOrderBubble: () {},
+              onVoiceRecordStart: () async => null,
+              onVoiceRecordStop: () async => const VoiceInputResult(),
+              onVoiceRecordCancel: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      // Two turns of activity collapse into exactly two bars: the first
+      // turn's pair shows the count summary, the live single speaks its
+      // own name, and no per-activity card remains.
+      expect(find.byType(WujianActivityBar), findsNWidgets(2));
+      expect(find.text('2 项调用'), findsOneWidget);
+      expect(find.text('记下这笔账'), findsOneWidget);
+      expect(find.text('读取今日安排'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      controller.dispose();
+    },
+  );
 
   testWidgets(
     'compact status rows show right-hand dots and joined chains in both themes',

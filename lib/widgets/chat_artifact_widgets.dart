@@ -7,9 +7,13 @@ import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../models/chat_artifact.dart';
 import '../models/backend_exception.dart';
+import '../models/ui_layout.dart';
 import '../services/chat_artifact_saver.dart';
+import 'chat/wujian_flow.dart';
+import 'reference_typography.dart';
 import 'common_widgets.dart';
 import 'chat_image.dart';
+import 'conversation_presentation.dart';
 import '../l10n/l10n.dart';
 
 typedef ArtifactFetcher =
@@ -24,34 +28,9 @@ String formatArtifactSize(int bytes) {
   return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
 }
 
-IconData artifactIcon(ChatArtifact a) {
-  final name = a.filename.toLowerCase();
-  final mime = a.mime.toLowerCase();
-  if (mime.startsWith('image/')) return Icons.image_outlined;
-  if (mime == 'application/pdf' || name.endsWith('.pdf')) {
-    return Icons.picture_as_pdf_outlined;
-  }
-  if (name.endsWith('.csv')) return Icons.table_chart_outlined;
-  const code = [
-    '.json',
-    '.py',
-    '.js',
-    '.css',
-    '.html',
-    '.htm',
-    '.xml',
-    '.yaml',
-    '.yml',
-    '.toml',
-  ];
-  if (code.any(name.endsWith)) return Icons.code;
-  if (name.endsWith('.md') || name.endsWith('.txt')) {
-    return Icons.description_outlined;
-  }
-  return Icons.insert_drive_file_outlined;
-}
-
-/// 角色发送的文件卡片：文件名、大小、类型图标；预览与下载按钮。
+/// 角色发送的文件消息：内容露在前面——图片直接是图片本身（无框），
+/// 文件则收进一条圆角容器条：左侧一枚池选小标志，条内露正文前几行
+/// 预览，其余类型是小标志+文件名一行。大小/类型等元信息不单独成行。
 class ArtifactMessage extends StatelessWidget {
   const ArtifactMessage({
     super.key,
@@ -60,6 +39,9 @@ class ArtifactMessage extends StatelessWidget {
     required this.fetch,
     this.bubbleOpacity = 1,
     this.saver = const ChatArtifactSaver(),
+    this.senderName,
+    this.senderAvatarBytes,
+    this.senderTime,
   });
 
   final YxPalette c;
@@ -67,14 +49,30 @@ class ArtifactMessage extends StatelessWidget {
   final ArtifactFetcher fetch;
   final double bubbleOpacity;
   final ChatArtifactSaver saver;
+  final String? senderName;
+  final Uint8List? senderAvatarBytes;
+  final String? senderTime;
 
   @override
   Widget build(BuildContext context) {
+    final letter =
+        ConversationPresentation.dailyOf(context) == DailyLayout.letter;
     return Padding(
-      padding: const EdgeInsets.only(left: 36, bottom: 14),
+      padding: letter
+          ? const EdgeInsets.only(bottom: 24)
+          : const EdgeInsets.only(left: 36, bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (letter && senderName != null) ...[
+            WujianByLine(
+              c: c,
+              name: senderName!,
+              time: senderTime,
+              avatarBytes: senderAvatarBytes,
+            ),
+            const SizedBox(height: 9),
+          ],
           for (final a in artifacts)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -115,11 +113,14 @@ class ArtifactCard extends StatefulWidget {
 
 class _ArtifactCardState extends State<ArtifactCard> {
   Uint8List? _imageBytes;
+  String? _text;
   @override
   void initState() {
     super.initState();
     if (widget.artifact.isImage) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadImage());
+    } else if (widget.artifact.isTextLike && widget.artifact.previewable) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadText());
     }
   }
 
@@ -128,9 +129,12 @@ class _ArtifactCardState extends State<ArtifactCard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.artifact.id != widget.artifact.id) {
       _imageBytes = null;
+      _text = null;
       _imageEpoch++;
       if (widget.artifact.isImage) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _loadImage());
+      } else if (widget.artifact.isTextLike && widget.artifact.previewable) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _loadText());
       }
     }
   }
@@ -142,6 +146,52 @@ class _ArtifactCardState extends State<ArtifactCard> {
     final bytes = await _load();
     if (!mounted || epoch != _imageEpoch) return;
     if (bytes != null) setState(() => _imageBytes = bytes);
+  }
+
+  Future<void> _loadText() async {
+    if (!mounted) return;
+    final epoch = _imageEpoch;
+    final bytes = await _load();
+    if (!mounted || epoch != _imageEpoch) return;
+    if (bytes != null) {
+      setState(() => _text = utf8.decode(bytes, allowMalformed: true));
+    }
+  }
+
+  /// In-flow preview: the first lines of the file's own content. HTML
+  /// sources are reduced to their visible text (tags stripped) so the
+  /// flow shows content, not markup.
+  String _previewOf(String raw) {
+    var text = raw;
+    final name = widget.artifact.filename.toLowerCase();
+    final mime = widget.artifact.mime.toLowerCase();
+    if (mime.contains('html') ||
+        name.endsWith('.html') ||
+        name.endsWith('.htm')) {
+      text = text
+          .replaceAll(
+            RegExp(r'<script[\s\S]*?</script>', caseSensitive: false),
+            ' ',
+          )
+          .replaceAll(
+            RegExp(r'<style[\s\S]*?</style>', caseSensitive: false),
+            ' ',
+          )
+          .replaceAll(RegExp(r'<[^>]+>'), ' ')
+          .replaceAll('&nbsp;', ' ')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&amp;', '&')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      return text;
+    }
+    return text
+        .split('\n')
+        .map((line) => line.trimRight())
+        .where((line) => line.trim().isNotEmpty)
+        .take(4)
+        .join('\n');
   }
 
   bool _busy = false;
@@ -211,6 +261,14 @@ class _ArtifactCardState extends State<ArtifactCard> {
         ),
         actions: [
           TextButton(
+            key: const ValueKey('artifact-download'),
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              unawaited(_download());
+            },
+            child: const Text('下载'),
+          ),
+          TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('关闭'),
           ),
@@ -249,88 +307,116 @@ class _ArtifactCardState extends State<ArtifactCard> {
     );
   }
 
+  List<Widget> _statusWidgets(YxPalette c) => [
+    if (_busy)
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: LinearProgressIndicator(
+          key: const ValueKey('artifact-progress'),
+          value: _progress,
+          minHeight: 2,
+        ),
+      ),
+    if (_notice != null)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text(
+          _notice!,
+          key: const ValueKey('artifact-notice'),
+          style: mono(c, 10, color: _noticeIsError ? c.danger : c.ink2),
+        ),
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final c = widget.c;
     final a = widget.artifact;
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-      decoration: BoxDecoration(
-        color: c.surfaceSoft.withValues(alpha: widget.bubbleOpacity),
-        border: Border.all(color: c.surfaceEdge),
-        borderRadius: BorderRadius.circular(6),
-      ),
+    final letter =
+        ConversationPresentation.dailyOf(context) == DailyLayout.letter;
+    final maxWidth = letter ? double.infinity : 300.0;
+
+    // Images stand on their own: no card, no filename, no buttons.
+    if (a.isImage) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_imageBytes != null)
+              ChatImage(bytes: _imageBytes!)
+            else if (_busy)
+              const SizedBox(
+                width: 100,
+                height: 70,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ..._statusWidgets(c),
+            if (_imageBytes == null && !_busy)
+              TextButton(
+                onPressed: _loadImage,
+                child: Text(context.l10n.artifactImageRetry),
+              ),
+          ],
+        ),
+      );
+    }
+
+    // Text-like files lead with their own content: the first lines sit
+    // inside the file bar next to its pooled mark; tapping the bar opens
+    // the full-text preview.
+    final preview = _text == null ? '' : _previewOf(_text!);
+    if (a.isTextLike && a.previewable && preview.isNotEmpty) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            WujianFileBar(
+              c: c,
+              seed: a.id,
+              inkKey: const ValueKey('artifact-preview'),
+              onTap: _busy ? null : _preview,
+              child: Text(
+                preview,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: referenceUiText(c, 15, height: 1.75, color: c.ink1),
+              ),
+            ),
+            ..._statusWidgets(c),
+          ],
+        ),
+      );
+    }
+
+    // Everything else (PDF, non-previewable text, or a text load that
+    // failed) falls back to the lightest bar: the pooled mark and the
+    // filename on one line. Tapping runs the existing action — full
+    // preview for previewable text, download otherwise.
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Icon(artifactIcon(a), size: 22, color: c.ink2),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      a.filename,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: mono(c, 12, color: c.ink1),
-                    ),
-                    Text(
-                      '${formatArtifactSize(a.size)}  ·  ${a.mime.split(';').first}',
-                      style: mono(c, 9.5, color: c.ink3),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          WujianFileBar(
+            c: c,
+            seed: a.id,
+            inkKey: const ValueKey('artifact-download'),
+            onTap: _busy
+                ? null
+                : (a.isTextLike && a.previewable ? _preview : _download),
+            child: Text(
+              a.filename,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: referenceUiText(c, 14.5, color: c.ink1),
+            ),
           ),
-          if (a.isImage && _imageBytes != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ChatImage(bytes: _imageBytes!),
-            ),
-          if (a.isImage && _imageBytes == null && !_busy)
-            TextButton(
-              onPressed: _loadImage,
-              child: Text(context.l10n.artifactImageRetry),
-            ),
-          if (_busy)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: LinearProgressIndicator(
-                key: const ValueKey('artifact-progress'),
-                value: _progress,
-                minHeight: 2,
-              ),
-            ),
-          if (_notice != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(
-                _notice!,
-                key: const ValueKey('artifact-notice'),
-                style: mono(c, 10, color: _noticeIsError ? c.danger : c.ink2),
-              ),
-            ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (a.previewable && !a.isImage)
-                TextButton(
-                  key: const ValueKey('artifact-preview'),
-                  onPressed: _busy ? null : _preview,
-                  child: const Text('预览'),
-                ),
-              TextButton(
-                key: const ValueKey('artifact-download'),
-                onPressed: _busy ? null : _download,
-                child: const Text('下载'),
-              ),
-            ],
-          ),
+          ..._statusWidgets(c),
         ],
       ),
     );

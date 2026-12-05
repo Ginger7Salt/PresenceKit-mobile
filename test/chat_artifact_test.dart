@@ -13,6 +13,8 @@ import 'package:presencekit_mobile/services/backend_client.dart'
     show BackendException;
 import 'package:presencekit_mobile/services/chat_artifact_saver.dart';
 import 'package:presencekit_mobile/widgets/chat_artifact_widgets.dart';
+import 'package:presencekit_mobile/widgets/chat/wujian_flow.dart';
+import 'package:presencekit_mobile/widgets/chat/you_message.dart';
 
 const _id = 'a0b1c2d3e4f5a0b1c2d3e4f5a0b1c2d3';
 
@@ -173,7 +175,7 @@ void main() {
   );
 
   testWidgets(
-    'generated image is displayed, enlarged and saved as original binary',
+    'generated image is displayed bare and enlarged, no card chrome',
     (tester) async {
       final bytes = base64Decode(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -203,22 +205,25 @@ void main() {
         );
       });
       await tester.pumpAndSettle();
+      // New spec: the image stands on its own — no filename, no size,
+      // no preview/download buttons around it, and no file bar either:
+      // bars are for files, images stay bare.
       expect(find.byType(ChatImage), findsOneWidget);
+      expect(find.byType(WujianFileBar), findsNothing);
+      expect(find.text('generated.png'), findsNothing);
+      expect(find.textContaining('2.0 KB'), findsNothing);
       expect(find.byKey(const ValueKey('artifact-preview')), findsNothing);
+      expect(find.byKey(const ValueKey('artifact-download')), findsNothing);
       await tester.tap(find.byType(ChatImage));
       await tester.pumpAndSettle();
       expect(find.byType(InteractiveViewer), findsOneWidget);
       await tester.tap(find.byIcon(Icons.close));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('artifact-download')));
-      await tester.pumpAndSettle();
-      expect(saver.savedBytes, bytes);
-      expect(saver.savedText, isNull);
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets('image fetch failure can retry without losing download card', (
+  testWidgets('image fetch failure shows the error and can retry', (
     tester,
   ) async {
     var calls = 0;
@@ -256,38 +261,87 @@ void main() {
     expect(calls, 2);
   });
 
-  testWidgets('card shows name/size, previews text and downloads', (
+  testWidgets(
+    'text artifact leads with content, full preview and dialog download',
+    (tester) async {
+      final artifact = ChatArtifact.parseList([_payload()]).single;
+      final saver = _FakeSaver(true);
+      await tester.pumpWidget(
+        _host(
+          ArtifactMessage(
+            c: YxPalette.light,
+            artifacts: [artifact],
+            saver: saver,
+            fetch: (a, {onProgress}) async {
+              onProgress?.call(5, 10);
+              return Uint8List.fromList(utf8.encode('# 你好\n第二行'));
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // New spec: content first, inside the file bar — the file's own
+      // lines sit next to the bar's pooled mark, with no filename
+      // header and no size/type meta line.
+      expect(find.byKey(const ValueKey('artifact-preview')), findsOneWidget);
+      expect(find.byType(WujianFileBar), findsOneWidget);
+      expect(find.byType(WujianFileMark), findsOneWidget);
+      expect(find.text('# 你好\n第二行'), findsOneWidget);
+      expect(find.text('note.md'), findsNothing);
+      expect(find.textContaining('2.0 KB'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('artifact-preview')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('artifact-preview-text')),
+        findsOneWidget,
+      );
+
+      // Download moved into the preview dialog (no button row in flow).
+      await tester.tap(find.byKey(const ValueKey('artifact-download')));
+      await tester.pumpAndSettle();
+      expect(saver.savedName, 'note.md');
+      expect(saver.savedText, '# 你好\n第二行');
+      expect(find.textContaining('已保存'), findsOneWidget);
+    },
+  );
+
+  testWidgets('pdf artifact is a tappable file bar without meta', (
     tester,
   ) async {
-    final artifact = ChatArtifact.parseList([_payload()]).single;
-    final saver = _FakeSaver(true);
+    final artifact = ChatArtifact.parseList([
+      {
+        ..._payload(preview: false),
+        'filename': '今晚行程单.pdf',
+        'mime': 'application/pdf',
+        'size': 48234,
+      },
+    ]).single;
     await tester.pumpWidget(
       _host(
         ArtifactMessage(
           c: YxPalette.light,
           artifacts: [artifact],
-          saver: saver,
-          fetch: (a, {onProgress}) async {
-            onProgress?.call(5, 10);
-            return Uint8List.fromList(utf8.encode('# 你好'));
-          },
+          saver: _FakeSaver(true),
+          fetch: (a, {onProgress}) async => Uint8List(0),
         ),
       ),
     );
-    expect(find.text('note.md'), findsOneWidget);
-    expect(find.textContaining('2.0 KB'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('artifact-preview')));
     await tester.pumpAndSettle();
-    expect(find.text('# 你好'), findsOneWidget);
-    await tester.tap(find.text('关闭'));
-    await tester.pumpAndSettle();
-
+    // New spec: the bar's left slot is the pooled mark, not a type
+    // icon; the filename alone carries the file's identity.
+    expect(find.text('今晚行程单.pdf'), findsOneWidget);
+    expect(find.byType(WujianFileBar), findsOneWidget);
+    expect(find.byType(WujianFileMark), findsOneWidget);
+    expect(find.byIcon(Icons.picture_as_pdf_outlined), findsNothing);
+    expect(find.textContaining('KB'), findsNothing);
+    expect(find.textContaining('application/pdf'), findsNothing);
+    expect(find.byKey(const ValueKey('artifact-preview')), findsNothing);
+    // Tapping the row runs the existing download action, which reports
+    // that PDFs cannot be saved in-app yet.
     await tester.tap(find.byKey(const ValueKey('artifact-download')));
     await tester.pumpAndSettle();
-    expect(saver.savedName, 'note.md');
-    expect(saver.savedText, '# 你好');
-    expect(find.textContaining('已保存'), findsOneWidget);
+    expect(find.text('此类型暂不支持保存到手机'), findsOneWidget);
   });
 
   testWidgets('download failure (expired) surfaces a message', (tester) async {
@@ -304,8 +358,98 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('artifact-preview')), findsNothing);
+    // Non-previewable files render as a file bar; its filename shows
+    // but the size/type meta line is gone.
+    expect(find.byType(WujianFileBar), findsOneWidget);
+    expect(find.text('note.md'), findsOneWidget);
+    expect(find.textContaining('2.0 KB'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('artifact-download')));
     await tester.pumpAndSettle();
     expect(find.text('文件已不存在或已过期'), findsOneWidget);
+  });
+
+  testWidgets('my file attachment sits in a file bar, no label or bold', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        const UserAttachmentCard(
+          c: YxPalette.light,
+          attachment: AttachmentPlaceholder(
+            filename: '我的笔记.txt',
+            note: '',
+            kind: 'file',
+          ),
+          fontSize: 16,
+          textStyle: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // New spec: my files get the same bar + pooled mark as his; the
+    // filename itself stays in plain message text style.
+    expect(find.byType(WujianFileBar), findsOneWidget);
+    expect(find.byType(WujianFileMark), findsOneWidget);
+    expect(find.text('我的笔记.txt'), findsOneWidget);
+    expect(find.text('文件附件'), findsNothing);
+    final style = tester.widget<Text>(find.text('我的笔记.txt')).style!;
+    expect(style.fontWeight, isNot(FontWeight.w600));
+    expect(style.fontWeight, isNot(FontWeight.w700));
+  });
+
+  test('file mark pool pick is stable per seed and stays in range', () {
+    const seeds = [
+      'a0b1c2d3e4f5a0b1c2d3e4f5a0b1c2d3',
+      '0123456789abcdef0123456789abcde1',
+      '我的笔记.txt',
+      '今晚行程单.pdf',
+      'note.md',
+    ];
+    for (final seed in seeds) {
+      // Pure function of the seed: repeated picks never drift, so a
+      // message keeps the same mark across rebuilds.
+      expect(wujianFileMarkIndex(seed), wujianFileMarkIndex(seed));
+      expect(wujianFileMarkGlyphFor(seed), wujianFileMarkGlyphFor(seed));
+      expect(
+        wujianFileMarkIndex(seed),
+        inInclusiveRange(0, WujianFileMarkGlyph.values.length - 1),
+      );
+    }
+    // The pool actually varies across ordinary seeds.
+    final picked = seeds.map(wujianFileMarkGlyphFor).toSet();
+    expect(picked.length, greaterThanOrEqualTo(3));
+  });
+
+  testWidgets('same artifact keeps the same mark across rebuilds', (
+    tester,
+  ) async {
+    final artifact = ChatArtifact.parseList([
+      {..._payload(preview: false), 'filename': '行程单.pdf'},
+    ]).single;
+    Widget tree() => _host(
+      ArtifactCard(
+        c: YxPalette.light,
+        artifact: artifact,
+        fetch: (a, {onProgress}) async => Uint8List(0),
+      ),
+    );
+    await tester.pumpWidget(tree());
+    await tester.pumpAndSettle();
+    final first = tester
+        .widget<WujianFileMark>(find.byType(WujianFileMark))
+        .seed;
+    // A fresh tree (as a list rebuild would produce) renders the mark
+    // from the same seed, hence the same glyph.
+    await tester.pumpWidget(tree());
+    await tester.pumpAndSettle();
+    final second = tester
+        .widget<WujianFileMark>(find.byType(WujianFileMark))
+        .seed;
+    expect(first, artifact.id);
+    expect(second, first);
+    expect(
+      wujianFileMarkGlyphFor(first),
+      wujianFileMarkGlyphFor(second),
+    );
   });
 }

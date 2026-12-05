@@ -19,6 +19,7 @@ import '../chat_image.dart';
 import '../../models/screen_context.dart';
 import 'chat_media_widgets.dart';
 import 'chat_message_actions.dart';
+import 'wujian_flow.dart';
 
 class YouMessage extends StatefulWidget {
   const YouMessage({
@@ -119,11 +120,7 @@ class _YouMessageState extends State<YouMessage> {
     final text = widget.text;
     final prefs = widget.prefs;
     final messageStyle = letter
-        ? referenceSerif(
-            c,
-            14 * prefs.fontSize / 16,
-            height: 2.2,
-          ).copyWith(fontSize: 14 * prefs.fontSize / 16)
+        ? referenceUiText(c, prefs.fontSize, height: 1.9, color: c.ink1)
         : window
         ? referenceUiText(
             c,
@@ -159,14 +156,14 @@ class _YouMessageState extends State<YouMessage> {
         top: messenger
             ? messengerCssPixels(context, 10)
             : letter
-            ? 4
+            ? 0
             : window
             ? 14
             : 0,
         bottom: messenger
             ? messengerCssPixels(context, 10)
             : letter
-            ? 22
+            ? 24
             : window
             ? 18
             : 14,
@@ -201,9 +198,7 @@ class _YouMessageState extends State<YouMessage> {
                   ),
                 if (widget.showHeader && !letter && !window && !messenger)
                   Text(
-                    letter
-                        ? context.l10n.referenceYourReply
-                        : messenger
+                    messenger
                         ? widget.time
                         : widget.prefs.showChatTime
                         ? '${context.l10n.chatRoleYou}  ${widget.time}'
@@ -236,6 +231,8 @@ class _YouMessageState extends State<YouMessage> {
                         ? EdgeInsets.zero
                         : messenger
                         ? EdgeInsets.all(messengerCssPixels(context, 10))
+                        : letter
+                        ? const EdgeInsets.only(left: 14)
                         : const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
@@ -251,16 +248,23 @@ class _YouMessageState extends State<YouMessage> {
                             cssScale: messengerCssPixels(context, 1),
                           )
                         : BoxDecoration(
-                            color: (letter ? c.surfaceDeep : c.userBubble)
-                                .withValues(
-                                  alpha: flow
-                                      ? 0
-                                      : moonlit
-                                      ? .32
-                                      : prefs.chatBubbleOpacity,
-                                ),
+                            // Wujian letter style: no bubble fill for the
+                            // user's lines, just a 2px lotus-plum rule.
+                            color: letter
+                                ? Colors.transparent
+                                : c.userBubble.withValues(
+                                    alpha: flow
+                                        ? 0
+                                        : moonlit
+                                        ? .32
+                                        : prefs.chatBubbleOpacity,
+                                  ),
                             border: window
                                 ? Border.all(color: c.surfaceEdge)
+                                : letter
+                                ? Border(
+                                    left: BorderSide(color: c.ink4, width: 2),
+                                  )
                                 : null,
                             borderRadius: window
                                 ? const BorderRadius.only(
@@ -278,16 +282,13 @@ class _YouMessageState extends State<YouMessage> {
                           : CrossAxisAlignment.end,
                       children: [
                         if (letter && widget.showHeader) ...[
-                          Text(
-                            context.l10n.referenceYourReply,
-                            style: referenceUiText(
-                              c,
-                              9,
-                              color: c.ink3,
-                              spacing: 1,
-                            ),
+                          WujianByLine(
+                            c: c,
+                            name: context.l10n.chatRoleYou,
+                            time: prefs.showChatTime ? widget.time : null,
+                            user: true,
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 9),
                         ],
                         widget.attachments.isNotEmpty
                             ? Column(
@@ -309,6 +310,7 @@ class _YouMessageState extends State<YouMessage> {
                                                 kind: 'file',
                                               ),
                                               fontSize: prefs.fontSize,
+                                              textStyle: messageStyle,
                                             ),
                                     ),
                                   if (widget.uploadNote.isNotEmpty)
@@ -348,6 +350,7 @@ class _YouMessageState extends State<YouMessage> {
                                 attachment: attachment,
                                 fontSize: prefs.fontSize,
                                 bubbleOpacity: prefs.chatBubbleOpacity,
+                                textStyle: messageStyle,
                               )
                             : Text(text, style: messageStyle),
                         if (window &&
@@ -445,12 +448,17 @@ class UserAttachmentCard extends StatelessWidget {
     required this.attachment,
     required this.fontSize,
     this.bubbleOpacity = .94,
+    this.textStyle,
   });
 
   final YxPalette c;
   final AttachmentPlaceholder attachment;
   final double fontSize;
   final double bubbleOpacity;
+
+  /// Style of the surrounding message text; the filename is set in it
+  /// verbatim — no label line, no icon box, no bold.
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -476,80 +484,38 @@ class UserAttachmentCard extends StatelessWidget {
         ],
       );
     }
-    final icon = attachment.isImage
-        ? Icons.image_outlined
-        : Icons.attach_file_rounded;
-    final label = attachment.isImage
-        ? context.l10n.imageAttachment
-        : context.l10n.fileAttachment;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 188),
-      child: Row(
+    final style =
+        textStyle ?? serif(c, fontSize, color: c.userBubbleText);
+    // Files sit inside the shared file bar (pooled mark at the left);
+    // the filename keeps the surrounding message text style verbatim —
+    // no label line, no bold. Images above stay bare and never land here.
+    return WujianFileBar(
+      c: c,
+      seed: attachment.filename,
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: c.surface.withValues(alpha: 0.42),
-              borderRadius: BorderRadius.circular(5),
-              border: Border.all(
-                color: c.userBubbleText.withValues(alpha: 0.18),
+          Text(
+            attachment.filename.startsWith('data:')
+                ? context.l10n.imageDecodeFailed
+                : attachment.filename,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+          if (attachment.note.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              attachment.note,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: style.copyWith(
+                fontSize: math.max(12, fontSize - 1),
+                color: style.color?.withValues(alpha: 0.72),
               ),
             ),
-            child: imageBytes == null
-                ? Icon(icon, color: c.userBubbleText, size: 19)
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: Image.memory(imageBytes, fit: BoxFit.cover),
-                  ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: mono(
-                    c,
-                    9.5,
-                    color: c.userBubbleText.withValues(alpha: 0.62),
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  attachment.filename.startsWith('data:')
-                      ? context.l10n.imageDecodeFailed
-                      : attachment.filename,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: serif(
-                    c,
-                    fontSize,
-                    color: c.userBubbleText,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                if (attachment.note.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    attachment.note,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: serif(
-                      c,
-                      math.max(12, fontSize - 1),
-                      color: c.userBubbleText.withValues(alpha: 0.72),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          ],
         ],
       ),
     );

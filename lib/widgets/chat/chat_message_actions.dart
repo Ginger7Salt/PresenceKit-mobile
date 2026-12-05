@@ -147,19 +147,35 @@ class ReplyPreviewBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final daily = ConversationPresentation.dailyOf(context);
     final classic =
-        ConversationPresentation.dailyOf(context) == DailyLayout.classic &&
+        daily == DailyLayout.classic &&
         ConversationPresentation.dreamOf(context) == DreamLayout.classic;
+    final letter = daily == DailyLayout.letter;
     return Container(
-      color: c.surfaceSoft,
-      padding: const EdgeInsets.fromLTRB(12, 8, 8, 0),
+      color: letter ? c.surface : c.surfaceSoft,
+      padding: letter
+          ? const EdgeInsets.fromLTRB(14, 8, 14, 0)
+          : const EdgeInsets.fromLTRB(12, 8, 8, 0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: classic ? c.surface : null,
+          color: classic
+              ? c.surface
+              : letter
+              ? c.surfaceSoft
+              : null,
           border: classic
               ? Border(left: BorderSide(color: c.character, width: 3))
+              : letter
+              ? Border(left: BorderSide(color: c.character, width: 2.5))
               : Border(bottom: BorderSide(color: c.surfaceEdge)),
+          borderRadius: letter
+              ? const BorderRadius.only(
+                  topRight: Radius.circular(9),
+                  bottomRight: Radius.circular(9),
+                )
+              : null,
         ),
         child: Row(
           children: [

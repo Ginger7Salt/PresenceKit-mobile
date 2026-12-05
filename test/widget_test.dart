@@ -213,7 +213,7 @@ void main() {
     }
   });
 
-  testWidgets('drawer keeps navigation scrollable and local settings visible', (
+  testWidgets('wujian drawer is layered: profile card, two grouped cards, connection footer', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -224,11 +224,11 @@ void main() {
         home: Scaffold(
           drawer: YxDrawer(
             c: YxPalette.light,
-            route: AppRoute.chat,
-            profileDisplayName: 'Nova',
-            profileAvatarBytes: null,
+            connected: true,
             onRoute: (_) {},
             onOpenSettings: () {},
+            onOpenAppearance: () {},
+            onOpenProfileEditor: () {},
           ),
         ),
       ),
@@ -239,7 +239,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SingleChildScrollView), findsWidgets);
-    expect(find.text('设置'), findsWidgets);
+    // Grouped entries replace the old flat route list.
+    expect(find.text('入梦'), findsOneWidget);
+    expect(find.text('一起做事'), findsOneWidget);
+    expect(find.text('阅读外观与主题预设'), findsOneWidget);
+    expect(find.text('连接、通知与本机能力'), findsOneWidget);
+    // Old flat entries are gone.
+    expect(find.text('主对话'), findsNothing);
+    expect(find.text('状态花园'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

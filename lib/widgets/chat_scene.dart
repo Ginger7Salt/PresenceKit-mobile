@@ -1,6 +1,5 @@
 import '../models/messenger_display.dart';
 import 'reference_layout_shell.dart';
-import 'reference_chat_intro.dart';
 import 'reverie_scene.dart';
 import '../models/ui_layout.dart';
 import 'conversation_presentation.dart';
@@ -11,6 +10,7 @@ import '../controllers/chat_controller.dart';
 import '../services/mobile_outbox_store.dart';
 import '../controllers/voice_input_controller.dart';
 import '../models/app_models.dart';
+import '../models/tool_activity.dart';
 import '../l10n/l10n.dart';
 import 'chat_widgets.dart';
 import 'anchored_chat_list.dart';
@@ -150,6 +150,12 @@ class ChatScene extends StatelessWidget {
     final unreadHimCount = controller.unreadHimCount;
     final presence = PresenceSnapshot.current(l10n);
     final totalMessageCount = historyMessages.length + sentMessages.length;
+    ChatMessage? messageAt(int index) {
+      if (index < 0 || index >= totalMessageCount) return null;
+      return index < historyMessages.length
+          ? historyMessages[index]
+          : sentMessages[index - historyMessages.length];
+    }
     final hiddenMessageCount = math.max(
       0,
       totalMessageCount - visibleMessageLimit,
@@ -163,26 +169,18 @@ class ChatScene extends StatelessWidget {
     final classic = layout == DailyLayout.classic;
     final messenger = layout == DailyLayout.messenger;
     final window = layout == DailyLayout.reverie || layout == DailyLayout.noir;
-    int? letterLeadId;
-    for (final message
-        in historyMessages.followedBy(sentMessages).skip(hiddenMessageCount)) {
-      if (message.role == 'him' &&
-          message.text.isNotEmpty &&
-          message.sticker == null) {
-        letterLeadId = message.id;
-        break;
-      }
-    }
+    final letter = layout == DailyLayout.letter;
     final metaItems = <Widget>[
-      if (hasReferenceShell(layout))
-        ReferenceChatIntro(c: c, layout: layout, name: profileDisplayName),
+      if (letter) WujianDateStamp(c: c),
       if (window && onRoute != null)
         ReveriePortal(c: c, onOpen: () => onRoute!(AppRoute.dream)),
       if (loadingMoreHistory) MetaLine(c: c, text: l10n.chatLoadingOlder),
       if (hiddenMessageCount > 0)
         MetaLine(c: c, text: l10n.chatHiddenOlder(hiddenMessageCount)),
       if (classic) MetaLine(c: c, text: todayLine),
-      if (historyLoaded && historyMessages.isEmpty)
+      if (letter && historyLoaded && totalMessageCount == 0 && !himTyping)
+        WujianChatEmptyState(c: c),
+      if (!letter && historyLoaded && historyMessages.isEmpty)
         MetaLine(c: c, text: l10n.chatEmptyHistory),
       SizedBox(height: hasReferenceShell(layout) ? 0 : 14),
     ];
@@ -279,6 +277,8 @@ class ChatScene extends StatelessWidget {
                         ? 12
                         : window
                         ? 22
+                        : letter
+                        ? 18
                         : 25,
                     hasReferenceShell(layout) ? 0 : 14,
                     messenger
@@ -287,8 +287,14 @@ class ChatScene extends StatelessWidget {
                         ? 12
                         : window
                         ? 22
+                        : letter
+                        ? 18
                         : 25,
-                    messenger ? 14 : 92,
+                    messenger
+                        ? 14
+                        : letter
+                        ? 24
+                        : 92,
                   ),
                   rowIds: rowIds,
                   itemBuilder: (context, index) {
@@ -319,10 +325,47 @@ class ChatScene extends StatelessWidget {
                     final showDateDivider =
                         m.dateKey != null && m.dateKey != previous?.dateKey;
                     if (m.role == 'tool') {
-                      if (!classic ||
+                      if ((!classic && !letter) ||
                           !prefs.showToolActivity ||
                           m.toolActivity == null) {
                         return const SizedBox.shrink();
+                      }
+                      if (letter) {
+                        // One turn/chain of tool activities renders as a
+                        // single quiet bar at the group's first visible
+                        // member; the other members render nothing. The
+                        // turn ordering already keeps a turn's tool rows
+                        // adjacent and seq-ordered.
+                        final activity = m.toolActivity!;
+                        var groupStart = globalMessageIndex;
+                        for (var i = globalMessageIndex - 1; i >= 0; i--) {
+                          final prev = messageAt(i);
+                          if (prev == null ||
+                              prev.role != 'tool' ||
+                              !activity.sameGroup(prev.toolActivity)) {
+                            break;
+                          }
+                          groupStart = i;
+                        }
+                        if (globalMessageIndex !=
+                            math.max(groupStart, hiddenMessageCount)) {
+                          return const SizedBox.shrink();
+                        }
+                        final group = <ToolActivity>[];
+                        for (var i = groupStart; i < totalMessageCount; i++) {
+                          final member = messageAt(i);
+                          if (member == null ||
+                              member.role != 'tool' ||
+                              !activity.sameGroup(member.toolActivity)) {
+                            break;
+                          }
+                          group.add(member.toolActivity!);
+                        }
+                        return WujianActivityBar(
+                          key: ValueKey('tool-group-${group.first.eventId}'),
+                          c: c,
+                          activities: group,
+                        );
                       }
                       final nextIndex = globalMessageIndex + 1;
                       final next = nextIndex < historyMessages.length
@@ -384,6 +427,9 @@ class ChatScene extends StatelessWidget {
                           artifacts: m.artifacts,
                           fetch: controller.fetchArtifactBytes,
                           bubbleOpacity: prefs.chatBubbleOpacity,
+                          senderName: profileDisplayName,
+                          senderAvatarBytes: profileAvatarBytes,
+                          senderTime: prefs.showChatTime ? m.time : null,
                         ),
                       );
                     }
@@ -477,7 +523,6 @@ class ChatScene extends StatelessWidget {
                                   profileDisplayName: profileDisplayName,
                                   profileAvatarBytes: profileAvatarBytes,
                                   text: m.text,
-                                  letterIllustration: m.id == letterLeadId,
                                   displayText: m.displayText,
                                   quotedText: m.quotedText,
                                   quotedAuthor: quoteAuthor,
@@ -507,7 +552,9 @@ class ChatScene extends StatelessWidget {
             if (!messenger && controller.replyTarget != null)
               ReplyPreviewBar(
                 c: c,
-                text: controller.replyQuote?.focusText ?? controller.replyTarget!.text,
+                text:
+                    controller.replyQuote?.focusText ??
+                    controller.replyTarget!.text,
                 label: l10n.chatReplyTo(
                   controller.replyTarget!.role == 'you'
                       ? l10n.chatRoleYou
@@ -515,23 +562,14 @@ class ChatScene extends StatelessWidget {
                 ),
                 onCancel: controller.clearReplyTarget,
               ),
-            if (controller.canStopGeneration)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: controller.controlBusy
-                      ? null
-                      : () => controlAction(controller.stopGeneration),
-                  icon: const Icon(Icons.stop_circle_outlined, size: 18),
-                  label: Text(l10n.chatStopGeneration),
-                ),
-              ),
             Composer(
               key: const ValueKey('daily-composer'),
               replyPreview: messenger && controller.replyTarget != null
                   ? MessengerReplyPreview(
                       c: c,
-                      text: controller.replyQuote?.focusText ?? controller.replyTarget!.text,
+                      text:
+                          controller.replyQuote?.focusText ??
+                          controller.replyTarget!.text,
                       author: controller.replyTarget!.role == 'you'
                           ? (userName.isNotEmpty ? userName : l10n.chatRoleYou)
                           : profileDisplayName,
@@ -541,7 +579,12 @@ class ChatScene extends StatelessWidget {
               c: c,
               bubbleOpacity: prefs.chatBubbleOpacity,
               fontSize: prefs.fontSize,
+              characterName: profileDisplayName,
               sending: backendBusy,
+              generating: controller.canStopGeneration,
+              onStopGeneration: controller.controlBusy
+                  ? null
+                  : () => controlAction(controller.stopGeneration),
               onOpenAttach: onOpenAttach,
               onSend: controller.send,
               onVoiceRecordStart: onVoiceRecordStart,
@@ -552,16 +595,22 @@ class ChatScene extends StatelessWidget {
         ),
         if (showJumpToLatest)
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 70,
-            child: Center(
-              child: JumpToLatestButton(
-                c: c,
-                unreadCount: unreadHimCount,
-                onPressed: controller.scrollToBottom,
-              ),
-            ),
+            left: letter ? null : 0,
+            right: letter ? 16 : 0,
+            bottom: letter ? 84 : 70,
+            child: letter
+                ? JumpToLatestButton(
+                    c: c,
+                    unreadCount: unreadHimCount,
+                    onPressed: controller.scrollToBottom,
+                  )
+                : Center(
+                    child: JumpToLatestButton(
+                      c: c,
+                      unreadCount: unreadHimCount,
+                      onPressed: controller.scrollToBottom,
+                    ),
+                  ),
           ),
       ],
     );

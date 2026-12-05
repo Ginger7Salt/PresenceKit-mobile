@@ -768,6 +768,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatRoleYou => 'Me';
 
   @override
+  String get chatFlowEmptyHint =>
+      'No messages yet. Type below to start the conversation.';
+
+  @override
+  String get chatQuoteReplyAction => 'Quote reply';
+
+  @override
+  String get reasoningFoldTitle => 'Reasoning';
+
+  @override
   String get chatTodayDivider => 'Today';
 
   @override
@@ -895,6 +905,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get composerPlaceholder => 'Say something to him…';
+
+  @override
+  String composerPlaceholderNamed(String name) {
+    return 'Say something to $name…';
+  }
 
   @override
   String get attachmentTooltip => 'Attachments';
@@ -2714,6 +2729,117 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStickerTitle => 'Receive stickers';
 
   @override
+  @override
+  String get wujianChatTab => 'Chat';
+
+  @override
+  String get wujianStudioTab => 'Spaces';
+
+  @override
+  String get wujianLifeTab => 'Life';
+
+  @override
+  String get topBarPresent => 'Here with you now';
+
+  @override
+  String get topBarAway => 'Away for now';
+
+  @override
+  String get topBarReserved => 'Reserved';
+
+  @override
+  String get drawerImmersiveSection => 'Immersion & together';
+
+  @override
+  String get drawerThemeSection => 'Theme & phone settings';
+
+  @override
+  String get drawerDreamEntry => 'Enter dream';
+
+  @override
+  String get drawerDreamEntrySubtitle => 'Enter the immersive dream space';
+
+  @override
+  String get drawerTogetherEntry => 'Together';
+
+  @override
+  String get drawerTogetherEntrySubtitle => 'Reading, board games and connected abilities';
+
+  @override
+  String get drawerAppearanceEntry => 'Reading appearance & theme presets';
+
+  @override
+  String get drawerAppearanceEntrySubtitle => 'Fonts, wallpaper, reasoning and display details';
+
+  @override
+  String get drawerConnectionEntry => 'Connection, notifications & device';
+
+  @override
+  String get drawerConnectionEntrySubtitle => 'Node token, relay wake-up, voice and diagnostics';
+
+  @override
+  String get drawerConnectionHint => 'Strategy and model settings live in the admin panel';
+
+  @override
+  String get drawerEditProfileHint => 'Tap to edit your name or emblem';
+
+  @override
+  String get lifeMemoryTab => 'Memories';
+
+  @override
+  String get lifeCalendarTab => 'Calendar';
+
+  @override
+  String get lifeRecordsTab => 'Records';
+
+  @override
+  String get lifeDiaryTab => 'Diary';
+
+  @override
+  String get lifeGardenTab => 'Garden';
+
+  @override
+  String get lifeMemoryEmpty => 'Anniversaries and long-term memory summaries are not on mobile yet, so this stays honestly empty.';
+
+  @override
+  String get studioTitle => 'Creative spaces';
+
+  @override
+  String get studioAllSpaces => 'All spaces';
+
+  @override
+  String get studioAllItems => 'All creations';
+
+  @override
+  String get studioSearchHint => 'Search spaces or content…';
+
+  @override
+  String get studioEmpty => 'No spaces yet. Real spaces appear here once the spaces service is live.';
+
+  @override
+  String get studioItemsEmpty => 'Nothing in this space yet.';
+
+  @override
+  String get studioBackToHub => 'Back to all spaces';
+
+  @override
+  String get mcpSectionTitle => 'Connected external abilities';
+
+  @override
+  String get mcpConnected => 'Connected';
+
+  @override
+  String get mcpNotStarted => 'Not started';
+
+  @override
+  String get mcpUnavailable => 'External ability status is unavailable right now.';
+
+  @override
+  String get dreamSettingsEntry => 'Dream settings';
+
+  @override
+  String get dreamWake => 'Wake up';
+
   String get vaultTitle => 'Password vault';
 
   @override
@@ -3094,6 +3220,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolActivityRunning => 'Running';
 
   @override
+  String toolActivityGroupCount(int count) {
+    return '$count tool calls';
+  }
+
+  @override
   String get dreamTransitionFailed =>
       'Dream exit or resume was not confirmed. Your dream is preserved; please retry.';
 
@@ -3145,22 +3276,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get referencePaperSubtitle => 'Companionship, day by day.';
 
-  @override
-  String get referenceWindowSubtitle => 'A little closer, through the glass.';
 
-  @override
-  String get referenceLetterTitle => 'Tell me about\nyour day.';
 
-  @override
-  String get referenceReverieTitle =>
-      'If you are reading this,\nI am thinking of you.';
 
-  @override
-  String get referenceNoirTitle =>
-      'When the world goes dark,\nI shine for you.';
 
-  @override
-  String get referenceSalutation => 'Dear you,';
 
   @override
   String get referenceDiaryTitle => 'Keep the ordinary.';
@@ -3190,8 +3309,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get referenceMoonlitSubtitle => 'Step into tonight’s story.';
 
-  @override
-  String get referenceYourReply => 'Your reply';
 
   @override
   String get dreamAppearanceTheme => 'Dream appearance';

@@ -13,6 +13,8 @@ enum AppRoute {
   activity,
   lifeRecords,
   conversationCalendar,
+  studio,
+  lifeHub,
 }
 
 extension AppRouteLabel on AppRoute {
@@ -32,6 +34,10 @@ extension AppRouteLabel on AppRoute {
         return '花园';
       case AppRoute.activity:
         return '活动';
+      case AppRoute.studio:
+        return '创作空间';
+      case AppRoute.lifeHub:
+        return '生活';
     }
   }
 }
@@ -389,46 +395,45 @@ class YxPalette {
   }
 
   static const light = YxPalette(
-    surface: Color(0xFFECE3D0),
-    surfaceSoft: Color(0xFFF1E8D6),
-    surfaceDeep: Color(0xFFE3D7BF),
-    surfaceEdge: Color(0xFFD0BF96),
-    ink1: Color(0xFF2A1F18),
-    ink2: Color(0xFF5A4A3A),
-    ink3: Color(0xFF8A7A66),
-    ink4: Color(0xFFB5A88E),
-    character: Color(0xFF1F3A2E),
-    characterDeep: Color(0xFF14271F),
-    characterSoft: Color(0xFFDCE3D6),
-    characterOn: Color(0xFFF1E9D6),
-    danger: Color(0xFF8B3A2B),
-    warn: Color(0xFFB8893A),
-    ok: Color(0xFF4A6B40),
-    send: Color(0xFFB6553F),
-    userBubble: Color(0xFF1F1812),
-    userBubbleText: Color(0xFFECE3D0),
-    scrim: Color(0x990F0B07),
+    surface: Color(0xFFFAF9F6),
+    surfaceSoft: Color(0xFFF1EEF4),
+    surfaceDeep: Color(0xFFE8E1EF),
+    surfaceEdge: Color(0xFFE5E0E8),
+    ink1: Color(0xFF34333E),
+    ink2: Color(0xFF6F697B),
+    ink3: Color(0xFF958FA1),
+    ink4: Color(0xFFCFC4DC),
+    character: Color(0xFF82728F),
+    characterDeep: Color(0xFF3E354C),
+    characterSoft: Color(0xFFEFEAF4),
+    characterOn: Color(0xFFF5F2FA),
+    danger: Color(0xFFB36A6A),
+    warn: Color(0xFFA87A58),
+    ok: Color(0xFF6F8672),
+    send: Color(0xFF82728F),
+    userBubble: Color(0xFFF1EEF4),
+    userBubbleText: Color(0xFF34333E),
+    scrim: Color(0x992A2338),
   );
 
   static const dark = YxPalette(
-    surface: Color(0xFF101418),
-    surfaceSoft: Color(0xFF101418),
-    surfaceDeep: Color(0xFF2A1F18),
-    surfaceEdge: Color(0xFF653D5D),
-    ink1: Color(0xFFE8DCC0),
-    ink2: Color(0xFFB5A488),
-    ink3: Color(0xFF897A5F),
-    ink4: Color(0xFF5A4E3A),
-    character: Color(0xFFF0D7E5),
-    characterDeep: Color(0xFF2A3038),
-    characterSoft: Color(0xFF1F3A2E),
-    characterOn: Color(0xFFECE3D0),
-    danger: Color(0xFFC76851),
-    warn: Color(0xFFD4A256),
-    ok: Color(0xFF88A589),
-    send: Color(0xFFC76851),
-    userBubble: Color(0xFFE8DCC0),
-    userBubbleText: Color(0xFF101418),
-    scrim: Color(0xB3000000),
-  );
-}
+    surface: Color(0xFF24222C),
+    surfaceSoft: Color(0xFF1B1922),
+    surfaceDeep: Color(0xFF2E2B38),
+    surfaceEdge: Color(0xFF3F3A4A),
+    ink1: Color(0xFFEAE4F1),
+    ink2: Color(0xFFB9B1C6),
+    ink3: Color(0xFF877F96),
+    ink4: Color(0xFF665A78),
+    character: Color(0xFFA694B8),
+    characterDeep: Color(0xFF2F283B),
+    characterSoft: Color(0xFF363044),
+    characterOn: Color(0xFFF5F2FA),
+    danger: Color(0xFFCF8686),
+    warn: Color(0xFFC79A72),
+    ok: Color(0xFF88A48B),
+    send: Color(0xFFA694B8),
+    userBubble: Color(0xFF363044),
+    userBubbleText: Color(0xFFEAE4F1),
+    scrim: Color(0x990B0A10),
+  );}

@@ -28,6 +28,8 @@ class ReferenceLayoutShell extends StatelessWidget {
     this.connected = false,
     this.avatarBytes,
     this.onDetails,
+    this.userName = '',
+    this.userAvatarBytes,
   });
   final DailyLayout layout;
   final AppRoute route;
@@ -42,6 +44,8 @@ class ReferenceLayoutShell extends StatelessWidget {
   final bool connected;
   final Uint8List? avatarBytes;
   final VoidCallback? onDetails;
+  final String userName;
+  final Uint8List? userAvatarBytes;
   @override
   Widget build(BuildContext context) => ConversationPresentation(
     daily: layout,
@@ -61,6 +65,8 @@ class ReferenceLayoutShell extends StatelessWidget {
             connected: connected,
             avatarBytes: avatarBytes,
             onDetails: onDetails,
+            userName: userName,
+            userAvatarBytes: userAvatarBytes,
           ),
         Expanded(child: child),
       ],
@@ -83,6 +89,8 @@ class ReferenceHeader extends StatelessWidget {
     this.connected = false,
     this.avatarBytes,
     this.onDetails,
+    this.userName = '',
+    this.userAvatarBytes,
   });
   final YxPalette c;
   final DailyLayout layout;
@@ -96,234 +104,145 @@ class ReferenceHeader extends StatelessWidget {
   final bool connected;
   final Uint8List? avatarBytes;
   final VoidCallback? onDetails;
+  final String userName;
+  final Uint8List? userAvatarBytes;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final paper = layout == DailyLayout.letter;
-    final tabs = [
-      (AppRoute.chat, l.referenceChatTab, Icons.favorite_border),
-      (
-        AppRoute.diary,
-        paper ? l.diaryTitle : l.referenceDiaryTab,
-        Icons.menu_book_outlined,
-      ),
-      (
-        AppRoute.garden,
-        paper ? l.gardenShortTitle : l.referenceGardenTab,
-        Icons.local_florist_outlined,
-      ),
-    ];
+    final trimmedUser = userName.trim();
+    final emblemChar = trimmedUser.isEmpty
+        ? 'P'
+        : trimmedUser.characters.first.toUpperCase();
     return SafeArea(
       bottom: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              paper ? 23 : 20,
-              paper ? 20 : 12,
-              20,
-              paper ? 14 : 15,
-            ),
-            child: Row(
-              children: [
-                if (!paper)
-                  IconButton(
-                    onPressed: onMenu,
-                    tooltip: l.layoutMenu,
-                    icon: Icon(
-                      Icons.auto_awesome_outlined,
-                      color: c.character,
-                      size: 26,
-                    ),
-                  ),
-                if (route == AppRoute.chat) ...[
-                  ChatConnectionAvatar(
-                    c: c,
-                    name: name,
-                    connected: connected,
-                    imageBytes: avatarBytes,
-                    onDetails: onDetails ?? onSettings,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        route == AppRoute.chat
-                            ? name
-                            : paper
-                            ? l.referencePaperBrand
-                            : layout == DailyLayout.noir
-                            ? 'after.you'
-                            : 'dear.you',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            referenceSerif(
-                              c,
-                              layout == DailyLayout.noir ? 27 : 25,
-                              color: paper
-                                  ? c.ink1
-                                  : layout == DailyLayout.noir
-                                  ? c.ink1
-                                  : c.character,
-                            ).copyWith(
-                              fontFamily:
-                                  AppTypography.family ??
-                                  (paper
-                                      ? referenceSerifFamily
-                                      : referenceLatinFamily),
-                              fontStyle: paper
-                                  ? FontStyle.normal
-                                  : FontStyle.italic,
-                              letterSpacing: paper ? 3 : -1,
-                            ),
-                      ),
-                      if (route != AppRoute.chat) const SizedBox(height: 8),
-                      if (route != AppRoute.chat)
-                        Text(
-                          paper
-                              ? l.referencePaperSubtitle
-                              : l.referenceWindowSubtitle,
-                          style: paper
-                              ? referenceSerif(
-                                  c,
-                                  11,
-                                  color: c.ink3,
-                                  spacing: 1,
-                                  latin: true,
-                                  italic: true,
-                                )
-                              : referenceUiText(
-                                  c,
-                                  7,
-                                  color: c.ink3,
-                                  spacing: 1.5,
-                                ),
-                        ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: onToggleTheme,
-                  tooltip: dark
-                      ? l.switchToLightTooltip
-                      : l.switchToDarkTooltip,
-                  icon: Icon(
-                    paper
-                        ? (dark
-                              ? Icons.light_mode_rounded
-                              : Icons.dark_mode_rounded)
-                        : Icons.favorite,
-                    color: c.character,
-                    size: paper ? 22 : 17,
-                  ),
-                ),
-                if (paper)
-                  IconButton(
-                    onPressed: onMenu,
-                    tooltip: l.layoutMenu,
-                    icon: Icon(Icons.more_horiz, color: c.ink2, size: 20),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.surfaceEdge)),
-              ),
-              child: Row(
-                children: [
-                  for (final item in tabs)
-                    Expanded(
-                      child: _tab(
-                        context,
-                        item.$2,
-                        item.$3,
-                        route == item.$1,
-                        () => onRoute(item.$1),
-                        paper,
-                      ),
-                    ),
-                  if (paper)
-                    Expanded(
-                      child: _tab(
-                        context,
-                        l.referenceUsageTab,
-                        Icons.analytics_outlined,
-                        route == AppRoute.conversationCalendar,
-                        () => onRoute(AppRoute.conversationCalendar),
-                        true,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tab(
-    BuildContext context,
-    String label,
-    IconData icon,
-    bool selected,
-    VoidCallback onTap,
-    bool paper,
-  ) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: paper
-          ? null
-          : const BorderRadius.vertical(top: Radius.circular(8)),
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: paper ? 12 : 10, horizontal: 3),
+        height: 58,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: !paper && selected ? c.surfaceSoft : null,
-          borderRadius: paper
-              ? null
-              : const BorderRadius.vertical(top: Radius.circular(8)),
-          border: paper
-              ? Border(
-                  bottom: BorderSide(
-                    color: selected ? c.character : Colors.transparent,
-                    width: 2,
-                  ),
-                )
-              : Border.all(
-                  color: selected ? c.surfaceEdge : Colors.transparent,
-                ),
+          color: c.surface,
+          border: Border(
+            bottom: BorderSide(color: c.surfaceEdge, width: 0.5),
+          ),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (!paper) ...[
-              Icon(icon, size: 11, color: selected ? c.character : c.ink3),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: referenceUiText(
-                  c,
-                  paper ? 11 : 10,
-                  color: selected ? c.character : c.ink2,
+            // Personal emblem: opens the layered drawer.
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onMenu,
+                borderRadius: BorderRadius.circular(11),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: c.characterSoft,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: c.ink4),
+                    image: userAvatarBytes == null
+                        ? null
+                        : DecorationImage(
+                            image: MemoryImage(userAvatarBytes!),
+                            fit: BoxFit.cover,
+                          ),
+                  ),
+                  child: userAvatarBytes == null
+                      ? Center(
+                          child: Text(
+                            emblemChar,
+                            style: referenceSerif(
+                              c,
+                              15,
+                              color: c.character,
+                            ).copyWith(fontWeight: FontWeight.w600),
+                          ),
+                        )
+                      : null,
                 ),
               ),
+            ),
+            const SizedBox(width: 11),
+            // Character avatar: photo when available, otherwise a
+            // first-character placeholder disc — never an empty slot.
+            GestureDetector(
+              onTap: onDetails,
+              child: CircleAvatar(
+                radius: 17,
+                backgroundColor: c.characterSoft,
+                backgroundImage: avatarBytes == null
+                    ? null
+                    : MemoryImage(avatarBytes!),
+                child: avatarBytes == null
+                    ? Text(
+                        name.trim().isEmpty
+                            ? ''
+                            : name.trim().characters.first,
+                        style: referenceSerif(
+                          c,
+                          15,
+                          color: c.character,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: referenceSerif(
+                      c,
+                      16,
+                      color: c.ink1,
+                    ).copyWith(fontWeight: FontWeight.w600, height: 1.2),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: connected ? c.ok : c.ink3,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        connected ? l.topBarPresent : l.topBarAway,
+                        style: referenceUiText(c, 11, color: c.ink3),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            // Reserved clock slot: placeholder only, never navigates.
+            IconButton(
+              onPressed: () {},
+              tooltip: l.topBarReserved,
+              icon: Icon(
+                Icons.schedule_outlined,
+                size: 18,
+                color: c.ink2,
+              ),
+            ),
+            // Single day/night entry point for the whole screen.
+            IconButton(
+              onPressed: onToggleTheme,
+              tooltip: dark ? l.switchToLightTooltip : l.switchToDarkTooltip,
+              icon: Icon(Icons.contrast, size: 18, color: c.ink2),
             ),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }

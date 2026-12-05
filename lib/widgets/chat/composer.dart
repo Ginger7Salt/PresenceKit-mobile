@@ -5,6 +5,7 @@
 import '../reference_typography.dart';
 import '../../models/ui_layout.dart';
 import '../conversation_presentation.dart';
+import 'wujian_flow.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../controllers/voice_input_controller.dart';
@@ -25,9 +26,21 @@ class Composer extends StatefulWidget {
     required this.onVoiceRecordStop,
     required this.onVoiceRecordCancel,
     this.replyPreview,
+    this.generating = false,
+    this.onStopGeneration,
+    this.characterName = '',
   });
 
   final Widget? replyPreview;
+
+  /// While the companion is generating, the send button morphs into a
+  /// stop button (Phase 1.2) wired to [onStopGeneration].
+  final bool generating;
+  final VoidCallback? onStopGeneration;
+
+  /// Character display name for the named composer placeholder
+  /// ("Say something to {name}…"); comes from session/profile data.
+  final String characterName;
   final YxPalette c;
   final double bubbleOpacity;
   final double fontSize;
@@ -316,28 +329,287 @@ class _ComposerState extends State<Composer> {
     );
   }
 
+  /// Wujian (letter) capsule row, prototype order: attach +, hold-to-talk
+  /// mic, text field, and an always-present round send button on the
+  /// right (pale while the draft is empty; morphs into the stop button
+  /// while generating, reusing the existing stop wiring).
+  Widget _wujianCapsuleRow(
+    BuildContext context, {
+    required TextStyle inputStyle,
+    required String? placeholder,
+  }) {
+    final c = widget.c;
+    final l10n = context.l10n;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        YxIconButton(
+          c: c,
+          icon: Icons.add_rounded,
+          borderless: true,
+          size: 36,
+          onPressed: widget.onOpenAttach,
+          tooltip: l10n.attachmentTooltip,
+        ),
+        Tooltip(
+          message: _recording
+              ? l10n.releaseToSendTooltip
+              : l10n.holdToTalkTooltip,
+          child: GestureDetector(
+            onLongPressStart: (_) => unawaited(_handleRecordStart()),
+            onLongPressEnd: (_) => unawaited(_handleRecordEnd()),
+            onLongPressCancel: _handleRecordCancel,
+            child: YxIconButton(
+              c: c,
+              borderless: true,
+              icon: _recording ? Icons.mic_rounded : Icons.mic_none_rounded,
+              size: 36,
+              onPressed: () {},
+              onDark: _recording,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            // Vertical padding lifts the single-line text onto the same
+            // centre line as the 36px icon slots and the 40px send disc;
+            // multi-line growth still bottom-aligns per the work order.
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
+            child: TextField(
+              controller: _controller,
+              minLines: 1,
+              maxLines: 3,
+              style: inputStyle,
+              decoration: InputDecoration.collapsed(
+                hintText: placeholder,
+                hintStyle: referenceUiText(c, widget.fontSize, color: c.ink3),
+              ),
+              onChanged: (value) => _draft.value = value,
+            ),
+          ),
+        ),
+        if (_transcribing)
+          const SizedBox(
+            width: 30,
+            height: 36,
+            child: Center(
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+          ),
+        ValueListenableBuilder<String>(
+          valueListenable: _draft,
+          builder: (context, draft, _) {
+            final generating =
+                widget.generating && widget.onStopGeneration != null;
+            final hasText = draft.trim().isNotEmpty;
+            final enabled = generating || hasText;
+            return Tooltip(
+              message: l10n.sendAction,
+              child: GestureDetector(
+                onTap: !enabled
+                    ? null
+                    : generating
+                    ? widget.onStopGeneration
+                    : () => unawaited(_submitDraft()),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: enabled ? c.send : c.send.withValues(alpha: 0.30),
+                  ),
+                  child: Icon(
+                    generating
+                        ? Icons.stop_rounded
+                        : Icons.arrow_upward_rounded,
+                    size: 19,
+                    color: c.characterOn,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final layout = ConversationPresentation.dailyOf(context);
     if (layout == DailyLayout.messenger) return _messengerComposer(context);
     final window = layout == DailyLayout.reverie || layout == DailyLayout.noir;
-    final reference = window || layout == DailyLayout.letter;
+    final letter = layout == DailyLayout.letter;
+    final reference = window || letter;
     final inputStyle = reference
         ? referenceUiText(
             widget.c,
             (window ? 11 : 12) * widget.fontSize / 16,
           ).copyWith(fontSize: (window ? 11 : 12) * widget.fontSize / 16)
         : contentSerif(widget.c, widget.fontSize);
-    final placeholder = layout == DailyLayout.classic
+    final placeholder = letter
+        ? (widget.characterName.trim().isNotEmpty
+              ? l10n.composerPlaceholderNamed(widget.characterName.trim())
+              : l10n.composerPlaceholder)
+        : layout == DailyLayout.classic
         ? l10n.composerPlaceholder
         : null;
+    final entryRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        YxIconButton(
+          c: widget.c,
+          icon: Icons.add_rounded,
+          borderless: reference,
+          size: 38,
+          onPressed: widget.onOpenAttach,
+          tooltip: l10n.attachmentTooltip,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 38, maxHeight: 92),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: reference
+                  ? Colors.transparent
+                  : widget.c.surface.withValues(alpha: widget.bubbleOpacity),
+              border: reference
+                  ? null
+                  : Border.all(color: widget.c.surfaceEdge),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: TextField(
+              controller: _controller,
+              minLines: 1,
+              maxLines: 3,
+              style: inputStyle,
+              decoration: InputDecoration.collapsed(
+                hintText: placeholder,
+                hintStyle: letter
+                    ? referenceUiText(
+                        widget.c,
+                        widget.fontSize,
+                        color: widget.c.ink3,
+                      )
+                    : serif(widget.c, widget.fontSize, color: widget.c.ink3),
+              ),
+              onChanged: (value) => _draft.value = value,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        ValueListenableBuilder<String>(
+          valueListenable: _draft,
+          builder: (context, draft, _) {
+            if (draft.trim().isEmpty) {
+              if (_transcribing) {
+                return SizedBox(
+                  width: 38,
+                  height: 38,
+                  child: Center(
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: widget.c.ink3,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return Tooltip(
+                message: _recording
+                    ? l10n.releaseToSendTooltip
+                    : l10n.holdToTalkTooltip,
+                child: GestureDetector(
+                  onLongPressStart: (_) => unawaited(_handleRecordStart()),
+                  onLongPressEnd: (_) => unawaited(_handleRecordEnd()),
+                  onLongPressCancel: _handleRecordCancel,
+                  child: YxIconButton(
+                    c: widget.c,
+                    borderless: reference,
+                    icon: _recording
+                        ? Icons.mic_rounded
+                        : Icons.mic_none_rounded,
+                    size: 38,
+                    onPressed: () {},
+                    onDark: _recording,
+                  ),
+                ),
+              );
+            }
+            if (reference) {
+              return SizedBox(
+                width: window ? 35 : 36,
+                height: window ? 35 : 36,
+                child: IconButton.filled(
+                  tooltip: l10n.sendAction,
+                  style: IconButton.styleFrom(
+                    backgroundColor: widget.c.send,
+                    foregroundColor: widget.c.surface,
+                    shape: window
+                        ? RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
+                          )
+                        : const CircleBorder(),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: () {
+                    if (widget.generating && widget.onStopGeneration != null) {
+                      widget.onStopGeneration!();
+                      return;
+                    }
+                    unawaited(_submitDraft());
+                  },
+                  icon: Icon(
+                    widget.generating && widget.onStopGeneration != null
+                        ? Icons.stop_rounded
+                        : Icons.send_rounded,
+                    size: 19,
+                  ),
+                ),
+              );
+            }
+            return SizedBox(
+              height: 38,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: widget.c.send,
+                  foregroundColor: widget.c.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                onPressed: () {
+                  unawaited(_submitDraft());
+                },
+                icon: Icon(Icons.send_rounded, size: 15),
+                label: Text(
+                  l10n.sendAction,
+                  style: mono(widget.c, 11, color: widget.c.surface),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+
     return Container(
       margin: window
           ? const EdgeInsets.fromLTRB(14, 0, 14, 7)
           : EdgeInsets.zero,
       decoration: BoxDecoration(
-        color: widget.c.surfaceSoft.withValues(alpha: widget.bubbleOpacity),
+        color: letter
+            ? widget.c.surface
+            : widget.c.surfaceSoft.withValues(alpha: widget.bubbleOpacity),
         border: window
             ? Border.all(color: widget.c.surfaceEdge)
             : reference
@@ -347,6 +619,8 @@ class _ComposerState extends State<Composer> {
       ),
       padding: window
           ? const EdgeInsets.fromLTRB(6, 8, 6, 6)
+          : letter
+          ? const EdgeInsets.fromLTRB(14, 10, 14, 13)
           : reference
           ? const EdgeInsets.fromLTRB(17, 9, 17, 9)
           : const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -367,146 +641,23 @@ class _ComposerState extends State<Composer> {
                 ),
               ),
             ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              YxIconButton(
-                c: widget.c,
-                icon: Icons.add_rounded,
-                borderless: reference,
-                size: 38,
-                onPressed: widget.onOpenAttach,
-                tooltip: l10n.attachmentTooltip,
+          if (letter)
+            Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+              decoration: BoxDecoration(
+                color: wujianCardColor(widget.c),
+                border: Border.all(color: widget.c.ink4),
+                borderRadius: BorderRadius.circular(28),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: 38,
-                    maxHeight: 92,
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: reference
-                        ? Colors.transparent
-                        : widget.c.surface.withValues(
-                            alpha: widget.bubbleOpacity,
-                          ),
-                    border: reference
-                        ? null
-                        : Border.all(color: widget.c.surfaceEdge),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: TextField(
-                    controller: _controller,
-                    minLines: 1,
-                    maxLines: 3,
-                    style: inputStyle,
-                    decoration: InputDecoration.collapsed(
-                      hintText: placeholder,
-                      hintStyle: serif(
-                        widget.c,
-                        widget.fontSize,
-                        color: widget.c.ink3,
-                      ),
-                    ),
-                    onChanged: (value) => _draft.value = value,
-                  ),
-                ),
+              child: _wujianCapsuleRow(
+                context,
+                inputStyle: inputStyle,
+                placeholder: placeholder,
               ),
-              const SizedBox(width: 8),
-              ValueListenableBuilder<String>(
-                valueListenable: _draft,
-                builder: (context, draft, _) {
-                  if (draft.trim().isEmpty) {
-                    if (_transcribing) {
-                      return SizedBox(
-                        width: 38,
-                        height: 38,
-                        child: Center(
-                          child: SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: widget.c.ink3,
-                            ),
-                          ),
-                        ),
-                      );
-                    }
-                    return Tooltip(
-                      message: _recording
-                          ? l10n.releaseToSendTooltip
-                          : l10n.holdToTalkTooltip,
-                      child: GestureDetector(
-                        onLongPressStart: (_) =>
-                            unawaited(_handleRecordStart()),
-                        onLongPressEnd: (_) => unawaited(_handleRecordEnd()),
-                        onLongPressCancel: _handleRecordCancel,
-                        child: YxIconButton(
-                          c: widget.c,
-                          borderless: reference,
-                          icon: _recording
-                              ? Icons.mic_rounded
-                              : Icons.mic_none_rounded,
-                          size: 38,
-                          onPressed: () {},
-                          onDark: _recording,
-                        ),
-                      ),
-                    );
-                  }
-                  if (reference) {
-                    return SizedBox(
-                      width: window ? 35 : 36,
-                      height: window ? 35 : 36,
-                      child: IconButton.filled(
-                        tooltip: l10n.sendAction,
-                        style: IconButton.styleFrom(
-                          backgroundColor: widget.c.send,
-                          foregroundColor: widget.c.surface,
-                          shape: window
-                              ? RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                )
-                              : const CircleBorder(),
-                          padding: EdgeInsets.zero,
-                        ),
-                        onPressed: () {
-                          unawaited(_submitDraft());
-                        },
-                        icon: const Icon(Icons.send_rounded, size: 19),
-                      ),
-                    );
-                  }
-                  return SizedBox(
-                    height: 38,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: widget.c.send,
-                        foregroundColor: widget.c.surface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                      onPressed: () {
-                        unawaited(_submitDraft());
-                      },
-                      icon: Icon(Icons.send_rounded, size: 15),
-                      label: Text(
-                        l10n.sendAction,
-                        style: mono(widget.c, 11, color: widget.c.surface),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
+            )
+          else
+            entryRow,
           if (_voiceError != null) ...[
             const SizedBox(height: 6),
             Text(

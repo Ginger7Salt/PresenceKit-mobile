@@ -1424,6 +1424,24 @@ abstract class AppLocalizations {
   /// **'我'**
   String get chatRoleYou;
 
+  /// No description provided for @chatFlowEmptyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有消息记录。在下面输入，开始对话。'**
+  String get chatFlowEmptyHint;
+
+  /// No description provided for @chatQuoteReplyAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'引用回复'**
+  String get chatQuoteReplyAction;
+
+  /// No description provided for @reasoningFoldTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考过程'**
+  String get reasoningFoldTitle;
+
   /// No description provided for @chatTodayDivider.
   ///
   /// In zh, this message translates to:
@@ -1663,6 +1681,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'对他说些什么…'**
   String get composerPlaceholder;
+
+  /// No description provided for @composerPlaceholderNamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'想对{name}说些什么…'**
+  String composerPlaceholderNamed(String name);
 
   /// No description provided for @attachmentTooltip.
   ///
@@ -4817,6 +4841,228 @@ abstract class AppLocalizations {
   ///
   /// In zh, this message translates to:
   /// **'密码保险箱'**
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话'**
+  String get wujianChatTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'空间'**
+  String get wujianStudioTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'生活'**
+  String get wujianLifeTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'此刻与你同在'**
+  String get topBarPresent;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时不在'**
+  String get topBarAway;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'预留入口'**
+  String get topBarReserved;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'沉浸与共玩'**
+  String get drawerImmersiveSection;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题与手机端设置'**
+  String get drawerThemeSection;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'入梦'**
+  String get drawerDreamEntry;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入独立沉浸梦境空间'**
+  String get drawerDreamEntrySubtitle;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'一起做事'**
+  String get drawerTogetherEntry;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'共读、棋类与外部能力连接'**
+  String get drawerTogetherEntrySubtitle;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读外观与主题预设'**
+  String get drawerAppearanceEntry;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'字体、背景墙、思考与显示细节'**
+  String get drawerAppearanceEntrySubtitle;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接、通知与本机能力'**
+  String get drawerConnectionEntry;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'节点令牌、中继唤醒、语音与诊断'**
+  String get drawerConnectionEntrySubtitle;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'策略与模型配置请在管理面板调整'**
+  String get drawerConnectionHint;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击修改称呼或个人徽标'**
+  String get drawerEditProfileHint;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'记忆'**
+  String get lifeMemoryTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'日历'**
+  String get lifeCalendarTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'记录'**
+  String get lifeRecordsTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'日记'**
+  String get lifeDiaryTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'花园'**
+  String get lifeGardenTab;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'纪念日与长期记忆摘要还没有接入手机端，这里先诚实留空。'**
+  String get lifeMemoryEmpty;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作空间'**
+  String get studioTitle;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部空间'**
+  String get studioAllSpaces;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部产物'**
+  String get studioAllItems;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索空间或内容…'**
+  String get studioSearchHint;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。'**
+  String get studioEmpty;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个空间里还没有产物。'**
+  String get studioItemsEmpty;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回全部空间'**
+  String get studioBackToHub;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连接的外部能力'**
+  String get mcpSectionTitle;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连接'**
+  String get mcpConnected;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'未启动'**
+  String get mcpNotStarted;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'外部能力状态暂时取不到，稍后再看。'**
+  String get mcpUnavailable;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'梦境设置'**
+  String get dreamSettingsEntry;
+
+  /// Wujian key.
+  ///
+  /// In zh, this message translates to:
+  /// **'醒来'**
+  String get dreamWake;
+
   String get vaultTitle;
 
   /// No description provided for @vaultSettingsSubtitle.
@@ -5539,6 +5785,12 @@ abstract class AppLocalizations {
   /// **'调用中'**
   String get toolActivityRunning;
 
+  /// No description provided for @toolActivityGroupCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 项调用'**
+  String toolActivityGroupCount(int count);
+
   /// No description provided for @dreamTransitionFailed.
   ///
   /// In zh, this message translates to:
@@ -5641,36 +5893,6 @@ abstract class AppLocalizations {
   /// **'把陪伴，写进日常。'**
   String get referencePaperSubtitle;
 
-  /// No description provided for @referenceWindowSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'隔着一层玻璃，也想再靠近一点。'**
-  String get referenceWindowSubtitle;
-
-  /// No description provided for @referenceLetterTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'把日常，\n慢慢说。'**
-  String get referenceLetterTitle;
-
-  /// No description provided for @referenceReverieTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'如果你读到这里，\n我就在想你。'**
-  String get referenceReverieTitle;
-
-  /// No description provided for @referenceNoirTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'世界熄灯，\n我只向你亮起。'**
-  String get referenceNoirTitle;
-
-  /// No description provided for @referenceSalutation.
-  ///
-  /// In zh, this message translates to:
-  /// **'亲爱的你，'**
-  String get referenceSalutation;
-
   /// No description provided for @referenceDiaryTitle.
   ///
   /// In zh, this message translates to:
@@ -5724,12 +5946,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'向下走进今晚的故事'**
   String get referenceMoonlitSubtitle;
-
-  /// No description provided for @referenceYourReply.
-  ///
-  /// In zh, this message translates to:
-  /// **'你的回信'**
-  String get referenceYourReply;
 
   /// No description provided for @dreamAppearanceTheme.
   ///

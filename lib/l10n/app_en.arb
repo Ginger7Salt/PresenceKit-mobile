@@ -290,6 +290,9 @@
   "chatTyping": "Typing",
   "chatRoleHim": "Him",
   "chatRoleYou": "Me",
+  "chatFlowEmptyHint": "No messages yet. Type below to start the conversation.",
+  "chatQuoteReplyAction": "Quote reply",
+  "reasoningFoldTitle": "Reasoning",
   "chatTodayDivider": "Today",
   "chatYesterdayDivider": "Yesterday",
   "chatReplyTo": "Reply to {name}",
@@ -330,6 +333,14 @@
   "stickerLoadFailed": "Sticker failed to load",
   "fileAttachment": "File attachment",
   "composerPlaceholder": "Say something to him…",
+  "composerPlaceholderNamed": "Say something to {name}…",
+  "@composerPlaceholderNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "attachmentTooltip": "Attachments",
   "releaseToSendTooltip": "Release to send",
   "holdToTalkTooltip": "Hold to talk",
@@ -1545,6 +1556,14 @@
   "toolActivityUnknown": "Result unknown",
   "toolActivityPending": "Awaiting confirmation",
   "toolActivityRunning": "Running",
+  "toolActivityGroupCount": "{count} tool calls",
+  "@toolActivityGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dreamTransitionFailed": "Dream exit or resume was not confirmed. Your dream is preserved; please retry.",
   "dailyInterface": "Daily interface",
   "dreamInterface": "Dream interface",
@@ -1562,11 +1581,6 @@
   "referenceGardenTab": "Garden",
   "referencePaperBrand": "Between us",
   "referencePaperSubtitle": "Companionship, day by day.",
-  "referenceWindowSubtitle": "A little closer, through the glass.",
-  "referenceLetterTitle": "Tell me about\nyour day.",
-  "referenceReverieTitle": "If you are reading this,\nI am thinking of you.",
-  "referenceNoirTitle": "When the world goes dark,\nI shine for you.",
-  "referenceSalutation": "Dear you,",
   "referenceDiaryTitle": "Keep the ordinary.",
   "referenceFragmentsTitle": "The words left unsaid\nbecame stars.",
   "referenceGardenTitle": "Growing together.",
@@ -1576,7 +1590,6 @@
   "referenceGardenVase": "In vases",
   "referenceMoonlitTitle": "The world grows quiet.\nOnly us remain.",
   "referenceMoonlitSubtitle": "Step into tonight’s story.",
-  "referenceYourReply": "Your reply",
   "dreamAppearanceTheme": "Dream appearance",
   "dreamLayoutTheatre": "Golden theatre",
   "dreamLayoutOrbit": "Indigo orbit",
@@ -1658,5 +1671,42 @@
   "financeHistory": "Source and edit history",
   "financeHistoryUnavailable": "Edit history is unavailable. Connect to the server and retry.",
   "financeRevision": "Revision",
-  "financeAcceptServer": "Use server version"
+  "financeAcceptServer": "Use server version",
+  "wujianChatTab": "Chat",
+  "wujianStudioTab": "Spaces",
+  "wujianLifeTab": "Life",
+  "topBarPresent": "Here with you now",
+  "topBarAway": "Away for now",
+  "topBarReserved": "Reserved",
+  "drawerImmersiveSection": "Immersion & together",
+  "drawerThemeSection": "Theme & phone settings",
+  "drawerDreamEntry": "Enter dream",
+  "drawerDreamEntrySubtitle": "Enter the immersive dream space",
+  "drawerTogetherEntry": "Together",
+  "drawerTogetherEntrySubtitle": "Reading, board games and connected abilities",
+  "drawerAppearanceEntry": "Reading appearance & theme presets",
+  "drawerAppearanceEntrySubtitle": "Fonts, wallpaper, reasoning and display details",
+  "drawerConnectionEntry": "Connection, notifications & device",
+  "drawerConnectionEntrySubtitle": "Node token, relay wake-up, voice and diagnostics",
+  "drawerConnectionHint": "Strategy and model settings live in the admin panel",
+  "drawerEditProfileHint": "Tap to edit your name or emblem",
+  "lifeMemoryTab": "Memories",
+  "lifeCalendarTab": "Calendar",
+  "lifeRecordsTab": "Records",
+  "lifeDiaryTab": "Diary",
+  "lifeGardenTab": "Garden",
+  "lifeMemoryEmpty": "Anniversaries and long-term memory summaries are not on mobile yet, so this stays honestly empty.",
+  "studioTitle": "Creative spaces",
+  "studioAllSpaces": "All spaces",
+  "studioAllItems": "All creations",
+  "studioSearchHint": "Search spaces or content…",
+  "studioEmpty": "No spaces yet. Real spaces appear here once the spaces service is live.",
+  "studioItemsEmpty": "Nothing in this space yet.",
+  "studioBackToHub": "Back to all spaces",
+  "mcpSectionTitle": "Connected external abilities",
+  "mcpConnected": "Connected",
+  "mcpNotStarted": "Not started",
+  "mcpUnavailable": "External ability status is unavailable right now.",
+  "dreamSettingsEntry": "Dream settings",
+  "dreamWake": "Wake up"
 }

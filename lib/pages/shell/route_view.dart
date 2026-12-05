@@ -22,12 +22,29 @@ import '../../widgets/drawer_widgets.dart';
 import '../../widgets/dream_widgets.dart';
 import '../../widgets/garden_widgets.dart';
 import '../../widgets/profile_widgets.dart';
+import '../../controllers/studio_controller.dart';
+import '../../controllers/capability_status_controller.dart';
+import '../../widgets/life_hub_page.dart';
+import '../../widgets/personalization_widgets.dart';
+import '../../widgets/studio/studio_hub_page.dart';
+import '../../widgets/wujian_bottom_nav.dart';
 
 import 'shell_host.dart';
 
 class ShellRouteView {
   ShellRouteView(this.host);
   final ShellHost host;
+
+  late final StudioController studioController = StudioController(
+    backend: () => host.backend,
+    token: host.requireAdminToken,
+  );
+
+  late final CapabilityStatusController capabilityStatusController =
+      CapabilityStatusController(
+        backend: () => host.backend,
+        token: host.requireAdminToken,
+      );
   Widget buildProfile({VoidCallback? onChanged}) {
     return ProfileSettingsContent(
       c: host.c,
@@ -70,6 +87,8 @@ class ShellRouteView {
         host.chatController.mobileActive &&
         host.chatController.mobileError == null,
     avatarBytes: host.profileAppearance.profileAvatarBytes,
+    userName: host.personalization.name,
+    userAvatarBytes: host.personalization.avatar,
     onDetails: () => showChatDeliveryDetails(host.context, host.chatController),
     onSettings: host.openSettings,
     onToggleTheme: () => unawaited(host.themeController.toggleMode()),
@@ -176,12 +195,26 @@ class ShellRouteView {
           controller: host.gardenController,
           onBack: () => host.setState(() => host.route = AppRoute.chat),
         );
+      case AppRoute.studio:
+        return StudioHubPage(
+          key: const ValueKey('studio'),
+          c: host.c,
+          controller: studioController,
+        );
+      case AppRoute.lifeHub:
+        return LifeHubPage(
+          key: const ValueKey('life'),
+          c: host.c,
+          onRoute: host.pickRoute,
+          moodSummary: host.profileStatusController.moodState?.current ?? '',
+        );
       case AppRoute.activity:
         return ActivityHomePage(
           key: const ValueKey('activity'),
           c: host.c,
           backend: ActivityController(host.backend),
           requireToken: host.requireAdminToken,
+          mcpController: capabilityStatusController,
           onBack: () => host.setState(() => host.route = AppRoute.chat),
         );
     }
@@ -232,11 +265,16 @@ class ShellRouteView {
             drawer: YxDrawer(
               personalization: host.personalization,
               c: c,
-              route: host.route,
-              profileDisplayName: host.profileDisplayName,
-              profileAvatarBytes: host.profileAppearance.profileAvatarBytes,
+              connected:
+                  host.chatController.mobileActive &&
+                  host.chatController.mobileError == null,
               onRoute: host.pickRoute,
               onOpenSettings: host.openSettings,
+              onOpenAppearance: host.openSettings,
+              onOpenProfileEditor: () => UserDrawerHeader(
+                c: c,
+                controller: host.personalization,
+              ).edit(host.context, false),
             ),
             body: AnimatedContainer(
               duration: const Duration(milliseconds: 240),
@@ -252,6 +290,12 @@ class ShellRouteView {
                         child: buildRoute(),
                       ),
                     ),
+                    if (WujianBottomNav.showsFor(host.route))
+                      WujianBottomNav(
+                        c: c,
+                        route: host.route,
+                        onRoute: host.pickRoute,
+                      ),
                     BottomSystemInset(
                       color: conversation ? Colors.black : c.surface,
                     ),

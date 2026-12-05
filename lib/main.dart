@@ -27,6 +27,19 @@ export 'widgets/reading_widgets.dart';
 export 'widgets/settings_editor_widgets.dart';
 export 'widgets/settings_widgets.dart';
 
+/// Wujian rule: no persistent desktop-style scrollbar tracks anywhere.
+/// Touch overscroll stays; scrollbar tracks/thumbs are never drawn.
+class WujianScrollBehavior extends MaterialScrollBehavior {
+  const WujianScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ErrorWidget.builder = (details) => AppErrorFallback(details: details);
@@ -34,7 +47,7 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Color(0xFFECE3D0),
+      systemNavigationBarColor: Color(0xFFFAF9F6),
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
@@ -77,6 +90,7 @@ class _MyAppState extends State<MyApp> {
     return AnimatedBuilder(
       animation: _localeController,
       builder: (context, _) => MaterialApp(
+        scrollBehavior: const WujianScrollBehavior(),
         debugShowCheckedModeBanner: false,
         onGenerateTitle: (context) => context.l10n.appTitle,
         locale: _localeController.locale,
@@ -93,9 +107,9 @@ class _MyAppState extends State<MyApp> {
         theme: ThemeData(
           useMaterial3: true,
           fontFamily: 'serif',
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1F3A2E)),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF82728F)),
           dialogTheme: const DialogThemeData(
-            backgroundColor: Color(0xFFECE3D0),
+            backgroundColor: Color(0xFFFAF9F6),
           ),
           inputDecorationTheme: const InputDecorationTheme(
             filled: true,
@@ -103,9 +117,9 @@ class _MyAppState extends State<MyApp> {
             border: OutlineInputBorder(),
           ),
           textSelectionTheme: const TextSelectionThemeData(
-            cursorColor: Color(0xFF1F3A2E),
+            cursorColor: Color(0xFF82728F),
             selectionColor: Color(0x553E705A),
-            selectionHandleColor: Color(0xFF1F3A2E),
+            selectionHandleColor: Color(0xFF82728F),
           ),
         ),
         home: CompanionApp(localeController: _localeController),
@@ -146,7 +160,7 @@ class _AppErrorFallbackState extends State<AppErrorFallback> {
     final errorText = widget.details.exceptionAsString();
     final l10n = context.l10n;
     return Material(
-      color: const Color(0xFFECE3D0),
+      color: const Color(0xFFFAF9F6),
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(

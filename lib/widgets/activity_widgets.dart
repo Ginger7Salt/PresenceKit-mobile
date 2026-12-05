@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../models/app_models.dart';
 import '../l10n/l10n.dart';
 import '../controllers/activity_controller.dart';
+import '../controllers/capability_status_controller.dart';
+import 'mcp_section.dart';
 
 import '../widgets/chess_widgets.dart';
 import '../widgets/common_widgets.dart';
@@ -22,6 +24,7 @@ class ActivityHomePage extends StatefulWidget {
     required this.backend,
     required this.requireToken,
     required this.onBack,
+    this.mcpController,
   });
 
   final YxPalette c;
@@ -29,11 +32,22 @@ class ActivityHomePage extends StatefulWidget {
   final String Function() requireToken;
   final VoidCallback onBack;
 
+  /// Read-only MCP status source (Phase 3.1); null hides the section.
+  final CapabilityStatusController? mcpController;
+
   @override
   State<ActivityHomePage> createState() => _ActivityHomePageState();
 }
 
 class _ActivityHomePageState extends State<ActivityHomePage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.mcpController?.load();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -103,6 +117,10 @@ class _ActivityHomePageState extends State<ActivityHomePage> {
                       ),
                     ),
                   ),
+                  if (widget.mcpController != null) ...[
+                    const SizedBox(height: 20),
+                    McpSection(c: c, controller: widget.mcpController!),
+                  ],
                 ],
               ),
             ),

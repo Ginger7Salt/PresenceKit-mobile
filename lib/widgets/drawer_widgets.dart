@@ -1,149 +1,335 @@
-import '../controllers/personalization_controller.dart';
-import 'personalization_widgets.dart';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import '../controllers/personalization_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/app_models.dart';
+import 'common_widgets.dart';
 
-import '../widgets/common_widgets.dart';
-
+/// Wujian layered drawer (Phase 0.3): paper2 base, deep-plum gradient
+/// profile card, two grouped cards, quiet connection footer.
+/// Replaces the old flat 7-item route list entirely.
 class YxDrawer extends StatelessWidget {
   const YxDrawer({
     super.key,
     this.personalization,
     required this.c,
-    required this.route,
-    required this.profileDisplayName,
-    required this.profileAvatarBytes,
+    required this.connected,
     required this.onRoute,
     required this.onOpenSettings,
+    required this.onOpenAppearance,
+    required this.onOpenProfileEditor,
   });
 
   final PersonalizationController? personalization;
   final YxPalette c;
-  final AppRoute route;
-  final String profileDisplayName;
-  final Uint8List? profileAvatarBytes;
+  final bool connected;
   final ValueChanged<AppRoute> onRoute;
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenAppearance;
+  final VoidCallback onOpenProfileEditor;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final name = personalization?.name.trim() ?? '';
+    final displayName = name.isEmpty ? 'P' : name;
     return Drawer(
       width: MediaQuery.sizeOf(context).width * 0.84,
-      backgroundColor: c.characterDeep,
+      backgroundColor: c.surfaceSoft,
       child: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-              child: UserDrawerHeader(c: c, controller: personalization),
-            ),
-            Divider(
-              color: c.characterOn.withValues(alpha: 0.18),
-              indent: 18,
-              endIndent: 18,
-            ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 8),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _DrawerSectionLabel(c: c, label: l10n.drawerPagesSection),
-                    DrawerItem(
+                    _ProfileCard(
                       c: c,
-                      icon: Icons.receipt_long_outlined,
-                      title: l10n.lifeTitle,
-                      subtitle: l10n.lifeSubtitle,
-                      active: route == AppRoute.lifeRecords,
-                      onTap: () => onRoute(AppRoute.lifeRecords),
+                      displayName: displayName,
+                      avatarBytes: personalization?.avatar,
+                      hint: l10n.drawerEditProfileHint,
+                      onTap: onOpenProfileEditor,
                     ),
-                    DrawerItem(
+                    const SizedBox(height: 14),
+                    _GroupLabel(c: c, label: l10n.drawerImmersiveSection),
+                    _GroupCard(
                       c: c,
-                      icon: Icons.chat_bubble_outline_rounded,
-                      title: l10n.drawerChatTitle,
-                      subtitle: l10n.drawerChatSubtitle,
-                      active: route == AppRoute.chat,
-                      onTap: () => onRoute(AppRoute.chat),
+                      children: [
+                        _DrawerEntry(
+                          c: c,
+                          icon: Icons.nightlight_outlined,
+                          title: l10n.drawerDreamEntry,
+                          subtitle: l10n.drawerDreamEntrySubtitle,
+                          onTap: () => onRoute(AppRoute.dream),
+                        ),
+                        _DrawerEntry(
+                          c: c,
+                          icon: Icons.extension_outlined,
+                          title: l10n.drawerTogetherEntry,
+                          subtitle: l10n.drawerTogetherEntrySubtitle,
+                          onTap: () => onRoute(AppRoute.activity),
+                        ),
+                      ],
                     ),
-                    DrawerItem(
+                    const SizedBox(height: 14),
+                    _GroupLabel(c: c, label: l10n.drawerThemeSection),
+                    _GroupCard(
                       c: c,
-                      icon: Icons.cloud_outlined,
-                      title: l10n.drawerDreamTitle,
-                      subtitle: l10n.drawerDreamSubtitle,
-                      active: route == AppRoute.dream,
-                      onTap: () => onRoute(AppRoute.dream),
+                      children: [
+                        _DrawerEntry(
+                          c: c,
+                          icon: Icons.menu_book_outlined,
+                          title: l10n.drawerAppearanceEntry,
+                          subtitle: l10n.drawerAppearanceEntrySubtitle,
+                          onTap: onOpenAppearance,
+                        ),
+                        _DrawerEntry(
+                          c: c,
+                          icon: Icons.settings_outlined,
+                          title: l10n.drawerConnectionEntry,
+                          subtitle: l10n.drawerConnectionEntrySubtitle,
+                          onTap: onOpenSettings,
+                        ),
+                      ],
                     ),
-                    DrawerItem(
-                      c: c,
-                      icon: Icons.menu_book_outlined,
-                      title: l10n.drawerDiaryTitle(profileDisplayName),
-                      subtitle: l10n.drawerDiarySubtitle,
-                      active: route == AppRoute.diary,
-                      onTap: () => onRoute(AppRoute.diary),
+                    const SizedBox(height: 10),
+                    _DrawerVersion(c: c),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: c.surfaceDeep,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: c.surfaceEdge),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: connected ? c.ok : c.ink3,
+                      ),
                     ),
-                    DrawerItem(
-                      c: c,
-                      icon: Icons.sports_esports_outlined,
-                      title: l10n.drawerActivityTitle,
-                      subtitle: l10n.drawerActivitySubtitle,
-                      active: route == AppRoute.activity,
-                      onTap: () => onRoute(AppRoute.activity),
-                    ),
-                    _DrawerSectionDivider(c: c),
-                    _DrawerSectionLabel(c: c, label: l10n.drawerGrowthSection),
-                    DrawerItem(c: c, icon: Icons.calendar_month_outlined,
-                      title: l10n.calendarTitle, subtitle: l10n.calendarSubtitle,
-                      active: route == AppRoute.conversationCalendar,
-                      onTap: () => onRoute(AppRoute.conversationCalendar)),
-                    DrawerItem(
-                      c: c,
-                      icon: Icons.local_florist_outlined,
-                      title: l10n.drawerGardenTitle,
-                      subtitle: l10n.drawerGardenSubtitle,
-                      active: route == AppRoute.garden,
-                      onTap: () => onRoute(AppRoute.garden),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${connected ? l10n.topBarPresent : l10n.topBarAway} · ${l10n.drawerConnectionHint}',
+                        style: mono(c, 9.5, color: c.ink2),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-            Divider(
-              color: c.characterOn.withValues(alpha: 0.18),
-              indent: 18,
-              endIndent: 18,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({
+    required this.c,
+    required this.displayName,
+    required this.avatarBytes,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final YxPalette c;
+  final String displayName;
+  final Uint8List? avatarBytes;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final firstChar = displayName.characters.first;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [c.characterDeep, c.character],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 2),
-              child: Text(
-                l10n.drawerSettingsTitle,
-                style: mono(
-                  c,
-                  10,
-                  color: c.characterOn.withValues(alpha: 0.55),
+            boxShadow: [
+              BoxShadow(
+                color: c.characterDeep.withValues(alpha: 0.35),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: c.characterSoft,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: c.characterOn.withValues(alpha: 0.4),
+                  ),
+                  image: avatarBytes == null
+                      ? null
+                      : DecorationImage(
+                          image: MemoryImage(avatarBytes!),
+                          fit: BoxFit.cover,
+                        ),
+                ),
+                child: avatarBytes == null
+                    ? Center(
+                        child: Text(
+                          firstChar,
+                          style: serif(
+                            c,
+                            19,
+                            color: c.character,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: serif(
+                        c,
+                        17,
+                        color: c.characterOn,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hint,
+                      style: mono(
+                        c,
+                        9.5,
+                        color: c.characterOn.withValues(alpha: 0.65),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel({required this.c, required this.label});
+
+  final YxPalette c;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+    child: Text(label, style: mono(c, 10, color: c.ink3, spacing: 1)),
+  );
+}
+
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({required this.c, required this.children});
+
+  final YxPalette c;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(6),
+    decoration: BoxDecoration(
+      color: c.surface,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: c.surfaceEdge),
+    ),
+    child: Column(children: children),
+  );
+}
+
+class _DrawerEntry extends StatelessWidget {
+  const _DrawerEntry({
+    required this.c,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final YxPalette c;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: c.characterSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: c.character),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 18),
+            const SizedBox(width: 11),
+            Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DrawerItem(
-                    c: c,
-                    icon: Icons.settings_outlined,
-                    title: l10n.drawerSettingsTitle,
-                    subtitle: l10n.drawerSettingsSubtitle,
-                    active: false,
-                    onTap: onOpenSettings,
+                  Text(
+                    title,
+                    style: serif(c, 15, color: c.ink1, weight: FontWeight.w500),
                   ),
-                  const SizedBox(height: 6),
-                  _DrawerVersion(c: c),
+                  Text(subtitle, style: mono(c, 9.5, color: c.ink3)),
                 ],
               ),
             ),
+            Icon(Icons.chevron_right_rounded, size: 18, color: c.ink3),
           ],
         ),
       ),
@@ -162,126 +348,17 @@ class _DrawerVersion extends StatelessWidget {
     builder: (context, snapshot) {
       final packageInfo = snapshot.data;
       if (packageInfo == null) return const SizedBox.shrink();
-
       final buildNumber = packageInfo.buildNumber;
       final version = buildNumber.isEmpty
           ? packageInfo.version
           : '${packageInfo.version}+$buildNumber';
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Text(
           context.l10n.drawerVersionLabel(version),
-          style: mono(c, 9, color: c.characterOn.withValues(alpha: 0.45)),
+          style: mono(c, 9, color: c.ink3),
         ),
       );
     },
   );
-}
-
-class _DrawerSectionLabel extends StatelessWidget {
-  const _DrawerSectionLabel({required this.c, required this.label});
-
-  final YxPalette c;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        label,
-        style: mono(c, 10, color: c.characterOn.withValues(alpha: 0.55)),
-      ),
-    ),
-  );
-}
-
-class _DrawerSectionDivider extends StatelessWidget {
-  const _DrawerSectionDivider({required this.c});
-
-  final YxPalette c;
-
-  @override
-  Widget build(BuildContext context) => Divider(
-    color: c.characterOn.withValues(alpha: 0.18),
-    indent: 12,
-    endIndent: 12,
-    height: 24,
-  );
-}
-
-class DrawerItem extends StatelessWidget {
-  const DrawerItem({
-    super.key,
-    required this.c,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.active,
-    required this.onTap,
-  });
-
-  final YxPalette c;
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(
-          color: active
-              ? c.characterOn.withValues(alpha: 0.12)
-              : Colors.transparent,
-          border: Border(
-            left: BorderSide(
-              color: active ? c.characterOn : Colors.transparent,
-              width: 3,
-            ),
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: c.characterOn.withValues(alpha: 0.75), size: 18),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: serif(
-                      c,
-                      16,
-                      color: c.characterOn,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: mono(
-                      c,
-                      9.5,
-                      color: c.characterOn.withValues(alpha: 0.55),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (active)
-              Text(
-                context.l10n.drawerCurrent,
-                style: mono(c, 9, color: c.characterOn.withValues(alpha: 0.7)),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }

@@ -56,7 +56,13 @@ TextStyle serif(YxPalette c, double size, {Color? color, FontWeight? weight}) {
   );
 }
 
-TextStyle mono(YxPalette c, double size, {Color? color, FontWeight? weight}) {
+TextStyle mono(
+  YxPalette c,
+  double size, {
+  Color? color,
+  FontWeight? weight,
+  double? spacing,
+}) {
   return TextStyle(
     fontFamily: AppTypography.family ?? 'monospace',
     fontFamilyFallback: kIsWeb ? const ['ReferenceSong'] : null,
@@ -64,7 +70,7 @@ TextStyle mono(YxPalette c, double size, {Color? color, FontWeight? weight}) {
     height: 1.3,
     color: color ?? c.ink2,
     fontWeight: weight,
-    letterSpacing: 0,
+    letterSpacing: spacing ?? 0,
   );
 }
 

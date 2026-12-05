@@ -41,21 +41,23 @@ class ConversationPresentation extends InheritedWidget {
 
 YxPalette dailyLayoutPalette(DailyLayout layout, YxPalette base) {
   if (layout == DailyLayout.letter && base.surface.computeLuminance() > .2) {
+    // Wujian is the default letter layout: warm paper + lotus plum.
     return base.copyWith(
-      surface: const Color(0xFFF7F4EB),
-      surfaceSoft: const Color(0xFFFCF9F0),
-      surfaceDeep: const Color(0xFFECE7D9),
-      surfaceEdge: const Color(0xFFD7D8C8),
-      ink1: const Color(0xFF343D30),
-      ink2: const Color(0xFF5C6653),
-      ink3: const Color(0xFF737F66),
-      ink4: const Color(0xFF9AA38D),
-      character: const Color(0xFF64734D),
-      characterDeep: const Color(0xFF46543A),
-      characterOn: const Color(0xFFFCFAF3),
-      send: const Color(0xFF64734D),
-      userBubble: const Color(0xFFE7E9D9),
-      userBubbleText: const Color(0xFF343D30),
+      surface: const Color(0xFFFAF9F6),
+      surfaceSoft: const Color(0xFFF1EEF4),
+      surfaceDeep: const Color(0xFFE8E1EF),
+      surfaceEdge: const Color(0xFFE5E0E8),
+      ink1: const Color(0xFF34333E),
+      ink2: const Color(0xFF6F697B),
+      ink3: const Color(0xFF958FA1),
+      ink4: const Color(0xFFCFC4DC),
+      character: const Color(0xFF82728F),
+      characterDeep: const Color(0xFF3E354C),
+      characterSoft: const Color(0xFFEFEAF4),
+      characterOn: const Color(0xFFF5F2FA),
+      send: const Color(0xFF82728F),
+      userBubble: const Color(0xFFF1EEF4),
+      userBubbleText: const Color(0xFF34333E),
     );
   }
   if (layout == DailyLayout.noir ||
@@ -233,19 +235,6 @@ class ConversationHeader extends StatelessWidget {
                 ],
               ),
             ),
-            if (onRoute != null && !messenger)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    _tab(l.drawerChatTitle, AppRoute.chat, true),
-                    _tab(l.drawerDiaryTitle(name), AppRoute.diary, false),
-                    _tab(l.drawerGardenTitle, AppRoute.garden, false),
-                    _tab(l.drawerDreamTitle, AppRoute.dream, false),
-                  ],
-                ),
-              ),
             const SizedBox(height: 6),
             Divider(height: 1, color: c.surfaceEdge),
           ],
@@ -253,19 +242,6 @@ class ConversationHeader extends StatelessWidget {
       ),
     );
   }
-
-  Widget _tab(String title, AppRoute route, bool selected) => Padding(
-    padding: const EdgeInsets.only(right: 12),
-    child: TextButton(
-      onPressed: () => onRoute!(route),
-      style: TextButton.styleFrom(
-        foregroundColor: selected ? c.character : c.ink2,
-        shape: const RoundedRectangleBorder(),
-        side: selected ? BorderSide(color: c.character) : BorderSide.none,
-      ),
-      child: Text(title),
-    ),
-  );
 }
 
 /// Reference geometry is expressed in logical pixels, independent of device DPI.

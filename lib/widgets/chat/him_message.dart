@@ -2,8 +2,8 @@
 // verbatim; _QuoteBar/_ChatDateDivider were renamed QuoteBar/ChatDateDivider
 // because Dart privates cannot cross libraries.
 
-import '../letter_flow_text.dart';
 import '../reference_typography.dart';
+import 'wujian_flow.dart';
 import '../reverie_scene.dart';
 import '../../models/ui_layout.dart';
 import '../conversation_presentation.dart';
@@ -29,7 +29,6 @@ class HimMessage extends StatefulWidget {
     required this.time,
     required this.text,
     this.displayText,
-    this.letterIllustration = false,
     required this.prefs,
     this.sticker,
     this.profileDisplayName = kFallbackCharacterDisplayName,
@@ -52,7 +51,6 @@ class HimMessage extends StatefulWidget {
   final String time;
   final String text;
   final String? displayText;
-  final bool letterIllustration;
   final StickerPayload? sticker;
   final String? tag;
   final String tagVariant;
@@ -130,7 +128,7 @@ class _HimMessageState extends State<HimMessage> {
         bottom: messenger
             ? messengerCssPixels(context, 10)
             : letter
-            ? 18
+            ? 24
             : window
             ? 17
             : 14,
@@ -169,6 +167,15 @@ class _HimMessageState extends State<HimMessage> {
                       dateKey: widget.dateKey!,
                       role: context.l10n.chatRoleHim,
                     ),
+                  if (letter) ...[
+                    WujianByLine(
+                      c: c,
+                      name: widget.profileDisplayName,
+                      time: widget.prefs.showChatTime ? widget.time : null,
+                      avatarBytes: widget.profileAvatarBytes,
+                    ),
+                    const SizedBox(height: 9),
+                  ],
                   if (!letter && !window && !messenger)
                     Row(
                       children: [
@@ -280,13 +287,11 @@ class _HimMessageState extends State<HimMessage> {
                                     accent: c.danger,
                                     animate: widget.animate,
                                     style: letter
-                                        ? referenceSerif(
+                                        ? referenceUiText(
                                             c,
-                                            14 * widget.prefs.fontSize / 16,
-                                            height: 2.2,
-                                          ).copyWith(
-                                            fontSize:
-                                                14 * widget.prefs.fontSize / 16,
+                                            widget.prefs.fontSize,
+                                            height: 1.9,
+                                            color: c.ink1,
                                           )
                                         : window
                                         ? referenceUiText(
@@ -307,11 +312,6 @@ class _HimMessageState extends State<HimMessage> {
                                             c,
                                             widget.prefs.fontSize,
                                           ),
-                                    spanBuilder:
-                                        letter && widget.letterIllustration
-                                        ? (span) =>
-                                              LetterFlowText(span: span, c: c)
-                                        : null,
                                     onRevealStarted: widget.onRevealStarted,
                                     onRevealSkipped: widget.onRevealSkipped,
                                   ),

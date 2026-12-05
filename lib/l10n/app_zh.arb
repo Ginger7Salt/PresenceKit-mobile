@@ -290,6 +290,9 @@
   "chatTyping": "正在输入",
   "chatRoleHim": "他",
   "chatRoleYou": "我",
+  "chatFlowEmptyHint": "还没有消息记录。在下面输入，开始对话。",
+  "chatQuoteReplyAction": "引用回复",
+  "reasoningFoldTitle": "思考过程",
   "chatTodayDivider": "今天",
   "chatYesterdayDivider": "昨天",
   "chatReplyTo": "回复 {name}",
@@ -330,6 +333,14 @@
   "stickerLoadFailed": "表情包加载失败",
   "fileAttachment": "文件附件",
   "composerPlaceholder": "对他说些什么…",
+  "composerPlaceholderNamed": "想对{name}说些什么…",
+  "@composerPlaceholderNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "attachmentTooltip": "附件",
   "releaseToSendTooltip": "松开发送",
   "holdToTalkTooltip": "长按说话",
@@ -1545,6 +1556,14 @@
   "toolActivityUnknown": "结果未知",
   "toolActivityPending": "等待确认",
   "toolActivityRunning": "调用中",
+  "toolActivityGroupCount": "{count} 项调用",
+  "@toolActivityGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dreamTransitionFailed": "梦境退出或恢复尚未确认成功，请重试。",
   "dailyInterface": "日常界面",
   "dreamInterface": "梦境界面",
@@ -1562,11 +1581,6 @@
   "referenceGardenTab": "花园",
   "referencePaperBrand": "我们之间",
   "referencePaperSubtitle": "把陪伴，写进日常。",
-  "referenceWindowSubtitle": "隔着一层玻璃，也想再靠近一点。",
-  "referenceLetterTitle": "把日常，\n慢慢说。",
-  "referenceReverieTitle": "如果你读到这里，\n我就在想你。",
-  "referenceNoirTitle": "世界熄灯，\n我只向你亮起。",
-  "referenceSalutation": "亲爱的你，",
   "referenceDiaryTitle": "把平凡，留住。",
   "referenceFragmentsTitle": "那些没有说出口的，\n都变成了星星。",
   "referenceGardenTitle": "一起慢慢长大。",
@@ -1576,7 +1590,6 @@
   "referenceGardenVase": "花瓶",
   "referenceMoonlitTitle": "世界安静下来，\n只剩下我们。",
   "referenceMoonlitSubtitle": "向下走进今晚的故事",
-  "referenceYourReply": "你的回信",
   "dreamAppearanceTheme": "梦境外观主题",
   "dreamLayoutTheatre": "金色剧场",
   "dreamLayoutOrbit": "靛蓝轨道",
@@ -1658,5 +1671,42 @@
   "financeHistory": "来源与修改记录",
   "financeHistoryUnavailable": "暂时无法读取修改记录，请连接后端后重试。",
   "financeRevision": "版本",
-  "financeAcceptServer": "采用服务端版本"
+  "financeAcceptServer": "采用服务端版本",
+  "wujianChatTab": "对话",
+  "wujianStudioTab": "空间",
+  "wujianLifeTab": "生活",
+  "topBarPresent": "此刻与你同在",
+  "topBarAway": "暂时不在",
+  "topBarReserved": "预留入口",
+  "drawerImmersiveSection": "沉浸与共玩",
+  "drawerThemeSection": "主题与手机端设置",
+  "drawerDreamEntry": "入梦",
+  "drawerDreamEntrySubtitle": "进入独立沉浸梦境空间",
+  "drawerTogetherEntry": "一起做事",
+  "drawerTogetherEntrySubtitle": "共读、棋类与外部能力连接",
+  "drawerAppearanceEntry": "阅读外观与主题预设",
+  "drawerAppearanceEntrySubtitle": "字体、背景墙、思考与显示细节",
+  "drawerConnectionEntry": "连接、通知与本机能力",
+  "drawerConnectionEntrySubtitle": "节点令牌、中继唤醒、语音与诊断",
+  "drawerConnectionHint": "策略与模型配置请在管理面板调整",
+  "drawerEditProfileHint": "点击修改称呼或个人徽标",
+  "lifeMemoryTab": "记忆",
+  "lifeCalendarTab": "日历",
+  "lifeRecordsTab": "记录",
+  "lifeDiaryTab": "日记",
+  "lifeGardenTab": "花园",
+  "lifeMemoryEmpty": "纪念日与长期记忆摘要还没有接入手机端，这里先诚实留空。",
+  "studioTitle": "创作空间",
+  "studioAllSpaces": "全部空间",
+  "studioAllItems": "全部产物",
+  "studioSearchHint": "搜索空间或内容…",
+  "studioEmpty": "还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。",
+  "studioItemsEmpty": "这个空间里还没有产物。",
+  "studioBackToHub": "返回全部空间",
+  "mcpSectionTitle": "已连接的外部能力",
+  "mcpConnected": "已连接",
+  "mcpNotStarted": "未启动",
+  "mcpUnavailable": "外部能力状态暂时取不到，稍后再看。",
+  "dreamSettingsEntry": "梦境设置",
+  "dreamWake": "醒来"
 }
