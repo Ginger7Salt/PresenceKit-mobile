@@ -3223,6 +3223,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolActivityRunning => 'Running';
 
   @override
+  String toolActivityGroupCount(int count) {
+    return '$count tool calls';
+  }
+
+  @override
   String get dreamTransitionFailed =>
       'Dream exit or resume was not confirmed. Your dream is preserved; please retry.';
 

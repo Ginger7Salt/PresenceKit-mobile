@@ -8,12 +8,37 @@ class ToolActivity {
     this.turnId,
     this.requestId,
     this.seq,
+    this.summary,
   });
   final String eventId;
   final String chainId;
   final String characterId;
   final String name;
   final String status;
+
+  /// Human-readable one-liner the acting model attached to this call
+  /// (backend `summary`/`purpose` event field), when present. Preferred
+  /// over the raw tool [name] for display; the backend does not send it
+  /// yet, so this is a forward-compatible consumer with [name] fallback.
+  final String? summary;
+
+  /// What the flow shows for this activity: the model's own summary
+  /// when it provided one, otherwise the raw tool name.
+  String get displayLabel => summary ?? name;
+
+  /// Key that groups activities of one turn into a single flow bar:
+  /// the turn when the server groups by turn, else the chain, else the
+  /// event itself (a standalone activity is its own group).
+  String get groupKey => turnId ?? chainId;
+
+  /// Whether [other] belongs to the same turn/chain group as this
+  /// activity. Standalone activities (no turn, no chain) never group
+  /// with anything, not even each other.
+  bool sameGroup(ToolActivity? other) {
+    if (other == null || characterId != other.characterId) return false;
+    final key = groupKey;
+    return key.isNotEmpty && key == other.groupKey;
+  }
 
   /// Turn this activity belongs to, when the server groups it into a turn
   /// (Phase B display projection). Null for standalone (e.g. autonomy)
@@ -36,6 +61,9 @@ class ToolActivity {
         field('char_id').isEmpty) {
       return null;
     }
+    final summary = field('summary').isNotEmpty
+        ? field('summary')
+        : field('purpose');
     return ToolActivity(
       eventId: field('event_id'),
       chainId: field('chain_id'),
@@ -45,6 +73,7 @@ class ToolActivity {
       turnId: field('turn_id').isEmpty ? null : field('turn_id'),
       requestId: field('request_id').isEmpty ? null : field('request_id'),
       seq: value['seq'] is num ? (value['seq'] as num).toInt() : null,
+      summary: summary.isEmpty ? null : summary,
     );
   }
 

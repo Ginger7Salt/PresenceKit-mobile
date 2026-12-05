@@ -1556,6 +1556,14 @@
   "toolActivityUnknown": "结果未知",
   "toolActivityPending": "等待确认",
   "toolActivityRunning": "调用中",
+  "toolActivityGroupCount": "{count} 项调用",
+  "@toolActivityGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dreamTransitionFailed": "梦境退出或恢复尚未确认成功，请重试。",
   "dailyInterface": "日常界面",
   "dreamInterface": "梦境界面",

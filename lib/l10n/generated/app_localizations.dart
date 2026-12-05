@@ -5791,6 +5791,12 @@ abstract class AppLocalizations {
   /// **'调用中'**
   String get toolActivityRunning;
 
+  /// No description provided for @toolActivityGroupCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 项调用'**
+  String toolActivityGroupCount(int count);
+
   /// No description provided for @dreamTransitionFailed.
   ///
   /// In zh, this message translates to:

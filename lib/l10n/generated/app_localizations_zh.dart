@@ -3071,6 +3071,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolActivityRunning => '调用中';
 
   @override
+  String toolActivityGroupCount(int count) {
+    return '$count 项调用';
+  }
+
+  @override
   String get dreamTransitionFailed => '梦境退出或恢复尚未确认成功，请重试。';
 
   @override

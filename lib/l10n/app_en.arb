@@ -1556,6 +1556,14 @@
   "toolActivityUnknown": "Result unknown",
   "toolActivityPending": "Awaiting confirmation",
   "toolActivityRunning": "Running",
+  "toolActivityGroupCount": "{count} tool calls",
+  "@toolActivityGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dreamTransitionFailed": "Dream exit or resume was not confirmed. Your dream is preserved; please retry.",
   "dailyInterface": "Daily interface",
   "dreamInterface": "Dream interface",
