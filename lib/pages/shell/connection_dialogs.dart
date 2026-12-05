@@ -9,7 +9,7 @@ import 'shell_host.dart';
 
 class ShellConnectionDialogs {
   ShellConnectionDialogs(this.host);
-  final ShellHost host;
+  final ConnectionHost host;
   Future<String?> normalizeBackendBaseUrl(String raw) =>
       host.connectionController.normalizeBaseUrl(raw);
 

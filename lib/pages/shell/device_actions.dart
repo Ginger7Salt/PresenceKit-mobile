@@ -19,7 +19,7 @@ import 'shell_host.dart';
 
 class ShellDeviceActions {
   ShellDeviceActions(this.host);
-  final ShellHost host;
+  final DeviceHost host;
   Future<void> openThemePresetManager({bool? selectingDark}) async {
     if (!host.mounted) return;
     final context = host.context;

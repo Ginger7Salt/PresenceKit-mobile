@@ -23,57 +23,78 @@ import '../../models/screen_context.dart';
 import '../../services/backend_client.dart';
 import '../../services/device_services.dart';
 
-abstract interface class ShellHost {
+/// Narrow host contracts for the app shell (fe-hygiene-r2 S4).
+/// Each collaborator in this directory depends only on the interface
+/// holding the members it actually uses; the shell State implements
+/// all of them. Members no collaborator consumes are no longer part
+/// of any contract and stay plain methods on the State.
+abstract interface class ShellCoreHost {
   BuildContext get context;
   bool get mounted;
   void setState(VoidCallback fn);
-  ConnectionController get connectionController;
   YxPalette get c;
-  Future<String?> normalizeBackendBaseUrl(String raw);
-  Future<bool> ensureTrustedBackendOrigin(String normalized);
+}
+
+abstract interface class ConnectionHost extends ShellCoreHost {
+  ConnectionController get connectionController;
   String get backendBaseUrl;
   String? get backendError;
   set backendError(String? value);
   String get adminToken;
   BackendClient get backend;
-  Future<void> invalidateIdentity({
-    required bool realmChanged,
-    bool restartSync = false,
-  });
+  Future<void> invalidateIdentity({ required bool realmChanged, bool restartSync = false, });
   bool get hasAdminToken;
   CapabilitySettingsController get capabilitySettings;
   String get ownerUserId;
   RegExp get safeOwnerUserIdPattern;
-  Future<bool> changeBackendBaseUrl(String raw);
   RegExp get safeRelayTopicPattern;
+}
+
+abstract interface class DeviceHost extends ShellCoreHost {
+  BackendClient get backend;
+  CapabilitySettingsController get capabilitySettings;
+  String get ownerUserId;
   ThemeController get themeController;
   ProfileAppearanceController get profileAppearance;
   YxPrefs get prefs;
-  Future<void> importDreamBackground();
-  Future<void> resetDreamBackground();
   DeviceController get deviceController;
   VoiceInputController get voiceInputController;
-  String localizeVoiceError(String error);
   String requireAdminToken();
   ChatController get chatController;
-  VaultController get vaultController;
-  bool get isForeground;
-  void openVaultPage();
   GardenController get gardenController;
   String? get currentCharacterId;
   DeviceControlService get deviceService;
   Future<void> changeBackgroundNotifications(bool enabled);
   Future<void> changeScreenContextUploadEnabled(bool enabled);
-  Future<void> testBackendConnectivity();
-  Future<void> pushScreenContextOnce({bool silent = false});
-  Future<ScreenContextSnapshot?> captureScreenContextForDebug({
-    bool silent = false,
-  });
-  Future<void> pushScreenContextSnapshot(
-    ScreenContextSnapshot snapshot, {
-    bool silent = false,
-  });
-  Future<void> pushBehaviorTest(String kind);
+  Future<void> openBackendSettings();
+}
+
+abstract interface class SessionHost extends ShellCoreHost {
+  bool get hasAdminToken;
+  ProfileAppearanceController get profileAppearance;
+  ChatController get chatController;
+  GardenController get gardenController;
+  DreamController get dreamController;
+  ProfileStatusController get profileStatusController;
+  AppRoute get route;
+  set route(AppRoute value);
+  DiaryController get diaryController;
+}
+
+abstract interface class SettingsHost extends ShellCoreHost {
+  ConnectionController get connectionController;
+  String get backendBaseUrl;
+  bool get hasAdminToken;
+  CapabilitySettingsController get capabilitySettings;
+  String get ownerUserId;
+  ThemeController get themeController;
+  ProfileAppearanceController get profileAppearance;
+  YxPrefs get prefs;
+  Future<void> importDreamBackground();
+  Future<void> resetDreamBackground();
+  ChatController get chatController;
+  void openVaultPage();
+  Future<void> changeBackgroundNotifications(bool enabled);
   Future<void> openBackendSettings();
   DreamController get dreamController;
   PersonalizationController get personalization;
@@ -93,16 +114,36 @@ abstract interface class ShellHost {
   Future<void> resetProfileAvatar();
   Future<void> openAdminTokenSettings({bool required = false});
   Future<void> openRelaySettings();
-  Future<void> pickAndUploadFile();
-  Future<void> pickAndUploadImages();
   AttachmentCoordinator get attachments;
+}
+
+abstract interface class VaultHost extends ShellCoreHost {
+  VaultController get vaultController;
+  bool get isForeground;
+}
+
+abstract interface class RouteHost extends ShellCoreHost {
+  String get adminToken;
+  BackendClient get backend;
+  ThemeController get themeController;
+  ProfileAppearanceController get profileAppearance;
+  YxPrefs get prefs;
+  VoiceInputController get voiceInputController;
+  String requireAdminToken();
+  ChatController get chatController;
+  GardenController get gardenController;
+  String? get currentCharacterId;
+  DreamController get dreamController;
+  PersonalizationController get personalization;
+  ProfileStatusController get profileStatusController;
+  Future<void> loadPromptAssets();
+  String get profileDisplayName;
   Future<void> selectSessionCharacter(String characterId);
   AppRoute get route;
   set route(AppRoute value);
   void pickRoute(AppRoute route);
   void openSettings();
   GlobalKey<ScaffoldState> get scaffoldKey;
-  Widget buildRouteContent();
   LifeRecordsController get lifeRecordsController;
   void openAttach();
   Future<void> lockScreenNow();

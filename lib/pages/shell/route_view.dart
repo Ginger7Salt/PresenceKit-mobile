@@ -33,18 +33,32 @@ import 'shell_host.dart';
 
 class ShellRouteView {
   ShellRouteView(this.host);
-  final ShellHost host;
+  final RouteHost host;
 
-  late final StudioController studioController = StudioController(
-    backend: () => host.backend,
-    token: host.requireAdminToken,
-  );
+  // This view is the sole owner of the two controllers below: they are
+  // created lazily on first use and released by [dispose], which the
+  // owning State calls from its own dispose. Neither controller holds
+  // timers or subscriptions; dispose only releases their listener lists.
+  StudioController? _studioController;
+  StudioController get studioController => _studioController ??=
+      StudioController(backend: () => host.backend, token: host.requireAdminToken);
 
-  late final CapabilityStatusController capabilityStatusController =
-      CapabilityStatusController(
+  CapabilityStatusController? _capabilityStatusController;
+  CapabilityStatusController get capabilityStatusController =>
+      _capabilityStatusController ??= CapabilityStatusController(
         backend: () => host.backend,
         token: host.requireAdminToken,
       );
+
+  /// Releases the controllers this view created. Safe to call when they
+  /// were never created (nothing is instantiated just to be disposed)
+  /// and safe to call more than once.
+  void dispose() {
+    _studioController?.dispose();
+    _studioController = null;
+    _capabilityStatusController?.dispose();
+    _capabilityStatusController = null;
+  }
   Widget buildProfile({VoidCallback? onChanged}) {
     return ProfileSettingsContent(
       c: host.c,

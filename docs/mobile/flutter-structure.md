@@ -23,7 +23,7 @@ Android 侧：Kotlin 按能力拆分（`MainActivity.kt`、`MobileNotificationSe
 
 ## 结构门禁（test/flutter_structure_gate_test.dart）
 
-- 通用上限 650 行：所有手写 Dart/Kotlin 文件（生成代码除外）；已拆单体以 barrel 上限守住（见上表），拆分前已超限的三个 widget 文件（settings_editor 1013、theme 837、settings 815）冻结在实测上限，只许 shrink 不许 grow。
+- 通用上限 650 行：所有手写 Dart/Kotlin 文件（生成代码除外）；已拆单体以 barrel/聚合导出上限守住（见上表）。原超限的三个 widget 文件（settings_editor_widgets、theme_widgets、settings_widgets）均已拆分至通用上限内，其历史豁免已从门禁移除。
 - `lib/` 下禁止 `part` / `part of` 回潮。
 - `lib/models/` 不得 import 上层（controllers/widgets/pages/services）。
 - `lib/widgets/` 不得直接 import `services/backend_client.dart`，必须经 controller。
@@ -83,7 +83,11 @@ Android 侧：Kotlin 按能力拆分（`MainActivity.kt`、`MobileNotificationSe
 
 ## 当前结构债
 
-超限冻结三件（settings_editor_widgets 1013、theme_widgets 837、settings_widgets 815）只许 shrink；后续拆分时同步收紧门禁上限。新增领域功能必须进入现有 controller 或新建 controller/widget，不得把领域字段、Timer 或成组业务方法加回 app shell 或组合根。
+新增领域功能必须进入现有 controller 或新建 controller/widget，不得把领域字段、Timer 或成组业务方法加回 app shell 或组合根。`lib/widgets/chat/composer.dart`（689 行）超通用上限且无豁免，为既有不一致，待后续拆分时处理。
+
+设置与主题 widget 的现行拆分：`theme_widgets.dart` 只剩聚合导出，实现在 `theme_preset_manager.dart`、`theme_color_editor.dart`、`free_color_picker.dart` 与共享件 `theme_sheet_parts.dart`；`settings_widgets.dart` 的 `SettingsPage` 是组合根，外观与梦境两个展示区分别在 `settings_appearance_section.dart`、`settings_dream_section.dart`，状态仍归调用方；通用控件（SettingsRow、PromptOptionChips、AttachSheet）在 `settings_editor_controls.dart`，由 `settings_editor_widgets.dart`（头像裁剪与聊天背景编辑器）re-export。
+
+Shell 协作者依赖面：`shell_host.dart` 的宿主契约按协作者真实依赖拆为 `ShellCoreHost` 与 Connection/Device/Session/Settings/Vault/Route 六个领域窄接口，协作者只依赖自己用到的接口。`ShellRouteView` 是 StudioController 与 CapabilityStatusController 的唯一所有者：懒创建、复用，并在 `dispose()` 时幂等释放（不为释放而实例化）。
 
 ## 验证
 

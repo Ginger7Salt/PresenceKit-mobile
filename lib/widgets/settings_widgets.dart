@@ -1,8 +1,5 @@
 import '../models/ui_layout.dart';
-import 'layout_settings.dart';
-import 'conversation_calendar_widgets.dart';
 import '../controllers/personalization_controller.dart';
-import 'personalization_widgets.dart';
 import 'screen_observation_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +9,8 @@ import '../models/app_models.dart';
 
 import '../widgets/common_widgets.dart';
 import '../widgets/settings_editor_widgets.dart';
+import 'settings_appearance_section.dart';
+import 'settings_dream_section.dart';
 import 'settings_module.dart';
 
 TextStyle _settingsSectionTitleStyle(YxPalette c) =>
@@ -372,393 +371,40 @@ class SettingsPage extends StatelessWidget {
                   if (profileContent != null) profileContent!,
                 ],
               ),
-              SettingsModule(
+                            SettingsAppearanceSection(
+                personalization: personalization,
+                dailyLayout: dailyLayout,
+                dreamLayout: dreamLayout,
+                onDailyLayout: onDailyLayout,
+                onDreamLayout: onDreamLayout,
                 c: c,
-                title: l10n.settingsAppearanceSection,
-                icon: Icons.palette_outlined,
-                children: [
-                  if (onDailyLayout != null && onDreamLayout != null)
-                    LayoutSettings(
-                      c: c,
-                      daily: dailyLayout,
-                      dream: dreamLayout,
-                      onDaily: onDailyLayout!,
-                      onDream: onDreamLayout!,
-                    ),
-                  CalendarPaletteSetting(
-                    c: c,
-                    value: prefs.calendarPalette,
-                    onChanged: (value) =>
-                        onPrefs(prefs.copyWith(calendarPalette: value)),
-                  ),
-                  for (final night in [false, true])
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      title: Text(
-                        night
-                            ? l10n.nightAppearanceTheme
-                            : l10n.dayAppearanceTheme,
-                        style: serif(c, 16),
-                      ),
-                      subtitle: Text(
-                        night
-                            ? (darkThemePresetName ?? l10n.themeNight)
-                            : (lightThemePresetName ?? l10n.themePaper),
-                        style: mono(c, 12),
-                      ),
-                      trailing: Icon(Icons.chevron_right, color: c.ink3),
-                      onTap: () =>
-                          (onManageThemesForMode ?? (_) => onManageThemes())(
-                            night,
-                          ),
-                    ),
-                  ListTile(
-                    title: Text(l10n.dreamAppearanceTheme, style: serif(c, 16)),
-                    subtitle: Text(
-                      dreamLayoutLabel(l10n, dreamLayout),
-                      style: mono(c, 12),
-                    ),
-                    trailing: Icon(Icons.chevron_right, color: c.ink3),
-                    onTap: onManageDreamThemes,
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsDayChatBackgroundTitle,
-                    subtitle: l10n.settingsChatBackgroundSubtitle,
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (chatBackground != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.memory(
-                              chatBackground!,
-                              width: 64,
-                              height: 40,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        YxIconButton(
-                          c: c,
-                          icon: Icons.add_photo_alternate_outlined,
-                          onPressed: onImportChatBackground ?? () {},
-                          tooltip: l10n.settingsImportChatBackgroundTooltip,
-                          size: 30,
-                        ),
-                        if (chatBackground != null)
-                          YxIconButton(
-                            c: c,
-                            icon: Icons.restore_rounded,
-                            onPressed: onResetChatBackground ?? () {},
-                            tooltip: l10n.settingsResetChatBackgroundTooltip,
-                            size: 30,
-                          ),
-                      ],
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsNightChatBackgroundTitle,
-                    subtitle: l10n.settingsChatBackgroundSubtitle,
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (nightChatBackground != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: Image.memory(
-                              nightChatBackground!,
-                              width: 64,
-                              height: 40,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        YxIconButton(
-                          c: c,
-                          icon: Icons.add_photo_alternate_outlined,
-                          onPressed: onImportNightChatBackground ?? () {},
-                          tooltip: l10n.settingsImportChatBackgroundTooltip,
-                          size: 30,
-                        ),
-                        if (nightChatBackground != null)
-                          YxIconButton(
-                            c: c,
-                            icon: Icons.restore_rounded,
-                            onPressed: onResetNightChatBackground ?? () {},
-                            tooltip: l10n.settingsResetChatBackgroundTooltip,
-                            size: 30,
-                          ),
-                      ],
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsInfoStripTitle,
-                    subtitle: l10n.settingsInfoStripSubtitle,
-                    child: Switch(
-                      value: prefs.infoStrip,
-                      onChanged: (value) =>
-                          onPrefs(prefs.copyWith(infoStrip: value)),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsFontSizeTitle,
-                    subtitle: l10n.settingsFontSizeSubtitle(
-                      prefs.fontSize.round(),
-                    ),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Slider(
-                        value: prefs.fontSize,
-                        min: 14,
-                        max: 20,
-                        divisions: 6,
-                        activeColor: c.character,
-                        onChanged: (value) =>
-                            onPrefs(prefs.copyWith(fontSize: value)),
-                      ),
-                    ),
-                  ),
-                  if (personalization != null)
-                    FontSettings(c: c, controller: personalization!),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.showToolActivity,
-                    subtitle: l10n.toolActivityLocal,
-                    child: Switch(
-                      value: prefs.showToolActivity,
-                      onChanged: (value) =>
-                          onPrefs(prefs.copyWith(showToolActivity: value)),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.showReasoning,
-                    subtitle: l10n.reasoningLocal,
-                    child: Switch(
-                      value: prefs.showReasoning,
-                      onChanged: (value) =>
-                          onPrefs(prefs.copyWith(showReasoning: value)),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.expandReasoning,
-                    subtitle: l10n.reasoningLocal,
-                    child: Switch(
-                      value: prefs.expandReasoning,
-                      onChanged: (value) =>
-                          onPrefs(prefs.copyWith(expandReasoning: value)),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.reasoningOpacity,
-                    subtitle: '${(prefs.reasoningOpacity * 100).round()}%',
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Slider(
-                        value: prefs.reasoningOpacity,
-                        min: 0,
-                        max: 1,
-                        divisions: 20,
-                        onChanged: (value) =>
-                            onPrefs(prefs.copyWith(reasoningOpacity: value)),
-                      ),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsShowChatTimeTitle,
-                    subtitle: l10n.settingsShowChatTimeSubtitle,
-                    child: Switch(
-                      value: prefs.showChatTime,
-                      onChanged: (value) =>
-                          onPrefs(prefs.copyWith(showChatTime: value)),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsShowAvatarTitle,
-                    subtitle: l10n.settingsShowAvatarSubtitle,
-                    child: Switch(
-                      value: prefs.showYouAvatar,
-                      onChanged: (value) =>
-                          onPrefs(prefs.copyWith(showYouAvatar: value)),
-                    ),
-                  ),
-                ],
+                lightThemePresetName: lightThemePresetName,
+                darkThemePresetName: darkThemePresetName,
+                prefs: prefs,
+                chatBackground: chatBackground,
+                nightChatBackground: nightChatBackground,
+                onImportNightChatBackground: onImportNightChatBackground,
+                onResetNightChatBackground: onResetNightChatBackground,
+                onManageThemes: onManageThemes,
+                onManageThemesForMode: onManageThemesForMode,
+                onManageDreamThemes: onManageDreamThemes,
+                onPrefs: onPrefs,
+                onImportChatBackground: onImportChatBackground,
+                onResetChatBackground: onResetChatBackground,
               ),
-              SettingsModule(
+                            SettingsDreamSection(
                 c: c,
-                title: l10n.settingsDreamModule,
-                icon: Icons.cloud_outlined,
-                children: [
-                  for (final entry
-                      in <String, (String, String?, Map<String, String>)>{
-                        'memory_access': (
-                          l10n.settingsDreamMemory,
-                          dreamSettings?.memoryAccess,
-                          {
-                            'card_only': l10n.settingsDreamCardOnly,
-                            'relationship_summary':
-                                l10n.settingsDreamRelationship,
-                            'full_snapshot': l10n.settingsDreamSnapshot,
-                          },
-                        ),
-                        'boundary_level': (
-                          l10n.settingsDreamBoundary,
-                          dreamSettings?.boundaryLevel,
-                          {
-                            'vague': l10n.settingsDreamVague,
-                            'body_perceptible': l10n.settingsDreamBody,
-                            'numbers_visible': l10n.settingsDreamNumbers,
-                            'threshold_break': l10n.settingsDreamThreshold,
-                          },
-                        ),
-                        'lucid_mode': (
-                          l10n.settingsDreamLucidity,
-                          dreamSettings?.lucidMode,
-                          {
-                            'lucid_shared': l10n.settingsDreamLucid,
-                            'non_lucid': l10n.settingsDreamNonLucid,
-                          },
-                        ),
-                      }.entries)
-                    SettingsRow(
-                      c: c,
-                      title: entry.value.$1,
-                      subtitle: l10n.settingsDreamNextEntry,
-                      child: SizedBox(
-                        width: 220,
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: entry.value.$2,
-                          items: [
-                            for (final option in {
-                              ...entry.value.$3,
-                              if (entry.value.$2 != null &&
-                                  !entry.value.$3.containsKey(entry.value.$2))
-                                entry.value.$2!: entry.value.$2!,
-                            }.entries)
-                              DropdownMenuItem(
-                                value: option.key,
-                                child: Text(option.value),
-                              ),
-                          ],
-                          onChanged:
-                              settingsBusy ||
-                                  dreamActive ||
-                                  dreamSettings == null
-                              ? null
-                              : (v) {
-                                  if (v != null) {
-                                    onDreamContext?.call(entry.key, v);
-                                  }
-                                },
-                        ),
-                      ),
-                    ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsDreamLorebookTitle,
-                    subtitle: l10n.settingsDreamLorebookSubtitle,
-                    child: Switch(
-                      value: dreamSettings?.enableDreamLorebook ?? true,
-                      onChanged:
-                          settingsBusy || dreamActive || dreamSettings == null
-                          ? null
-                          : onDreamLorebook,
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsDreamWorldTitle,
-                    subtitle: l10n.settingsDreamNextEntry,
-                    child: SizedBox(
-                      width: 220,
-                      child: DropdownButton<String>(
-                        isExpanded: true,
-                        value: dreamSettings?.worldLayer,
-                        items: [
-                          for (final option in {
-                            for (final o in dreamWorlds) o.id: o.label,
-                            if (dreamSettings != null &&
-                                !dreamWorlds.any(
-                                  (o) => o.id == dreamSettings!.worldLayer,
-                                ))
-                              dreamSettings!.worldLayer:
-                                  dreamSettings!.worldLayer,
-                          }.entries)
-                            DropdownMenuItem(
-                              value: option.key,
-                              child: Text(
-                                option.value,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged:
-                            settingsBusy ||
-                                dreamActive ||
-                                dreamSettings == null ||
-                                dreamWorlds.isEmpty
-                            ? null
-                            : (v) {
-                                if (v != null) onDreamWorldLayer(v);
-                              },
-                      ),
-                    ),
-                  ),
-                  SettingsRow(
-                    c: c,
-                    title: l10n.settingsDreamJailbreakTitle,
-                    subtitle: l10n.settingsDreamNextEntry,
-                    child: PromptOptionChips(
-                      c: c,
-                      options: [
-                        for (final option in {
-                          for (final o in dreamPresets) o.id: o.label,
-                          for (final id
-                              in dreamSettings?.jailbreakPresets ?? <String>[])
-                            if (!dreamPresets.any((o) => o.id == id)) id: id,
-                        }.entries)
-                          PromptAssetOption(
-                            id: option.key,
-                            label: option.value,
-                          ),
-                      ],
-                      selected: dreamSettings?.jailbreakPresets.toSet() ?? {},
-                      disabled:
-                          settingsBusy ||
-                          dreamActive ||
-                          dreamSettings == null ||
-                          dreamPresets.isEmpty,
-                      onToggle: onDreamJailbreak,
-                    ),
-                  ),
-                  if (settingsBusy) const LinearProgressIndicator(),
-                  if (settingsError != null ||
-                      dreamSettings == null && !settingsBusy)
-                    ListTile(
-                      title: Text(
-                        settingsError ?? l10n.settingsDreamUnavailable,
-                      ),
-                      trailing: IconButton(
-                        onPressed: onRetryDream,
-                        icon: const Icon(Icons.refresh_rounded),
-                        tooltip: l10n.capabilityRefreshTooltip,
-                      ),
-                    ),
-                ],
+                dreamSettings: dreamSettings,
+                settingsBusy: settingsBusy,
+                settingsError: settingsError,
+                onDreamLorebook: onDreamLorebook,
+                onDreamWorldLayer: onDreamWorldLayer,
+                onDreamJailbreak: onDreamJailbreak,
+                dreamWorlds: dreamWorlds,
+                dreamPresets: dreamPresets,
+                onRetryDream: onRetryDream,
+                onDreamContext: onDreamContext,
+                dreamActive: dreamActive,
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(

@@ -56,7 +56,7 @@ class CompanionApp extends StatefulWidget {
 
 class _CompanionAppState extends State<CompanionApp>
     with WidgetsBindingObserver
-    implements ShellHost {
+    implements ConnectionHost, DeviceHost, SessionHost, SettingsHost, VaultHost, RouteHost {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   AppRoute _route = AppRoute.chat;
   bool _restoreComplete = false;
@@ -358,6 +358,7 @@ class _CompanionAppState extends State<CompanionApp>
     _capabilitySettings.removeListener(_handleShellChanged);
     _capabilitySettings.dispose();
     if (_ownsLocaleController) _localeController.dispose();
+    _routeView.dispose();
     super.dispose();
   }
 
@@ -380,15 +381,12 @@ class _CompanionAppState extends State<CompanionApp>
 
   void _applySystemUi() => applyShellSystemUi(c);
 
-  @override
   Future<String?> normalizeBackendBaseUrl(String raw) =>
       _connectionDialogs.normalizeBackendBaseUrl(raw);
 
-  @override
   Future<bool> ensureTrustedBackendOrigin(String normalized) =>
       _connectionDialogs.ensureTrustedBackendOrigin(normalized);
 
-  @override
   Future<bool> changeBackendBaseUrl(String raw) =>
       _connectionDialogs.changeBackendBaseUrl(raw);
 
@@ -435,26 +433,21 @@ class _CompanionAppState extends State<CompanionApp>
   Future<VoiceInputResult> stopVoiceRecordingAndTranscribe() =>
       _deviceActions.stopVoiceRecordingAndTranscribe();
 
-  @override
   String localizeVoiceError(String error) =>
       _deviceActions.localizeVoiceError(error);
 
-  @override
   Future<void> pushScreenContextOnce({bool silent = false}) =>
       _deviceActions.pushScreenContextOnce(silent: silent);
 
-  @override
   Future<ScreenContextSnapshot?> captureScreenContextForDebug({
     bool silent = false,
   }) => _deviceActions.captureScreenContextForDebug(silent: silent);
 
-  @override
   Future<void> pushScreenContextSnapshot(
     ScreenContextSnapshot snapshot, {
     bool silent = false,
   }) => _deviceActions.pushScreenContextSnapshot(snapshot, silent: silent);
 
-  @override
   Future<void> pushBehaviorTest(String kind) =>
       _deviceActions.pushBehaviorTest(kind);
 
@@ -482,7 +475,6 @@ class _CompanionAppState extends State<CompanionApp>
   Future<void> resetChatBackground({bool night = false}) =>
       _deviceActions.resetChatBackground(night: night);
 
-  @override
   Future<void> testBackendConnectivity() =>
       _deviceActions.testBackendConnectivity();
 
@@ -529,10 +521,8 @@ class _CompanionAppState extends State<CompanionApp>
   @override
   void openAttach() => _settingsActions.openAttach();
 
-  @override
   Future<void> pickAndUploadFile() => _settingsActions.pickAndUploadFile();
 
-  @override
   Future<void> pickAndUploadImages() => _settingsActions.pickAndUploadImages();
 
   @override
@@ -563,7 +553,6 @@ class _CompanionAppState extends State<CompanionApp>
   Widget buildProfile({VoidCallback? onChanged}) =>
       _routeView.buildProfile(onChanged: onChanged);
 
-  @override
   Widget buildRouteContent() => _routeView.buildRouteContent();
   @override
   ConnectionController get connectionController => _connectionController;
