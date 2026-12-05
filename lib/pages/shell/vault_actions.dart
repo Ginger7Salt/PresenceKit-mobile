@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../widgets/vault_form_widgets.dart';
+import '../../widgets/vault_form_widgets.dart' show showCredentialRequestDialog;
 import '../../widgets/vault_widgets.dart';
 import 'shell_host.dart';
 
