@@ -53,16 +53,4 @@ class StudioController extends ChangeNotifier {
 
   Future<List<StudioItem>?> loadSpaceItems(String spaceId) =>
       backend().fetchStudioItems(token: token(), spaceId: spaceId);
-
-  Future<bool> createSpace(String title) async {
-    final ok = await backend().createStudioSpace(
-      token: token(),
-      title: title,
-    );
-    if (ok) {
-      spaces = null;
-      await load();
-    }
-    return ok;
-  }
 }

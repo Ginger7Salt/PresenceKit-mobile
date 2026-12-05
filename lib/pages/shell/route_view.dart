@@ -200,7 +200,6 @@ class ShellRouteView {
           key: const ValueKey('studio'),
           c: host.c,
           controller: studioController,
-          onCreateSpace: (title) => studioController.createSpace(title),
         );
       case AppRoute.lifeHub:
         return LifeHubPage(

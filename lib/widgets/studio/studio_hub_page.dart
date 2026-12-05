@@ -16,12 +16,10 @@ class StudioHubPage extends StatefulWidget {
     super.key,
     required this.c,
     required this.controller,
-    required this.onCreateSpace,
   });
 
   final YxPalette c;
   final StudioController controller;
-  final Future<void> Function(String title) onCreateSpace;
 
   @override
   State<StudioHubPage> createState() => _StudioHubPageState();
@@ -36,31 +34,6 @@ class _StudioHubPageState extends State<StudioHubPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.controller.load();
     });
-  }
-
-  Future<void> _promptCreate() async {
-    final l10n = context.l10n;
-    final input = TextEditingController();
-    final title = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.studioNewSpace),
-        content: TextField(controller: input, autofocus: true),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancelAction),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, input.text.trim()),
-            child: Text(l10n.saveAction),
-          ),
-        ],
-      ),
-    );
-    if (title != null && title.isNotEmpty) {
-      await widget.onCreateSpace(title);
-    }
   }
 
   @override
@@ -84,15 +57,6 @@ class _StudioHubPageState extends State<StudioHubPage> {
                   Text(
                     l10n.studioTitle,
                     style: serif(c, 17, color: c.ink1, weight: FontWeight.w600),
-                  ),
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: _promptCreate,
-                    icon: Icon(Icons.add, size: 16, color: c.character),
-                    label: Text(
-                      l10n.studioNewSpace,
-                      style: mono(c, 11, color: c.character),
-                    ),
                   ),
                 ],
               ),

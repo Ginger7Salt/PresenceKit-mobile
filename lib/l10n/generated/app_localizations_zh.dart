@@ -2671,9 +2671,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get studioSearchHint => '搜索空间或内容…';
 
   @override
-  String get studioNewSpace => '新建空间';
-
-  @override
   String get studioEmpty => '还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。';
 
   @override

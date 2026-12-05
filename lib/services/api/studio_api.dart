@@ -2,9 +2,12 @@ import '../../models/studio_models.dart';
 import 'backend_transport.dart';
 
 /// User-side Muse spaces endpoints (Phase 4.1): `/spaces`,
-/// `/spaces/{id}/items`, `/studio/library`. Every call degrades to null
-/// when the backend has not deployed these endpoints yet, so the UI can
-/// show an honest empty state instead of fabricated spaces.
+/// `/spaces/{id}/items`, `/studio/library`. Read-only from the user's
+/// side: spaces belong to the character, who creates them — the user
+/// only views and organises what already exists, so there is no
+/// space-creation call here. Every call degrades to null when the backend
+/// has not deployed these endpoints yet, so the UI can show an honest
+/// empty state instead of fabricated spaces.
 mixin BackendStudioApi on BackendTransportCore {
   Future<List<StudioSpace>?> fetchStudioSpaces({required String token}) async {
     try {
@@ -42,20 +45,4 @@ mixin BackendStudioApi on BackendTransportCore {
     }
   }
 
-  Future<bool> createStudioSpace({
-    required String token,
-    required String title,
-  }) async {
-    try {
-      await requestInternal(
-        '/spaces',
-        token: token,
-        method: 'POST',
-        body: {'title': title},
-      );
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 }

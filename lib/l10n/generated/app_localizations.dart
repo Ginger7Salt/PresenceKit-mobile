@@ -5012,12 +5012,6 @@ abstract class AppLocalizations {
   /// Wujian key.
   ///
   /// In zh, this message translates to:
-  /// **'新建空间'**
-  String get studioNewSpace;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
   /// **'还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。'**
   String get studioEmpty;
 

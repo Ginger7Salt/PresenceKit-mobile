@@ -2814,9 +2814,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studioSearchHint => 'Search spaces or content…';
 
   @override
-  String get studioNewSpace => 'New space';
-
-  @override
   String get studioEmpty => 'No spaces yet. Real spaces appear here once the spaces service is live.';
 
   @override

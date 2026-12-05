@@ -1700,7 +1700,6 @@
   "studioAllSpaces": "全部空间",
   "studioAllItems": "全部产物",
   "studioSearchHint": "搜索空间或内容…",
-  "studioNewSpace": "新建空间",
   "studioEmpty": "还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。",
   "studioItemsEmpty": "这个空间里还没有产物。",
   "studioBackToHub": "返回全部空间",
