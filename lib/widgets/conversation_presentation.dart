@@ -235,19 +235,6 @@ class ConversationHeader extends StatelessWidget {
                 ],
               ),
             ),
-            if (onRoute != null && !messenger)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    _tab(l.drawerChatTitle, AppRoute.chat, true),
-                    _tab(l.drawerDiaryTitle(name), AppRoute.diary, false),
-                    _tab(l.drawerGardenTitle, AppRoute.garden, false),
-                    _tab(l.drawerDreamTitle, AppRoute.dream, false),
-                  ],
-                ),
-              ),
             const SizedBox(height: 6),
             Divider(height: 1, color: c.surfaceEdge),
           ],
@@ -256,19 +243,6 @@ class ConversationHeader extends StatelessWidget {
     );
   }
 
-  Widget _tab(String title, AppRoute route, bool selected) => Padding(
-    padding: const EdgeInsets.only(right: 12),
-    child: TextButton(
-      onPressed: () => onRoute!(route),
-      style: TextButton.styleFrom(
-        foregroundColor: selected ? c.character : c.ink2,
-        shape: const RoundedRectangleBorder(),
-        side: selected ? BorderSide(color: c.character) : BorderSide.none,
-      ),
-      child: Text(title),
-    ),
-  );
-}
 
 /// Reference geometry is expressed in logical pixels, independent of device DPI.
 TextStyle messengerText(

@@ -7,7 +7,6 @@ import '../controllers/personalization_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/app_models.dart';
 import 'common_widgets.dart';
-import 'personalization_widgets.dart';
 
 /// Wujian layered drawer (Phase 0.3): paper2 base, deep-plum gradient
 /// profile card, two grouped cards, quiet connection footer.
