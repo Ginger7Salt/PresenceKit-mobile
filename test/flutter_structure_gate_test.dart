@@ -20,10 +20,9 @@ const Map<String, int> _lineCaps = <String, int>{
       650,
   // Pre-existing files already over the generic 650-line cap when this gate
   // was introduced. They are exempted at their measured size only, so they
-  // can shrink but never grow.
-  'lib/widgets/settings_editor_widgets.dart': 1013,
-  'lib/widgets/theme_widgets.dart': 837,
-  'lib/widgets/settings_widgets.dart': 815,
+  // can shrink but never grow. (theme_widgets.dart and settings_widgets.dart
+  // left this list in fe-hygiene-r2 S6 after their splits brought both
+  // under the generic cap.)
 
   'lib/widgets/conversation_calendar_widgets.dart': 650,
 };

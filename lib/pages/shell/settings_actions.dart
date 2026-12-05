@@ -17,7 +17,7 @@ import 'shell_host.dart';
 
 class ShellSettingsActions {
   ShellSettingsActions(this.host);
-  final ShellHost host;
+  final SettingsHost host;
   void openSettings() {
     var requestedBackendSettings = false;
     var notificationTestMode = false;

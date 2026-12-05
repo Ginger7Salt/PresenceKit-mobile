@@ -13,7 +13,7 @@ import 'shell_host.dart';
 /// vault page.
 class ShellVaultActions {
   ShellVaultActions(this.host);
-  final ShellHost host;
+  final VaultHost host;
   bool _dialogOpen = false;
   bool _attached = false;
 

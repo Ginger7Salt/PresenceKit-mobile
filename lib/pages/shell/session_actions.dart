@@ -6,7 +6,7 @@ import 'shell_host.dart';
 
 class ShellSessionActions {
   ShellSessionActions(this.host);
-  final ShellHost host;
+  final SessionHost host;
   Future<void> wakeFromDream() async {
     if (!host.mounted) return;
     final context = host.context;
