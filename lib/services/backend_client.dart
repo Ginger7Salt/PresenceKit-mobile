@@ -7,6 +7,8 @@ import '../models/app_models.dart'
         BackendActiveCharacter, BackendDiagnostics, BackendDreamSettingsSummary, BackendPhoneControlStatus, BackendStatusSummary, BehaviorDecisionStatus, PhoneControlDebugResult;
 import '../models/screen_context.dart';
 import 'api/activity_api.dart';
+import 'api/capability_api.dart';
+import 'api/studio_api.dart';
 import 'api/backend_transport.dart';
 import 'api/chat_api.dart';
 import 'api/dream_api.dart';
@@ -29,7 +31,9 @@ class BackendClient extends BackendTransportCore
         BackendDreamApi,
         BackendActivityApi,
         BackendSettingsApi,
-        BackendVaultApi {
+        BackendVaultApi,
+        BackendCapabilityApi,
+        BackendStudioApi {
   BackendClient({
     required super.baseUrl,
     required super.settingsStore,
