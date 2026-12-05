@@ -707,6 +707,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatRoleYou => '我';
 
   @override
+  String get chatFlowEmptyHint => '还没有消息记录。在下面输入，开始对话。';
+
+  @override
+  String get chatQuoteReplyAction => '引用回复';
+
+  @override
+  String get reasoningFoldTitle => '思考过程';
+
+  @override
   String get chatTodayDivider => '今天';
 
   @override
@@ -3107,20 +3116,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get referencePaperSubtitle => '把陪伴，写进日常。';
 
-  @override
-  String get referenceWindowSubtitle => '隔着一层玻璃，也想再靠近一点。';
 
-  @override
-  String get referenceLetterTitle => '把日常，\n慢慢说。';
 
-  @override
-  String get referenceReverieTitle => '如果你读到这里，\n我就在想你。';
 
-  @override
-  String get referenceNoirTitle => '世界熄灯，\n我只向你亮起。';
 
-  @override
-  String get referenceSalutation => '亲爱的你，';
 
   @override
   String get referenceDiaryTitle => '把平凡，留住。';

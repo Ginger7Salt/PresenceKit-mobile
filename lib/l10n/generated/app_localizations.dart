@@ -1424,6 +1424,24 @@ abstract class AppLocalizations {
   /// **'我'**
   String get chatRoleYou;
 
+  /// No description provided for @chatFlowEmptyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有消息记录。在下面输入，开始对话。'**
+  String get chatFlowEmptyHint;
+
+  /// No description provided for @chatQuoteReplyAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'引用回复'**
+  String get chatQuoteReplyAction;
+
+  /// No description provided for @reasoningFoldTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'思考过程'**
+  String get reasoningFoldTitle;
+
   /// No description provided for @chatTodayDivider.
   ///
   /// In zh, this message translates to:
@@ -5868,36 +5886,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'把陪伴，写进日常。'**
   String get referencePaperSubtitle;
-
-  /// No description provided for @referenceWindowSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'隔着一层玻璃，也想再靠近一点。'**
-  String get referenceWindowSubtitle;
-
-  /// No description provided for @referenceLetterTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'把日常，\n慢慢说。'**
-  String get referenceLetterTitle;
-
-  /// No description provided for @referenceReverieTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'如果你读到这里，\n我就在想你。'**
-  String get referenceReverieTitle;
-
-  /// No description provided for @referenceNoirTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'世界熄灯，\n我只向你亮起。'**
-  String get referenceNoirTitle;
-
-  /// No description provided for @referenceSalutation.
-  ///
-  /// In zh, this message translates to:
-  /// **'亲爱的你，'**
-  String get referenceSalutation;
 
   /// No description provided for @referenceDiaryTitle.
   ///

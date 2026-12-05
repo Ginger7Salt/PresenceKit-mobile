@@ -8,3 +8,4 @@ export 'chat/you_message.dart';
 export 'chat/composer.dart';
 export 'chat/chat_message_actions.dart';
 export 'chat/chat_media_widgets.dart';
+export 'chat/wujian_flow.dart';

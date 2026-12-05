@@ -768,6 +768,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatRoleYou => 'Me';
 
   @override
+  String get chatFlowEmptyHint =>
+      'No messages yet. Type below to start the conversation.';
+
+  @override
+  String get chatQuoteReplyAction => 'Quote reply';
+
+  @override
+  String get reasoningFoldTitle => 'Reasoning';
+
+  @override
   String get chatTodayDivider => 'Today';
 
   @override
@@ -3259,22 +3269,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get referencePaperSubtitle => 'Companionship, day by day.';
 
-  @override
-  String get referenceWindowSubtitle => 'A little closer, through the glass.';
 
-  @override
-  String get referenceLetterTitle => 'Tell me about\nyour day.';
 
-  @override
-  String get referenceReverieTitle =>
-      'If you are reading this,\nI am thinking of you.';
 
-  @override
-  String get referenceNoirTitle =>
-      'When the world goes dark,\nI shine for you.';
 
-  @override
-  String get referenceSalutation => 'Dear you,';
 
   @override
   String get referenceDiaryTitle => 'Keep the ordinary.';

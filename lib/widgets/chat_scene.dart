@@ -1,6 +1,5 @@
 import '../models/messenger_display.dart';
 import 'reference_layout_shell.dart';
-import 'reference_chat_intro.dart';
 import 'reverie_scene.dart';
 import '../models/ui_layout.dart';
 import 'conversation_presentation.dart';
@@ -163,26 +162,21 @@ class ChatScene extends StatelessWidget {
     final classic = layout == DailyLayout.classic;
     final messenger = layout == DailyLayout.messenger;
     final window = layout == DailyLayout.reverie || layout == DailyLayout.noir;
-    int? letterLeadId;
-    for (final message
-        in historyMessages.followedBy(sentMessages).skip(hiddenMessageCount)) {
-      if (message.role == 'him' &&
-          message.text.isNotEmpty &&
-          message.sticker == null) {
-        letterLeadId = message.id;
-        break;
-      }
-    }
+    final letter = layout == DailyLayout.letter;
     final metaItems = <Widget>[
-      if (hasReferenceShell(layout))
-        ReferenceChatIntro(c: c, layout: layout, name: profileDisplayName),
+      if (letter) WujianDateStamp(c: c),
       if (window && onRoute != null)
         ReveriePortal(c: c, onOpen: () => onRoute!(AppRoute.dream)),
       if (loadingMoreHistory) MetaLine(c: c, text: l10n.chatLoadingOlder),
       if (hiddenMessageCount > 0)
         MetaLine(c: c, text: l10n.chatHiddenOlder(hiddenMessageCount)),
       if (classic) MetaLine(c: c, text: todayLine),
-      if (historyLoaded && historyMessages.isEmpty)
+      if (letter &&
+          historyLoaded &&
+          totalMessageCount == 0 &&
+          !himTyping)
+        WujianChatEmptyState(c: c),
+      if (!letter && historyLoaded && historyMessages.isEmpty)
         MetaLine(c: c, text: l10n.chatEmptyHistory),
       SizedBox(height: hasReferenceShell(layout) ? 0 : 14),
     ];
@@ -279,6 +273,8 @@ class ChatScene extends StatelessWidget {
                         ? 12
                         : window
                         ? 22
+                        : letter
+                        ? 18
                         : 25,
                     hasReferenceShell(layout) ? 0 : 14,
                     messenger
@@ -287,8 +283,14 @@ class ChatScene extends StatelessWidget {
                         ? 12
                         : window
                         ? 22
+                        : letter
+                        ? 18
                         : 25,
-                    messenger ? 14 : 92,
+                    messenger
+                        ? 14
+                        : letter
+                        ? 24
+                        : 92,
                   ),
                   rowIds: rowIds,
                   itemBuilder: (context, index) {
@@ -319,10 +321,17 @@ class ChatScene extends StatelessWidget {
                     final showDateDivider =
                         m.dateKey != null && m.dateKey != previous?.dateKey;
                     if (m.role == 'tool') {
-                      if (!classic ||
+                      if ((!classic && !letter) ||
                           !prefs.showToolActivity ||
                           m.toolActivity == null) {
                         return const SizedBox.shrink();
+                      }
+                      if (letter) {
+                        return WujianActivityFold(
+                          key: ValueKey('tool-${m.toolActivity!.eventId}'),
+                          c: c,
+                          activity: m.toolActivity!,
+                        );
                       }
                       final nextIndex = globalMessageIndex + 1;
                       final next = nextIndex < historyMessages.length
@@ -477,7 +486,6 @@ class ChatScene extends StatelessWidget {
                                   profileDisplayName: profileDisplayName,
                                   profileAvatarBytes: profileAvatarBytes,
                                   text: m.text,
-                                  letterIllustration: m.id == letterLeadId,
                                   displayText: m.displayText,
                                   quotedText: m.quotedText,
                                   quotedAuthor: quoteAuthor,
@@ -545,16 +553,22 @@ class ChatScene extends StatelessWidget {
         ),
         if (showJumpToLatest)
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 70,
-            child: Center(
-              child: JumpToLatestButton(
-                c: c,
-                unreadCount: unreadHimCount,
-                onPressed: controller.scrollToBottom,
-              ),
-            ),
+            left: letter ? null : 0,
+            right: letter ? 16 : 0,
+            bottom: letter ? 84 : 70,
+            child: letter
+                ? JumpToLatestButton(
+                    c: c,
+                    unreadCount: unreadHimCount,
+                    onPressed: controller.scrollToBottom,
+                  )
+                : Center(
+                    child: JumpToLatestButton(
+                      c: c,
+                      unreadCount: unreadHimCount,
+                      onPressed: controller.scrollToBottom,
+                    ),
+                  ),
           ),
       ],
     );
