@@ -121,7 +121,9 @@ class ReferenceHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: c.surface,
-          border: Border(bottom: BorderSide(color: c.surfaceEdge)),
+          border: Border(
+            bottom: BorderSide(color: c.surfaceEdge, width: 0.5),
+          ),
         ),
         child: Row(
           children: [
@@ -161,16 +163,31 @@ class ReferenceHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 11),
-            if (avatarBytes != null) ...[
-              GestureDetector(
-                onTap: onDetails,
-                child: CircleAvatar(
-                  radius: 17,
-                  backgroundImage: MemoryImage(avatarBytes!),
-                ),
+            // Character avatar: photo when available, otherwise a
+            // first-character placeholder disc — never an empty slot.
+            GestureDetector(
+              onTap: onDetails,
+              child: CircleAvatar(
+                radius: 17,
+                backgroundColor: c.characterSoft,
+                backgroundImage: avatarBytes == null
+                    ? null
+                    : MemoryImage(avatarBytes!),
+                child: avatarBytes == null
+                    ? Text(
+                        name.trim().isEmpty
+                            ? ''
+                            : name.trim().characters.first,
+                        style: referenceSerif(
+                          c,
+                          15,
+                          color: c.character,
+                        ).copyWith(fontWeight: FontWeight.w600),
+                      )
+                    : null,
               ),
-              const SizedBox(width: 11),
-            ],
+            ),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
