@@ -4,12 +4,25 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact release tag or commit to build
+        required: false
+        type: string
+        default: ''
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.ref }}
+      - name: Use Java 17 for the Android Gradle toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.32.0
@@ -75,5 +88,5 @@ jobs:
           echo "$BADGING" | grep -q "package: name='com.presencekit.mobile'"
       - uses: actions/upload-artifact@v4
         with:
-          name: PresenceKit-mobile-${{ github.ref_name }}-prod
+          name: PresenceKit-mobile-${{ inputs.source_ref || github.ref_name }}-prod
           path: build/app/outputs/flutter-apk/app-prod-release.apk
