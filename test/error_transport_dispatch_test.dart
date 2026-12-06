@@ -1,10 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:presencekit_mobile/controllers/chat/chat_dispatch.dart';
-import 'package:presencekit_mobile/models/backend_exception.dart';
 import 'package:presencekit_mobile/models/error_presenter.dart';
 import 'package:presencekit_mobile/models/error_contract.dart';
-import 'package:presencekit_mobile/services/api/backend_transport.dart';
+import 'package:presencekit_mobile/services/app_settings_store.dart';
+import 'package:presencekit_mobile/services/backend_client.dart';
 import 'package:presencekit_mobile/services/mobile_outbox_store.dart';
+
+class _AllowedStore extends AppSettingsStore {
+  @override
+  Future<bool> isAllowedBaseUrl(String raw) async => true;
+}
 
 void main() {
   group('parseBackendExceptionInternal (E0-05)', () {
@@ -149,6 +156,71 @@ void main() {
       final deduper = ErrorDeduper();
       expect(deduper.shouldShow(presentError(parsed)), isTrue);
       expect(deduper.shouldShow(presentError(parsed)), isFalse);
+    });
+  });
+
+  group('Retry-After header boundary (B3)', () {
+    test('selectRetryAfterHeaderInternal picks first non-empty value', () {
+      expect(BackendTransportCore.selectRetryAfterHeaderInternal(null), isNull);
+      expect(
+        BackendTransportCore.selectRetryAfterHeaderInternal(const []),
+        isNull,
+      );
+      expect(
+        BackendTransportCore.selectRetryAfterHeaderInternal(const ['   ', '']),
+        isNull,
+      );
+      expect(
+        BackendTransportCore.selectRetryAfterHeaderInternal(const ['30']),
+        '30',
+      );
+      expect(
+        BackendTransportCore.selectRetryAfterHeaderInternal(
+          const ['', ' 45 ', '60'],
+        ),
+        '45',
+      );
+      expect(
+        BackendTransportCore.selectRetryAfterHeaderInternal(const ['12, 24']),
+        '12',
+      );
+      expect(
+        BackendTransportCore.selectRetryAfterHeaderInternal(
+          const ['Wed, 21 Oct 2015 07:28:00 GMT'],
+        ),
+        'Wed, 21 Oct 2015 07:28:00 GMT',
+      );
+    });
+
+    test('requestInternal extracts Retry-After list headers into retryAfterMs',
+        () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        request.response.statusCode = 429;
+        request.response.headers.add('Retry-After', '12');
+        request.response.headers.add('Retry-After', '24');
+        request.response.write(
+          '{"detail":{"code":"auth_rate_limited","message":"slow down","retryable":true}}',
+        );
+        await request.response.close();
+      });
+      final backend = BackendClient(
+        baseUrl: 'http://127.0.0.1:${server.port}',
+        settingsStore: _AllowedStore(),
+      );
+      try {
+        await expectLater(
+          backend.pollMobile(token: 'fixture'),
+          throwsA(
+            isA<BackendException>()
+                .having((e) => e.statusCode, 'statusCode', 429)
+                .having((e) => e.code, 'code', 'auth.rate_limited')
+                .having((e) => e.retryAfterMs, 'retryAfterMs', 12000),
+          ),
+        );
+      } finally {
+        await server.close(force: true);
+      }
     });
   });
 }
