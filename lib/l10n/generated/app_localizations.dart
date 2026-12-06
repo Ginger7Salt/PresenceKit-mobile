@@ -4837,232 +4837,16 @@ abstract class AppLocalizations {
   /// **'接收表情包'**
   String get settingsStickerTitle;
 
+  /// No description provided for @settingsStickerSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭时不接收表情包消息'**
+  String get settingsStickerSubtitle;
+
   /// No description provided for @vaultTitle.
   ///
   /// In zh, this message translates to:
   /// **'密码保险箱'**
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'对话'**
-  String get wujianChatTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'空间'**
-  String get wujianStudioTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'生活'**
-  String get wujianLifeTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'此刻与你同在'**
-  String get topBarPresent;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂时不在'**
-  String get topBarAway;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'预留入口'**
-  String get topBarReserved;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'沉浸与共玩'**
-  String get drawerImmersiveSection;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'主题与手机端设置'**
-  String get drawerThemeSection;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'入梦'**
-  String get drawerDreamEntry;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'进入独立沉浸梦境空间'**
-  String get drawerDreamEntrySubtitle;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'一起做事'**
-  String get drawerTogetherEntry;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'共读、棋类与外部能力连接'**
-  String get drawerTogetherEntrySubtitle;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'阅读外观与主题预设'**
-  String get drawerAppearanceEntry;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'字体、背景墙、思考与显示细节'**
-  String get drawerAppearanceEntrySubtitle;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'连接、通知与本机能力'**
-  String get drawerConnectionEntry;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'节点令牌、中继唤醒、语音与诊断'**
-  String get drawerConnectionEntrySubtitle;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'策略与模型配置请在管理面板调整'**
-  String get drawerConnectionHint;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'点击修改称呼或个人徽标'**
-  String get drawerEditProfileHint;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'记忆'**
-  String get lifeMemoryTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'日历'**
-  String get lifeCalendarTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'记录'**
-  String get lifeRecordsTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'日记'**
-  String get lifeDiaryTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'花园'**
-  String get lifeGardenTab;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'纪念日与长期记忆摘要还没有接入手机端，这里先诚实留空。'**
-  String get lifeMemoryEmpty;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'创作空间'**
-  String get studioTitle;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'全部空间'**
-  String get studioAllSpaces;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'全部产物'**
-  String get studioAllItems;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索空间或内容…'**
-  String get studioSearchHint;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。'**
-  String get studioEmpty;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个空间里还没有产物。'**
-  String get studioItemsEmpty;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'返回全部空间'**
-  String get studioBackToHub;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'已连接的外部能力'**
-  String get mcpSectionTitle;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'已连接'**
-  String get mcpConnected;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'未启动'**
-  String get mcpNotStarted;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'外部能力状态暂时取不到，稍后再看。'**
-  String get mcpUnavailable;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'梦境设置'**
-  String get dreamSettingsEntry;
-
-  /// Wujian key.
-  ///
-  /// In zh, this message translates to:
-  /// **'醒来'**
-  String get dreamWake;
-
   String get vaultTitle;
 
   /// No description provided for @vaultSettingsSubtitle.
@@ -5292,12 +5076,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'已停用'**
   String get vaultDisabledLabel;
-
-  /// No description provided for @settingsStickerSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭时不接收表情包消息'**
-  String get settingsStickerSubtitle;
 
   /// No description provided for @settingsAutoPlayVoiceTitle.
   ///
@@ -6420,6 +6198,378 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'采用服务端版本'**
   String get financeAcceptServer;
+
+  /// No description provided for @wujianChatTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'对话'**
+  String get wujianChatTab;
+
+  /// No description provided for @wujianStudioTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'空间'**
+  String get wujianStudioTab;
+
+  /// No description provided for @wujianLifeTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'生活'**
+  String get wujianLifeTab;
+
+  /// No description provided for @topBarPresent.
+  ///
+  /// In zh, this message translates to:
+  /// **'此刻与你同在'**
+  String get topBarPresent;
+
+  /// No description provided for @topBarAway.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时不在'**
+  String get topBarAway;
+
+  /// No description provided for @topBarReserved.
+  ///
+  /// In zh, this message translates to:
+  /// **'预留入口'**
+  String get topBarReserved;
+
+  /// No description provided for @drawerImmersiveSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'沉浸与共玩'**
+  String get drawerImmersiveSection;
+
+  /// No description provided for @drawerThemeSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题与手机端设置'**
+  String get drawerThemeSection;
+
+  /// No description provided for @drawerDreamEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'入梦'**
+  String get drawerDreamEntry;
+
+  /// No description provided for @drawerDreamEntrySubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入独立沉浸梦境空间'**
+  String get drawerDreamEntrySubtitle;
+
+  /// No description provided for @drawerTogetherEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'一起做事'**
+  String get drawerTogetherEntry;
+
+  /// No description provided for @drawerTogetherEntrySubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'共读、棋类与外部能力连接'**
+  String get drawerTogetherEntrySubtitle;
+
+  /// No description provided for @drawerAppearanceEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'阅读外观与主题预设'**
+  String get drawerAppearanceEntry;
+
+  /// No description provided for @drawerAppearanceEntrySubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'字体、背景墙、思考与显示细节'**
+  String get drawerAppearanceEntrySubtitle;
+
+  /// No description provided for @drawerConnectionEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接、通知与本机能力'**
+  String get drawerConnectionEntry;
+
+  /// No description provided for @drawerConnectionEntrySubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'节点令牌、中继唤醒、语音与诊断'**
+  String get drawerConnectionEntrySubtitle;
+
+  /// No description provided for @drawerConnectionHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'策略与模型配置请在管理面板调整'**
+  String get drawerConnectionHint;
+
+  /// No description provided for @drawerEditProfileHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击修改称呼或个人徽标'**
+  String get drawerEditProfileHint;
+
+  /// No description provided for @lifeMemoryTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'记忆'**
+  String get lifeMemoryTab;
+
+  /// No description provided for @lifeCalendarTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'日历'**
+  String get lifeCalendarTab;
+
+  /// No description provided for @lifeRecordsTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'记录'**
+  String get lifeRecordsTab;
+
+  /// No description provided for @lifeDiaryTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'日记'**
+  String get lifeDiaryTab;
+
+  /// No description provided for @lifeGardenTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'花园'**
+  String get lifeGardenTab;
+
+  /// No description provided for @lifeMemoryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'纪念日与长期记忆摘要还没有接入手机端，这里先诚实留空。'**
+  String get lifeMemoryEmpty;
+
+  /// No description provided for @studioTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作空间'**
+  String get studioTitle;
+
+  /// No description provided for @studioAllSpaces.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部空间'**
+  String get studioAllSpaces;
+
+  /// No description provided for @studioAllItems.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部产物'**
+  String get studioAllItems;
+
+  /// No description provided for @studioSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索空间或内容…'**
+  String get studioSearchHint;
+
+  /// No description provided for @studioEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。'**
+  String get studioEmpty;
+
+  /// No description provided for @studioItemsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个空间里还没有产物。'**
+  String get studioItemsEmpty;
+
+  /// No description provided for @studioBackToHub.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回全部空间'**
+  String get studioBackToHub;
+
+  /// No description provided for @mcpSectionTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连接的外部能力'**
+  String get mcpSectionTitle;
+
+  /// No description provided for @mcpConnected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已连接'**
+  String get mcpConnected;
+
+  /// No description provided for @mcpNotStarted.
+  ///
+  /// In zh, this message translates to:
+  /// **'未启动'**
+  String get mcpNotStarted;
+
+  /// No description provided for @mcpUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'外部能力状态暂时取不到，稍后再看。'**
+  String get mcpUnavailable;
+
+  /// No description provided for @dreamSettingsEntry.
+  ///
+  /// In zh, this message translates to:
+  /// **'梦境设置'**
+  String get dreamSettingsEntry;
+
+  /// No description provided for @dreamWake.
+  ///
+  /// In zh, this message translates to:
+  /// **'醒来'**
+  String get dreamWake;
+
+  /// No description provided for @chatConnectionBannerOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前连不上服务器，轻触查看或重试'**
+  String get chatConnectionBannerOffline;
+
+  /// No description provided for @chatConnectionBannerAuth.
+  ///
+  /// In zh, this message translates to:
+  /// **'访问密钥或权限需要更新，轻触查看'**
+  String get chatConnectionBannerAuth;
+
+  /// No description provided for @chatConnectionBannerRetry.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get chatConnectionBannerRetry;
+
+  /// No description provided for @studioTypeNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'便签'**
+  String get studioTypeNote;
+
+  /// No description provided for @studioTypeWidget.
+  ///
+  /// In zh, this message translates to:
+  /// **'组件'**
+  String get studioTypeWidget;
+
+  /// No description provided for @studioTypeArtifact.
+  ///
+  /// In zh, this message translates to:
+  /// **'产物'**
+  String get studioTypeArtifact;
+
+  /// No description provided for @studioTypeSelf.
+  ///
+  /// In zh, this message translates to:
+  /// **'自存文件'**
+  String get studioTypeSelf;
+
+  /// No description provided for @studioTypeDiary.
+  ///
+  /// In zh, this message translates to:
+  /// **'日记'**
+  String get studioTypeDiary;
+
+  /// No description provided for @studioTypeFile.
+  ///
+  /// In zh, this message translates to:
+  /// **'文件'**
+  String get studioTypeFile;
+
+  /// No description provided for @studioOpenContent.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看内容'**
+  String get studioOpenContent;
+
+  /// No description provided for @studioPreviewUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法读取这个条目的内容。'**
+  String get studioPreviewUnavailable;
+
+  /// No description provided for @studioLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'创作空间暂时加载失败，请稍后重试。'**
+  String get studioLoadFailed;
+
+  /// No description provided for @studioItemCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 个条目'**
+  String studioItemCount(int count);
+
+  /// No description provided for @lifeMemoryNoteTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近记下'**
+  String get lifeMemoryNoteTitle;
+
+  /// No description provided for @lifeMemoryNoteEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'最近还没有写下新的日记摘记。'**
+  String get lifeMemoryNoteEmpty;
+
+  /// No description provided for @lifeMemoryTodayCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日记忆'**
+  String get lifeMemoryTodayCount;
+
+  /// No description provided for @lifeMemoryDiaryCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'日记'**
+  String get lifeMemoryDiaryCount;
+
+  /// No description provided for @lifeMomentsTodayTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日动向'**
+  String get lifeMomentsTodayTitle;
+
+  /// No description provided for @lifeMemoryRecentTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'共同记忆'**
+  String get lifeMemoryRecentTitle;
+
+  /// No description provided for @lifeMemoryLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'记忆摘要暂时取不到，请稍后再试。'**
+  String get lifeMemoryLoadFailed;
+
+  /// No description provided for @lifeMemoryNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时还没有可显示的记忆摘要。'**
+  String get lifeMemoryNone;
+
+  /// No description provided for @lifeMemoryShowMore.
+  ///
+  /// In zh, this message translates to:
+  /// **'展开更多'**
+  String get lifeMemoryShowMore;
+
+  /// No description provided for @lifeMemoryShowLess.
+  ///
+  /// In zh, this message translates to:
+  /// **'收起'**
+  String get lifeMemoryShowLess;
+
+  /// No description provided for @lifeMemorySourceMidTerm.
+  ///
+  /// In zh, this message translates to:
+  /// **'近期事件'**
+  String get lifeMemorySourceMidTerm;
+
+  /// No description provided for @lifeMemorySourceEpisodic.
+  ///
+  /// In zh, this message translates to:
+  /// **'长期记忆'**
+  String get lifeMemorySourceEpisodic;
 }
 
 class _AppLocalizationsDelegate

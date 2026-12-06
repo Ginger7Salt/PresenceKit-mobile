@@ -146,7 +146,13 @@ class ChatMedia {
     if (resolver == null) {
       throw const SessionScopeUnsupportedException();
     }
-    final grant = await resolver(charId: charId, force: force);
+    var grant = await resolver(charId: charId, force: force);
+    if (grant == null &&
+        !force &&
+        SessionScope.normalize(runtime.presenceBindError?.call()) ==
+            'session_not_found') {
+      grant = await resolver(charId: charId, force: true);
+    }
     if (grant != null) return grant;
     final bindError = SessionScope.normalize(runtime.presenceBindError?.call());
     throw BackendException(bindError ?? 'session_scope_unsupported');

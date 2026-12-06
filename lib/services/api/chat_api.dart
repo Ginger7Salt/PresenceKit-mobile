@@ -330,6 +330,7 @@ mixin BackendChatApi on BackendTransportCore {
       '/mobile/poll?limit=$limit$afterQuery$waitQuery',
       token: token,
       timeout: Duration(seconds: waitSeconds > 0 ? waitSeconds + 10 : 20),
+      useSharedClient: waitSeconds <= 0,
     );
     return MobilePollResult.fromJson(d);
   }
@@ -404,6 +405,7 @@ mixin BackendChatApi on BackendTransportCore {
           if (scopedRequestId != null) 'request_id': scopedRequestId,
         },
         timeout: const Duration(seconds: 120),
+        useSharedClient: false,
       ),
     );
   }

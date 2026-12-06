@@ -35,7 +35,7 @@ class HttpRequestBudget {
   }
 
   Future<T> open<T>(Future<T> pending) async {
-    final timer = Timer(const Duration(seconds: 8), () {
+    final timer = Timer(const Duration(seconds: 10), () {
       _stop(TimeoutException('connection deadline'));
     });
     try {

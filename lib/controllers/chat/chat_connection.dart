@@ -80,6 +80,8 @@ class ChatConnection {
 
   Future<void> internalStartInitialSync() async {
     final generation = runtime.session.generation;
+    await runtime.onBeforeRefresh?.call();
+    if (runtime.session.isStale(generation)) return;
     await callbacks.internalRestoreOutbox(generation);
     if (runtime.session.isStale(generation)) return;
     final historyWork = callbacks.loadHistory(reconcileLocal: true);
@@ -149,6 +151,7 @@ class ChatConnection {
   void internalHandleNetworkChange() {
     if (!runtime.pollingEnabled || runtime.session.disposed) return;
     internalCancelReceiveWork();
+    runtime.backend().resetConnectionPool();
     runtime.receiveFailures = 0;
     runtime.realtime.start();
     internalEnsurePollTimer();
@@ -169,12 +172,12 @@ class ChatConnection {
     runtime.conversationControl.start();
     runtime.pollingEnabled = true;
     internalCancelReceiveWork();
+    runtime.backend().resetConnectionPool();
     runtime.realtime.start();
     if (!runtime.session.initialSyncComplete) {
       unawaited(start());
       return;
     }
-    internalEnsurePollTimer();
     unawaited(refreshConnection());
   }
 
@@ -291,6 +294,9 @@ class ChatConnection {
     if (runtime.accessToken == null) return;
     final generation = runtime.session.generation;
     if (runtime.session.initialSync != null) await runtime.session.initialSync;
+    if (runtime.session.isStale(generation)) return;
+    runtime.backend().resetConnectionPool();
+    await runtime.onBeforeRefresh?.call();
     if (runtime.session.isStale(generation)) return;
     await callbacks.internalRestoreOutbox(generation);
     if (runtime.session.isStale(generation)) return;

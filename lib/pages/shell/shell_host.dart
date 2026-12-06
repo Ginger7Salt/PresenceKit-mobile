@@ -78,6 +78,7 @@ abstract interface class SessionHost extends ShellCoreHost {
   AppRoute get route;
   set route(AppRoute value);
   DiaryController get diaryController;
+  void invalidateSecondaryViews();
 }
 
 abstract interface class SettingsHost extends ShellCoreHost {
@@ -123,6 +124,7 @@ abstract interface class VaultHost extends ShellCoreHost {
 
 abstract interface class RouteHost extends ShellCoreHost {
   String get adminToken;
+  String get ownerUserId;
   BackendClient get backend;
   ThemeController get themeController;
   ProfileAppearanceController get profileAppearance;

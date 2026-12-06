@@ -3,7 +3,89 @@ import 'package:flutter/services.dart';
 
 import '../controllers/chat_controller.dart';
 import '../l10n/l10n.dart';
+import '../models/app_models.dart';
 import '../services/mobile_outbox_store.dart';
+
+class ChatConnectionBanner extends StatelessWidget {
+  const ChatConnectionBanner({
+    super.key,
+    required this.c,
+    required this.controller,
+    required this.onDetails,
+  });
+
+  final YxPalette c;
+  final ChatController controller;
+  final VoidCallback onDetails;
+
+  String? _bannerText(AppLocalizations l10n) {
+    final raw =
+        controller.backendError ??
+        controller.historyError ??
+        controller.mobileError;
+    if (raw == null || raw.trim().isEmpty) return null;
+    final text = raw.trim();
+    if (text.contains('401') ||
+        text.contains('403') ||
+        text.contains('token') ||
+        text.contains('429')) {
+      return l10n.chatConnectionBannerAuth;
+    }
+    if (text == 'session_not_found' ||
+        text == 'session_scope_unsupported' ||
+        text == 'character_revoked' ||
+        text == 'character_unavailable') {
+      return localizeSessionScopeError(l10n, text);
+    }
+    return l10n.chatConnectionBannerOffline;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = _bannerText(l10n);
+    if (text == null) return const SizedBox.shrink();
+    return Material(
+      color: c.surfaceDeep,
+      child: InkWell(
+        onTap: onDetails,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.surfaceEdge)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.cloud_off_outlined, size: 15, color: c.warn),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: c.ink2),
+                ),
+              ),
+              TextButton(
+                onPressed: controller.refreshConnection,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 28),
+                ),
+                child: Text(
+                  l10n.chatConnectionBannerRetry,
+                  style: TextStyle(fontSize: 12, color: c.character),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 Future<void> showChatDeliveryDetails(
   BuildContext context,

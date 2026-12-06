@@ -5,13 +5,12 @@ import '../../l10n/l10n.dart';
 import '../../models/app_models.dart';
 import '../../models/studio_models.dart';
 import '../common_widgets.dart';
+import 'studio_item_card.dart';
 
 /// Space detail (Phase 4.1): drills in from the hub grid with a back
-/// affordance. Items are read-only here; HTML items are listed but not
-/// executed — this repo ships no WebView, and the strict-CSP sandbox
-/// preview stays on the chat artifact path until a bridge-free renderer
-/// is introduced. No JS bridge is ever injected.
-class StudioSpaceDetailPage extends StatelessWidget {
+/// affordance. Items are read-only here; HTML/artifact items preview safely
+/// via the artifact endpoint without JS execution.
+class StudioSpaceDetailPage extends StatefulWidget {
   const StudioSpaceDetailPage({
     super.key,
     required this.c,
@@ -24,8 +23,28 @@ class StudioSpaceDetailPage extends StatelessWidget {
   final StudioSpace space;
 
   @override
+  State<StudioSpaceDetailPage> createState() => _StudioSpaceDetailPageState();
+}
+
+class _StudioSpaceDetailPageState extends State<StudioSpaceDetailPage> {
+  late Future<List<StudioItem>?> _itemsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _itemsFuture = widget.controller.loadSpaceItems(widget.space.id);
+  }
+
+  void _reload() {
+    setState(() {
+      _itemsFuture = widget.controller.loadSpaceItems(widget.space.id);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final c = widget.c;
     return Scaffold(
       backgroundColor: c.surface,
       body: SafeArea(
@@ -46,7 +65,7 @@ class StudioSpaceDetailPage extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      space.title,
+                      widget.space.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: serif(
@@ -57,15 +76,42 @@ class StudioSpaceDetailPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  IconButton(
+                    onPressed: _reload,
+                    tooltip: l10n.retryAction,
+                    icon: Icon(Icons.refresh, size: 19, color: c.ink2),
+                  ),
                 ],
               ),
             ),
             Expanded(
               child: FutureBuilder<List<StudioItem>?>(
-                future: controller.loadSpaceItems(space.id),
+                future: _itemsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.studioLoadFailed,
+                              textAlign: TextAlign.center,
+                              style: mono(c, 12, color: c.ink3),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton(
+                              onPressed: _reload,
+                              child: Text(l10n.retryAction),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
                   }
                   final items = snapshot.data;
                   if (items == null || items.isEmpty) {
@@ -84,37 +130,10 @@ class StudioSpaceDetailPage extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                     children: [
                       for (final item in items)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(15),
-                          decoration: BoxDecoration(
-                            color: c.surfaceDeep,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: c.surfaceEdge),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                item.kind == 'html'
-                                    ? Icons.web_asset_outlined
-                                    : Icons.description_outlined,
-                                size: 18,
-                                color: c.character,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  item.title,
-                                  style: serif(c, 14, color: c.ink1),
-                                ),
-                              ),
-                              if (item.kind.isNotEmpty)
-                                Text(
-                                  item.kind,
-                                  style: mono(c, 10, color: c.ink3),
-                                ),
-                            ],
-                          ),
+                        StudioItemCard(
+                          c: c,
+                          controller: widget.controller,
+                          item: item,
                         ),
                     ],
                   );

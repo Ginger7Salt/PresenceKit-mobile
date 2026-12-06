@@ -46,6 +46,8 @@ class ChatController extends ChangeNotifier {
     resolvePresenceSession,
     String? Function()? presenceBindError,
     VoiceInputScope? Function()? voiceScope,
+    VoidCallback? onSessionInvalidated,
+    Future<void> Function()? onBeforeRefresh,
     void Function(CredentialRequest request)? onCredentialRequest,
     Stream<void>? networkChanges,
     localWaitTimeout = const Duration(seconds: 120),
@@ -65,6 +67,8 @@ class ChatController extends ChangeNotifier {
          resolvePresenceSession: resolvePresenceSession,
          presenceBindError: presenceBindError,
          voiceScope: voiceScope,
+         onSessionInvalidated: onSessionInvalidated,
+         onBeforeRefresh: onBeforeRefresh,
          localWaitTimeout: localWaitTimeout,
          outgoingAttemptTimeout: outgoingAttemptTimeout,
          queueWaitTimeout: queueWaitTimeout,
@@ -73,6 +77,7 @@ class ChatController extends ChangeNotifier {
       backend: runtime.backend,
       token: () => runtime.accessToken,
       grant: () => _media.internalRequirePresenceGrant(),
+      onSessionNotFound: runtime.onSessionInvalidated,
       scopeKey: () =>
           '${runtime.deliveryOrigin()}|${runtime.deliveryOwner()}|${runtime.deliveryCharId()}|${runtime.session.generation}',
       changed: (refresh) {

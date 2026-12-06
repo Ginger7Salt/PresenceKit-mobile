@@ -1,17 +1,20 @@
 import '../../models/studio_models.dart';
 import 'backend_transport.dart';
 
-/// User-side Muse spaces endpoints (Phase 4.1): `/spaces`,
-/// `/spaces/{id}/items`, `/studio/library`. Read-only from the user's
-/// side: spaces belong to the character, who creates them — the user
+/// User-side Muse spaces endpoints: `GET /spaces`, `GET /spaces/{id}`,
+/// `GET /studio/library`, and `GET /studio/self-item`. Read-only from the
+/// user's side: spaces belong to the character, who creates them — the user
 /// only views and organises what already exists, so there is no
-/// space-creation call here. Every call degrades to null when the backend
-/// has not deployed these endpoints yet, so the UI can show an honest
-/// empty state instead of fabricated spaces.
+/// space-creation call here. Undeployed endpoints (404/405/501) degrade to
+/// null so the UI shows an honest empty state.
 mixin BackendStudioApi on BackendTransportCore {
-  Future<List<StudioSpace>?> fetchStudioSpaces({required String token}) async {
+  Future<List<StudioSpace>?> fetchStudioSpaces({
+    required String token,
+    String? charId,
+  }) async {
     try {
-      final result = await requestInternal('/spaces', token: token);
+      final query = BackendTransportCore.charQueryInternal(charId);
+      final result = await requestInternal('/spaces$query', token: token);
       final raw = result['spaces'] ?? result['items'];
       if (raw is! List) return const [];
       return raw
@@ -19,30 +22,69 @@ mixin BackendStudioApi on BackendTransportCore {
           .map((item) => StudioSpace.fromJson(Map<String, dynamic>.from(item)))
           .whereType<StudioSpace>()
           .toList(growable: false);
-    } catch (_) {
-      return null;
+    } on BackendException catch (e) {
+      if (e.statusCode == 404 || e.statusCode == 405 || e.statusCode == 501) {
+        return null;
+      }
+      rethrow;
     }
   }
 
   Future<List<StudioItem>?> fetchStudioItems({
     required String token,
     String? spaceId,
+    String? charId,
   }) async {
     try {
-      final path = spaceId == null
-          ? '/studio/library'
-          : '/spaces/${Uri.encodeComponent(spaceId)}/items';
-      final result = await requestInternal(path, token: token);
-      final raw = result['items'] ?? result['library'];
+      final query = BackendTransportCore.charQueryInternal(charId);
+      if (spaceId == null) {
+        final result = await requestInternal(
+          '/studio/library$query',
+          token: token,
+        );
+        return StudioItem.fromLibraryJson(result);
+      }
+      final result = await requestInternal(
+        '/spaces/${Uri.encodeComponent(spaceId)}$query',
+        token: token,
+      );
+      final space = StudioSpace.fromJson(result);
+      if (space != null) return space.items;
+      final raw = result['items'];
       if (raw is! List) return const [];
       return raw
           .whereType<Map>()
-          .map((item) => StudioItem.fromJson(Map<String, dynamic>.from(item)))
+          .map(
+            (item) => StudioItem.fromJson(
+              Map<String, dynamic>.from(item),
+              fallbackSpaceId: spaceId,
+            ),
+          )
           .whereType<StudioItem>()
           .toList(growable: false);
-    } catch (_) {
-      return null;
+    } on BackendException catch (e) {
+      if (e.statusCode == 404 || e.statusCode == 405 || e.statusCode == 501) {
+        return null;
+      }
+      rethrow;
     }
   }
 
+  Future<StudioSelfItemContent> fetchStudioSelfItem({
+    required String token,
+    required String path,
+    String? charId,
+  }) async {
+    final query = Uri(
+      queryParameters: {
+        'path': path,
+        if (charId != null && charId.trim().isNotEmpty) 'char_id': charId.trim(),
+      },
+    ).query;
+    final result = await requestInternal(
+      '/studio/self-item?$query',
+      token: token,
+    );
+    return StudioSelfItemContent.fromJson(result);
+  }
 }

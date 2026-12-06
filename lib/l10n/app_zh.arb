@@ -1708,5 +1708,37 @@
   "mcpNotStarted": "未启动",
   "mcpUnavailable": "外部能力状态暂时取不到，稍后再看。",
   "dreamSettingsEntry": "梦境设置",
-  "dreamWake": "醒来"
+  "dreamWake": "醒来",
+  "chatConnectionBannerOffline": "当前连不上服务器，轻触查看或重试",
+  "chatConnectionBannerAuth": "访问密钥或权限需要更新，轻触查看",
+  "chatConnectionBannerRetry": "重试",
+  "studioTypeNote": "便签",
+  "studioTypeWidget": "组件",
+  "studioTypeArtifact": "产物",
+  "studioTypeSelf": "自存文件",
+  "studioTypeDiary": "日记",
+  "studioTypeFile": "文件",
+  "studioOpenContent": "查看内容",
+  "studioPreviewUnavailable": "暂时无法读取这个条目的内容。",
+  "studioLoadFailed": "创作空间暂时加载失败，请稍后重试。",
+  "studioItemCount": "{count} 个条目",
+  "@studioItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeMemoryNoteTitle": "最近记下",
+  "lifeMemoryNoteEmpty": "最近还没有写下新的日记摘记。",
+  "lifeMemoryTodayCount": "今日记忆",
+  "lifeMemoryDiaryCount": "日记",
+  "lifeMomentsTodayTitle": "今日动向",
+  "lifeMemoryRecentTitle": "共同记忆",
+  "lifeMemoryLoadFailed": "记忆摘要暂时取不到，请稍后再试。",
+  "lifeMemoryNone": "暂时还没有可显示的记忆摘要。",
+  "lifeMemoryShowMore": "展开更多",
+  "lifeMemoryShowLess": "收起",
+  "lifeMemorySourceMidTerm": "近期事件",
+  "lifeMemorySourceEpisodic": "长期记忆"
 }

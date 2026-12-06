@@ -2586,117 +2586,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsStickerTitle => '接收表情包';
 
   @override
-  @override
-  String get wujianChatTab => '对话';
+  String get settingsStickerSubtitle => '关闭时不接收表情包消息';
 
   @override
-  String get wujianStudioTab => '空间';
-
-  @override
-  String get wujianLifeTab => '生活';
-
-  @override
-  String get topBarPresent => '此刻与你同在';
-
-  @override
-  String get topBarAway => '暂时不在';
-
-  @override
-  String get topBarReserved => '预留入口';
-
-  @override
-  String get drawerImmersiveSection => '沉浸与共玩';
-
-  @override
-  String get drawerThemeSection => '主题与手机端设置';
-
-  @override
-  String get drawerDreamEntry => '入梦';
-
-  @override
-  String get drawerDreamEntrySubtitle => '进入独立沉浸梦境空间';
-
-  @override
-  String get drawerTogetherEntry => '一起做事';
-
-  @override
-  String get drawerTogetherEntrySubtitle => '共读、棋类与外部能力连接';
-
-  @override
-  String get drawerAppearanceEntry => '阅读外观与主题预设';
-
-  @override
-  String get drawerAppearanceEntrySubtitle => '字体、背景墙、思考与显示细节';
-
-  @override
-  String get drawerConnectionEntry => '连接、通知与本机能力';
-
-  @override
-  String get drawerConnectionEntrySubtitle => '节点令牌、中继唤醒、语音与诊断';
-
-  @override
-  String get drawerConnectionHint => '策略与模型配置请在管理面板调整';
-
-  @override
-  String get drawerEditProfileHint => '点击修改称呼或个人徽标';
-
-  @override
-  String get lifeMemoryTab => '记忆';
-
-  @override
-  String get lifeCalendarTab => '日历';
-
-  @override
-  String get lifeRecordsTab => '记录';
-
-  @override
-  String get lifeDiaryTab => '日记';
-
-  @override
-  String get lifeGardenTab => '花园';
-
-  @override
-  String get lifeMemoryEmpty => '纪念日与长期记忆摘要还没有接入手机端，这里先诚实留空。';
-
-  @override
-  String get studioTitle => '创作空间';
-
-  @override
-  String get studioAllSpaces => '全部空间';
-
-  @override
-  String get studioAllItems => '全部产物';
-
-  @override
-  String get studioSearchHint => '搜索空间或内容…';
-
-  @override
-  String get studioEmpty => '还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。';
-
-  @override
-  String get studioItemsEmpty => '这个空间里还没有产物。';
-
-  @override
-  String get studioBackToHub => '返回全部空间';
-
-  @override
-  String get mcpSectionTitle => '已连接的外部能力';
-
-  @override
-  String get mcpConnected => '已连接';
-
-  @override
-  String get mcpNotStarted => '未启动';
-
-  @override
-  String get mcpUnavailable => '外部能力状态暂时取不到，稍后再看。';
-
-  @override
-  String get dreamSettingsEntry => '梦境设置';
-
-  @override
-  String get dreamWake => '醒来';
-
   String get vaultTitle => '密码保险箱';
 
   @override
@@ -2812,9 +2704,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get vaultDisabledLabel => '已停用';
-
-  @override
-  String get settingsStickerSubtitle => '关闭时不接收表情包消息';
 
   @override
   String get settingsAutoPlayVoiceTitle => '自动播放语音';
@@ -3123,11 +3012,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get referencePaperSubtitle => '把陪伴，写进日常。';
 
-
-
-
-
-
   @override
   String get referenceDiaryTitle => '把平凡，留住。';
 
@@ -3154,7 +3038,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get referenceMoonlitSubtitle => '向下走进今晚的故事';
-
 
   @override
   String get dreamAppearanceTheme => '梦境外观主题';
@@ -3399,4 +3282,192 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get financeAcceptServer => '采用服务端版本';
+
+  @override
+  String get wujianChatTab => '对话';
+
+  @override
+  String get wujianStudioTab => '空间';
+
+  @override
+  String get wujianLifeTab => '生活';
+
+  @override
+  String get topBarPresent => '此刻与你同在';
+
+  @override
+  String get topBarAway => '暂时不在';
+
+  @override
+  String get topBarReserved => '预留入口';
+
+  @override
+  String get drawerImmersiveSection => '沉浸与共玩';
+
+  @override
+  String get drawerThemeSection => '主题与手机端设置';
+
+  @override
+  String get drawerDreamEntry => '入梦';
+
+  @override
+  String get drawerDreamEntrySubtitle => '进入独立沉浸梦境空间';
+
+  @override
+  String get drawerTogetherEntry => '一起做事';
+
+  @override
+  String get drawerTogetherEntrySubtitle => '共读、棋类与外部能力连接';
+
+  @override
+  String get drawerAppearanceEntry => '阅读外观与主题预设';
+
+  @override
+  String get drawerAppearanceEntrySubtitle => '字体、背景墙、思考与显示细节';
+
+  @override
+  String get drawerConnectionEntry => '连接、通知与本机能力';
+
+  @override
+  String get drawerConnectionEntrySubtitle => '节点令牌、中继唤醒、语音与诊断';
+
+  @override
+  String get drawerConnectionHint => '策略与模型配置请在管理面板调整';
+
+  @override
+  String get drawerEditProfileHint => '点击修改称呼或个人徽标';
+
+  @override
+  String get lifeMemoryTab => '记忆';
+
+  @override
+  String get lifeCalendarTab => '日历';
+
+  @override
+  String get lifeRecordsTab => '记录';
+
+  @override
+  String get lifeDiaryTab => '日记';
+
+  @override
+  String get lifeGardenTab => '花园';
+
+  @override
+  String get lifeMemoryEmpty => '纪念日与长期记忆摘要还没有接入手机端，这里先诚实留空。';
+
+  @override
+  String get studioTitle => '创作空间';
+
+  @override
+  String get studioAllSpaces => '全部空间';
+
+  @override
+  String get studioAllItems => '全部产物';
+
+  @override
+  String get studioSearchHint => '搜索空间或内容…';
+
+  @override
+  String get studioEmpty => '还没有取回任何空间。后端空间接口上线后，这里会显示真实空间。';
+
+  @override
+  String get studioItemsEmpty => '这个空间里还没有产物。';
+
+  @override
+  String get studioBackToHub => '返回全部空间';
+
+  @override
+  String get mcpSectionTitle => '已连接的外部能力';
+
+  @override
+  String get mcpConnected => '已连接';
+
+  @override
+  String get mcpNotStarted => '未启动';
+
+  @override
+  String get mcpUnavailable => '外部能力状态暂时取不到，稍后再看。';
+
+  @override
+  String get dreamSettingsEntry => '梦境设置';
+
+  @override
+  String get dreamWake => '醒来';
+
+  @override
+  String get chatConnectionBannerOffline => '当前连不上服务器，轻触查看或重试';
+
+  @override
+  String get chatConnectionBannerAuth => '访问密钥或权限需要更新，轻触查看';
+
+  @override
+  String get chatConnectionBannerRetry => '重试';
+
+  @override
+  String get studioTypeNote => '便签';
+
+  @override
+  String get studioTypeWidget => '组件';
+
+  @override
+  String get studioTypeArtifact => '产物';
+
+  @override
+  String get studioTypeSelf => '自存文件';
+
+  @override
+  String get studioTypeDiary => '日记';
+
+  @override
+  String get studioTypeFile => '文件';
+
+  @override
+  String get studioOpenContent => '查看内容';
+
+  @override
+  String get studioPreviewUnavailable => '暂时无法读取这个条目的内容。';
+
+  @override
+  String get studioLoadFailed => '创作空间暂时加载失败，请稍后重试。';
+
+  @override
+  String studioItemCount(int count) {
+    return '$count 个条目';
+  }
+
+  @override
+  String get lifeMemoryNoteTitle => '最近记下';
+
+  @override
+  String get lifeMemoryNoteEmpty => '最近还没有写下新的日记摘记。';
+
+  @override
+  String get lifeMemoryTodayCount => '今日记忆';
+
+  @override
+  String get lifeMemoryDiaryCount => '日记';
+
+  @override
+  String get lifeMomentsTodayTitle => '今日动向';
+
+  @override
+  String get lifeMemoryRecentTitle => '共同记忆';
+
+  @override
+  String get lifeMemoryLoadFailed => '记忆摘要暂时取不到，请稍后再试。';
+
+  @override
+  String get lifeMemoryNone => '暂时还没有可显示的记忆摘要。';
+
+  @override
+  String get lifeMemoryShowMore => '展开更多';
+
+  @override
+  String get lifeMemoryShowLess => '收起';
+
+  @override
+  String get lifeMemorySourceMidTerm => '近期事件';
+
+  @override
+  String get lifeMemorySourceEpisodic => '长期记忆';
 }

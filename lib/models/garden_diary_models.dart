@@ -88,6 +88,7 @@ class DiaryListItem {
     required this.date,
     required this.title,
     required this.emotion,
+    this.feeling = '',
   });
 
   factory DiaryListItem.fromJson(Map<String, dynamic> json) {
@@ -96,12 +97,14 @@ class DiaryListItem {
       date: (json['date'] ?? '').toString(),
       title: (json['title'] ?? '(空)').toString(),
       emotion: emotion?.toString(),
+      feeling: (json['feeling'] ?? '').toString(),
     );
   }
 
   final String date;
   final String title;
   final String? emotion;
+  final String feeling;
 }
 
 class DiaryDetail {

@@ -54,6 +54,23 @@ class ShellSessionActions {
     await applyActiveCharacterPresentation(reloadConversation: false);
   }
 
+  Future<void> ensureSessionReadyForRefresh() async {
+    if (!host.mounted || !host.hasAdminToken) return;
+    final appearance = host.profileAppearance;
+    if (appearance.promptAssetsError != null ||
+        !appearance.sessionScopeSupported ||
+        appearance.currentCharacterId == null) {
+      await loadPromptAssets();
+      return;
+    }
+    final charId = appearance.currentCharacterId;
+    if (charId != null &&
+        (appearance.grantFor(charId) == null ||
+            appearance.sessionBindError == 'session_not_found')) {
+      await appearance.ensurePresenceSession(charId: charId, force: true);
+    }
+  }
+
   Future<void> selectSessionCharacter(String characterId) async {
     if (!host.mounted) return;
     final context = host.context;
@@ -77,6 +94,7 @@ class ShellSessionActions {
     host.dreamController.invalidateLocalSession(clearSettings: false);
     host.diaryController.clear();
     host.gardenController.clear();
+    host.invalidateSecondaryViews();
     unawaited(host.diaryController.load());
     unawaited(host.gardenController.load());
     unawaited(host.profileStatusController.load());

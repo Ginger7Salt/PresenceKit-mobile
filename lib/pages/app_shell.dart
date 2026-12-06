@@ -209,6 +209,8 @@ class _CompanionAppState extends State<CompanionApp>
       resolvePresenceSession: _profileAppearance.ensurePresenceSession,
       presenceBindError: () => _profileAppearance.sessionBindError,
       voiceScope: () => _profileAppearance.voiceScope,
+      onSessionInvalidated: _profileAppearance.invalidatePresenceGrant,
+      onBeforeRefresh: _sessionActions.ensureSessionReadyForRefresh,
       onCredentialRequest: _vaultController.handleCredentialRequest,
     );
     _voiceInputController = VoiceInputController(
@@ -319,6 +321,7 @@ class _CompanionAppState extends State<CompanionApp>
     _profileStatusController.invalidateForIdentityChange();
     _deviceController.invalidateForIdentityChange();
     _dreamController.invalidateLocalSession(clearSettings: true);
+    _routeView.invalidateForIdentityChange();
     await _profileAppearance.invalidateForIdentityChange(
       realmChanged: realmChanged,
     );
@@ -631,6 +634,8 @@ class _CompanionAppState extends State<CompanionApp>
 
   @override
   DiaryController get diaryController => _diaryController;
+  @override
+  void invalidateSecondaryViews() => _routeView.invalidateForIdentityChange();
   late final _connectionDialogs = ShellConnectionDialogs(this);
   late final _deviceActions = ShellDeviceActions(this);
   late final _settingsActions = ShellSettingsActions(this);

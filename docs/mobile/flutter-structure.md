@@ -10,7 +10,7 @@
 |---|---|
 | `lib/main.dart` | Flutter 入口、根主题、全局错误兜底 |
 | `lib/models/` | 数据模型按域拆分（chat/activity/dream/garden_diary/life_record/theme/prefs 等）；`app_models.dart` 只剩 barrel 级兼容入口（门禁上限 10 行） |
-| `lib/services/backend_client.dart` | 后端 HTTP 门面/barrel（门禁上限 318 行）；传输核心在 `services/api/backend_transport.dart`，领域 API 按域拆分：`chat_api.dart`、`dream_api.dart`、`activity_api.dart`、`settings_api.dart`（mixin 组合） |
+| `lib/services/backend_client.dart` | 后端 HTTP 门面/barrel（门禁上限 318 行）；传输核心在 `services/api/backend_transport.dart`，领域 API 按域拆分：`chat_api.dart`、`dream_api.dart`、`activity_api.dart`、`settings_api.dart`、`studio_api.dart`、`memory_api.dart`（mixin 组合） |
 | `lib/services/app_settings_store.dart` | legacy MethodChannel 兼容实现（barrel，上限 32 行）；实现按域在 `services/app_settings/`：`connection_settings.dart`、`appearance_settings.dart`、`capability_state_settings.dart` |
 | `lib/services/` 其余 | `device_services.dart`（五个设备域门面）、`platform_settings_channel.dart`（共享 `presence_mobile/settings` 通道）、`life_records_service.dart`、`finance_service.dart`、`mobile_outbox_store.dart`、`mobile_realtime_socket.dart`、`network_status_service.dart` 等独立服务 |
 | `lib/controllers/` | 领域控制器（connection/chat/device/dream/garden/diary/theme/locale/life_records/finance 等） |
@@ -87,7 +87,7 @@ Android 侧：Kotlin 按能力拆分（`MainActivity.kt`、`MobileNotificationSe
 
 设置与主题 widget 的现行拆分：`theme_widgets.dart` 只剩聚合导出，实现在 `theme_preset_manager.dart`、`theme_color_editor.dart`、`free_color_picker.dart` 与共享件 `theme_sheet_parts.dart`；`settings_widgets.dart` 的 `SettingsPage` 是组合根，外观与梦境两个展示区分别在 `settings_appearance_section.dart`、`settings_dream_section.dart`，状态仍归调用方；通用控件（SettingsRow、PromptOptionChips、AttachSheet）在 `settings_editor_controls.dart`，由 `settings_editor_widgets.dart`（头像裁剪与聊天背景编辑器）re-export。
 
-Shell 协作者依赖面：`shell_host.dart` 的宿主契约按协作者真实依赖拆为 `ShellCoreHost` 与 Connection/Device/Session/Settings/Vault/Route 六个领域窄接口，协作者只依赖自己用到的接口。`ShellRouteView` 是 StudioController 与 CapabilityStatusController 的唯一所有者：懒创建、复用，并在 `dispose()` 时幂等释放（不为释放而实例化）。
+Shell 协作者依赖面：`shell_host.dart` 的宿主契约按协作者真实依赖拆为 `ShellCoreHost` 与 Connection/Device/Session/Settings/Vault/Route 六个领域窄接口，协作者只依赖自己用到的接口。`ShellRouteView` 是 `StudioController`、`MemoryController` 与 `CapabilityStatusController` 的唯一所有者：懒创建、复用，并在 `dispose()` 时幂等释放（不为释放而实例化）。
 
 ## 验证
 

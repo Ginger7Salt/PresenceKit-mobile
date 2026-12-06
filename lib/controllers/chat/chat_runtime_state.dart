@@ -31,6 +31,8 @@ class ChatRuntimeState {
     this.resolvePresenceSession,
     this.presenceBindError,
     this.voiceScope,
+    this.onSessionInvalidated,
+    this.onBeforeRefresh,
     Stream<void>? networkChanges,
     this.localWaitTimeout = const Duration(seconds: 120),
     this.outgoingAttemptTimeout = const Duration(seconds: 120),
@@ -66,6 +68,8 @@ class ChatRuntimeState {
   resolvePresenceSession;
   final String? Function()? presenceBindError;
   final VoiceInputScope? Function()? voiceScope;
+  final VoidCallback? onSessionInvalidated;
+  final Future<void> Function()? onBeforeRefresh;
   String? pendingHandoffError;
   String? boundDeliveryOrigin;
   String? boundDeliveryOwner;
@@ -146,7 +150,12 @@ class ChatRuntimeState {
         ..sort((a, b) => a.sequence.compareTo(b.sequence));
   bool get sending => session.sending;
   set sending(bool value) => session.sending = value;
-  bool get himTyping => session.himTyping || localWaitRequest != null;
+  bool get himTyping =>
+      session.himTyping ||
+      localWaitRequest != null ||
+      conversationControl.executions.any(
+        (row) => const {'queued', 'running', 'committing'}.contains(row['state']),
+      );
   set himTyping(bool value) => session.himTyping = value;
   String? get accessToken {
     final value = token()?.trim();

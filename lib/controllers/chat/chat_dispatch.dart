@@ -22,9 +22,13 @@ OutboxState outboxStateForDispatchError(
 }) {
   final exception = error is BackendException ? error : null;
   final status = exception?.statusCode;
+  if (exception?.executionState == 'outcome_unknown') {
+    return OutboxState.outcomeUnknown;
+  }
+  if (exception?.isSessionNotFound ?? false) {
+    return OutboxState.retryableFailed;
+  }
   switch (exception?.executionState) {
-    case 'outcome_unknown':
-      return OutboxState.outcomeUnknown;
     case 'not_started':
       return OutboxState.retryableFailed;
     case 'failed':
@@ -35,7 +39,7 @@ OutboxState outboxStateForDispatchError(
   if (status == 401 || status == 403 || status == 413 || status == 422) {
     return OutboxState.blocked;
   }
-  if (!dispatched || (exception?.isSessionNotFound ?? false)) {
+  if (!dispatched) {
     return OutboxState.retryableFailed;
   }
   return OutboxState.outcomeUnknown;
@@ -323,6 +327,9 @@ class ChatDispatch {
       );
     } catch (error) {
       if (confirmed || runtime.session.disposed) return;
+      if (error is BackendException && error.isSessionNotFound) {
+        runtime.onSessionInvalidated?.call();
+      }
       final status = error is BackendException ? error.statusCode : null;
       final state = outboxStateForDispatchError(
         error,

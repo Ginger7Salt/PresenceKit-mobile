@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../models/app_models.dart';
 import '../../models/studio_models.dart';
 import '../common_widgets.dart';
+import 'studio_item_card.dart';
 import 'studio_space_detail_page.dart';
 
 /// Muse studio hub (Phase 4.1): segmented Spaces/Library switch, search,
@@ -47,16 +48,28 @@ class _StudioHubPageState extends State<StudioHubPage> {
         return Column(
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
               decoration: BoxDecoration(
                 color: c.surface,
                 border: Border(bottom: BorderSide(color: c.surfaceEdge)),
               ),
               child: Row(
                 children: [
-                  Text(
-                    l10n.studioTitle,
-                    style: serif(c, 17, color: c.ink1, weight: FontWeight.w600),
+                  Expanded(
+                    child: Text(
+                      l10n.studioTitle,
+                      style: serif(
+                        c,
+                        17,
+                        color: c.ink1,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: controller.loading ? null : controller.load,
+                    tooltip: l10n.retryAction,
+                    icon: Icon(Icons.refresh, size: 19, color: c.ink2),
                   ),
                 ],
               ),
@@ -141,32 +154,21 @@ class _StudioHubPageState extends State<StudioHubPage> {
     if (controller.loading && controller.spaces == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (controller.error != null &&
+        controller.spaces == null &&
+        controller.library == null) {
+      return _errorState(l10n.studioLoadFailed, controller.load);
+    }
     if (_showLibrary) {
       final items = controller.library;
       if (items == null || items.isEmpty) {
-        return _empty(l10n.studioEmpty);
+        return _empty(l10n.studioItemsEmpty);
       }
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           for (final item in items)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(15),
-              decoration: _cardDecoration(c),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      style: serif(c, 14, color: c.ink1),
-                    ),
-                  ),
-                  if (item.kind.isNotEmpty)
-                    Text(item.kind, style: mono(c, 10, color: c.ink3)),
-                ],
-              ),
-            ),
+            StudioItemCard(c: c, controller: controller, item: item),
         ],
       );
     }
@@ -188,6 +190,10 @@ class _StudioHubPageState extends State<StudioHubPage> {
 
   Widget _tile(BuildContext context, StudioSpace space) {
     final c = widget.c;
+    final l10n = context.l10n;
+    final subtitle = space.subtitle.trim().isNotEmpty
+        ? space.subtitle.trim()
+        : l10n.studioItemCount(space.itemCount);
     return InkWell(
       onTap: () {
         Navigator.of(context).push<void>(
@@ -237,7 +243,7 @@ class _StudioHubPageState extends State<StudioHubPage> {
             const SizedBox(height: 4),
             Expanded(
               child: Text(
-                space.subtitle,
+                subtitle,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: mono(c, 10, color: c.ink3),
@@ -258,6 +264,30 @@ class _StudioHubPageState extends State<StudioHubPage> {
           text,
           textAlign: TextAlign.center,
           style: mono(c, 12, color: c.ink3),
+        ),
+      ),
+    );
+  }
+
+  Widget _errorState(String text, VoidCallback onRetry) {
+    final c = widget.c;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: mono(c, 12, color: c.ink3),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.retryAction),
+            ),
+          ],
         ),
       ),
     );

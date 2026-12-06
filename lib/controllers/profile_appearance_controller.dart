@@ -275,14 +275,20 @@ class ProfileAppearanceController extends ChangeNotifier {
     promptAssetsError = null;
     notifyListeners();
     try {
-      final assets = await _backend().loadPromptAssets(token: token);
+      final results = await Future.wait<Object?>([
+        _backend().loadPromptAssets(token: token),
+        _backend()
+            .loadSessionScopeCapability(token: token)
+            .then<Object?>((value) => value)
+            .catchError((Object error) => error),
+      ]);
       if (_disposed || generation != _assetsGeneration) return;
+      final assets = results[0] as PromptAssets;
       promptAssets = assets;
       await _reconcileSessionCharacter(assets);
       if (_disposed || generation != _assetsGeneration) return;
       notifyListeners();
-      await _refreshSessionScope(token);
-      if (_disposed || generation != _assetsGeneration) return;
+      await _refreshSessionScope(token, preloaded: results[1]);
       if (_disposed || generation != _assetsGeneration) return;
     } on BackendException catch (e) {
       if (_disposed || generation != _assetsGeneration) return;
@@ -391,11 +397,17 @@ class ProfileAppearanceController extends ChangeNotifier {
     }
   }
 
-  Future<void> _refreshSessionScope(String token) async {
+  Future<void> _refreshSessionScope(String token, {Object? preloaded}) async {
     try {
-      sessionScopeCapability = await _backend().loadSessionScopeCapability(
-        token: token,
-      );
+      if (preloaded is SessionScopeCapability) {
+        sessionScopeCapability = preloaded;
+      } else if (preloaded is BackendException) {
+        throw preloaded;
+      } else {
+        sessionScopeCapability = await _backend().loadSessionScopeCapability(
+          token: token,
+        );
+      }
       sessionBindError = sessionScopeSupported
           ? null
           : 'session_scope_unsupported';

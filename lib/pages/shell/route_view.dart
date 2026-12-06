@@ -24,6 +24,7 @@ import '../../widgets/garden_widgets.dart';
 import '../../widgets/profile_widgets.dart';
 import '../../controllers/studio_controller.dart';
 import '../../controllers/capability_status_controller.dart';
+import '../../controllers/memory_controller.dart';
 import '../../widgets/life_hub_page.dart';
 import '../../widgets/personalization_widgets.dart';
 import '../../widgets/studio/studio_hub_page.dart';
@@ -40,8 +41,29 @@ class ShellRouteView {
   // owning State calls from its own dispose. Neither controller holds
   // timers or subscriptions; dispose only releases their listener lists.
   StudioController? _studioController;
-  StudioController get studioController => _studioController ??=
-      StudioController(backend: () => host.backend, token: host.requireAdminToken);
+  StudioController get studioController => _studioController ??= StudioController(
+    backend: () => host.backend,
+    token: host.requireAdminToken,
+    charId: () => host.currentCharacterId,
+    sessionId: () async =>
+        host.profileAppearance.grantFor(host.currentCharacterId)?.sessionId,
+    loadDiaryEntry: (date) => host.diaryController.loadEntry(date),
+  );
+
+  MemoryController? _memoryController;
+  MemoryController get memoryController => _memoryController ??= MemoryController(
+    backend: () => host.backend,
+    token: () => host.adminToken,
+    charId: () => host.currentCharacterId,
+    ownerId: () => host.ownerUserId,
+    resolveSession: host.profileAppearance.ensurePresenceSession,
+    loadDiaryList: () async {
+      if (!host.diaryController.loaded && !host.diaryController.loading) {
+        await host.diaryController.load(silent: true);
+      }
+      return host.diaryController.entries;
+    },
+  );
 
   CapabilityStatusController? _capabilityStatusController;
   CapabilityStatusController get capabilityStatusController =>
@@ -50,12 +72,19 @@ class ShellRouteView {
         token: host.requireAdminToken,
       );
 
+  void invalidateForIdentityChange() {
+    _studioController?.invalidateForIdentityChange();
+    _memoryController?.invalidateForIdentityChange();
+  }
+
   /// Releases the controllers this view created. Safe to call when they
   /// were never created (nothing is instantiated just to be disposed)
   /// and safe to call more than once.
   void dispose() {
     _studioController?.dispose();
     _studioController = null;
+    _memoryController?.dispose();
+    _memoryController = null;
     _capabilityStatusController?.dispose();
     _capabilityStatusController = null;
   }
@@ -221,6 +250,7 @@ class ShellRouteView {
           c: host.c,
           onRoute: host.pickRoute,
           moodSummary: host.profileStatusController.moodState?.current ?? '',
+          memoryController: memoryController,
         );
       case AppRoute.activity:
         return ActivityHomePage(

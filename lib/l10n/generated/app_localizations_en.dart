@@ -2729,121 +2729,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStickerTitle => 'Receive stickers';
 
   @override
-  @override
-  String get wujianChatTab => 'Chat';
+  String get settingsStickerSubtitle =>
+      'Disable to stop receiving sticker messages';
 
   @override
-  String get wujianStudioTab => 'Spaces';
-
-  @override
-  String get wujianLifeTab => 'Life';
-
-  @override
-  String get topBarPresent => 'Here with you now';
-
-  @override
-  String get topBarAway => 'Away for now';
-
-  @override
-  String get topBarReserved => 'Reserved';
-
-  @override
-  String get drawerImmersiveSection => 'Immersion & together';
-
-  @override
-  String get drawerThemeSection => 'Theme & phone settings';
-
-  @override
-  String get drawerDreamEntry => 'Enter dream';
-
-  @override
-  String get drawerDreamEntrySubtitle => 'Enter the immersive dream space';
-
-  @override
-  String get drawerTogetherEntry => 'Together';
-
-  @override
-  String get drawerTogetherEntrySubtitle => 'Reading, board games and connected abilities';
-
-  @override
-  String get drawerAppearanceEntry => 'Reading appearance & theme presets';
-
-  @override
-  String get drawerAppearanceEntrySubtitle => 'Fonts, wallpaper, reasoning and display details';
-
-  @override
-  String get drawerConnectionEntry => 'Connection, notifications & device';
-
-  @override
-  String get drawerConnectionEntrySubtitle => 'Node token, relay wake-up, voice and diagnostics';
-
-  @override
-  String get drawerConnectionHint => 'Strategy and model settings live in the admin panel';
-
-  @override
-  String get drawerEditProfileHint => 'Tap to edit your name or emblem';
-
-  @override
-  String get lifeMemoryTab => 'Memories';
-
-  @override
-  String get lifeCalendarTab => 'Calendar';
-
-  @override
-  String get lifeRecordsTab => 'Records';
-
-  @override
-  String get lifeDiaryTab => 'Diary';
-
-  @override
-  String get lifeGardenTab => 'Garden';
-
-  @override
-  String get lifeMemoryEmpty => 'Anniversaries and long-term memory summaries are not on mobile yet, so this stays honestly empty.';
-
-  @override
-  String get studioTitle => 'Creative spaces';
-
-  @override
-  String get studioAllSpaces => 'All spaces';
-
-  @override
-  String get studioAllItems => 'All creations';
-
-  @override
-  String get studioSearchHint => 'Search spaces or content…';
-
-  @override
-  String get studioEmpty => 'No spaces yet. Real spaces appear here once the spaces service is live.';
-
-  @override
-  String get studioItemsEmpty => 'Nothing in this space yet.';
-
-  @override
-  String get studioBackToHub => 'Back to all spaces';
-
-  @override
-  String get mcpSectionTitle => 'Connected external abilities';
-
-  @override
-  String get mcpConnected => 'Connected';
-
-  @override
-  String get mcpNotStarted => 'Not started';
-
-  @override
-  String get mcpUnavailable => 'External ability status is unavailable right now.';
-
-  @override
-  String get dreamSettingsEntry => 'Dream settings';
-
-  @override
-  String get dreamWake => 'Wake up';
-
   String get vaultTitle => 'Password vault';
 
   @override
-  String get vaultSettingsSubtitle => 'Store sign-in credentials and fill them in when asked';
+  String get vaultSettingsSubtitle =>
+      'Store sign-in credentials and fill them in when asked';
 
   @override
   String get vaultAdd => 'Add credential';
@@ -2927,7 +2821,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultRequestTitle => 'Sign-in detail requested';
 
   @override
-  String get vaultSecretUnchangedHint => 'Leave blank to keep the current secret';
+  String get vaultSecretUnchangedHint =>
+      'Leave blank to keep the current secret';
 
   @override
   String get vaultRequiredHint => 'Name and secret are required';
@@ -2955,10 +2850,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultDisabledLabel => 'Disabled';
-
-  @override
-  String get settingsStickerSubtitle =>
-      'Disable to stop receiving sticker messages';
 
   @override
   String get settingsAutoPlayVoiceTitle => 'Auto-play voice';
@@ -3276,11 +3167,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get referencePaperSubtitle => 'Companionship, day by day.';
 
-
-
-
-
-
   @override
   String get referenceDiaryTitle => 'Keep the ordinary.';
 
@@ -3308,7 +3194,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get referenceMoonlitSubtitle => 'Step into tonight’s story.';
-
 
   @override
   String get dreamAppearanceTheme => 'Dream appearance';
@@ -3566,4 +3451,202 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get financeAcceptServer => 'Use server version';
+
+  @override
+  String get wujianChatTab => 'Chat';
+
+  @override
+  String get wujianStudioTab => 'Spaces';
+
+  @override
+  String get wujianLifeTab => 'Life';
+
+  @override
+  String get topBarPresent => 'Here with you now';
+
+  @override
+  String get topBarAway => 'Away for now';
+
+  @override
+  String get topBarReserved => 'Reserved';
+
+  @override
+  String get drawerImmersiveSection => 'Immersion & together';
+
+  @override
+  String get drawerThemeSection => 'Theme & phone settings';
+
+  @override
+  String get drawerDreamEntry => 'Enter dream';
+
+  @override
+  String get drawerDreamEntrySubtitle => 'Enter the immersive dream space';
+
+  @override
+  String get drawerTogetherEntry => 'Together';
+
+  @override
+  String get drawerTogetherEntrySubtitle =>
+      'Reading, board games and connected abilities';
+
+  @override
+  String get drawerAppearanceEntry => 'Reading appearance & theme presets';
+
+  @override
+  String get drawerAppearanceEntrySubtitle =>
+      'Fonts, wallpaper, reasoning and display details';
+
+  @override
+  String get drawerConnectionEntry => 'Connection, notifications & device';
+
+  @override
+  String get drawerConnectionEntrySubtitle =>
+      'Node token, relay wake-up, voice and diagnostics';
+
+  @override
+  String get drawerConnectionHint =>
+      'Strategy and model settings live in the admin panel';
+
+  @override
+  String get drawerEditProfileHint => 'Tap to edit your name or emblem';
+
+  @override
+  String get lifeMemoryTab => 'Memories';
+
+  @override
+  String get lifeCalendarTab => 'Calendar';
+
+  @override
+  String get lifeRecordsTab => 'Records';
+
+  @override
+  String get lifeDiaryTab => 'Diary';
+
+  @override
+  String get lifeGardenTab => 'Garden';
+
+  @override
+  String get lifeMemoryEmpty =>
+      'Anniversaries and long-term memory summaries are not on mobile yet, so this stays honestly empty.';
+
+  @override
+  String get studioTitle => 'Creative spaces';
+
+  @override
+  String get studioAllSpaces => 'All spaces';
+
+  @override
+  String get studioAllItems => 'All creations';
+
+  @override
+  String get studioSearchHint => 'Search spaces or content…';
+
+  @override
+  String get studioEmpty =>
+      'No spaces yet. Real spaces appear here once the spaces service is live.';
+
+  @override
+  String get studioItemsEmpty => 'Nothing in this space yet.';
+
+  @override
+  String get studioBackToHub => 'Back to all spaces';
+
+  @override
+  String get mcpSectionTitle => 'Connected external abilities';
+
+  @override
+  String get mcpConnected => 'Connected';
+
+  @override
+  String get mcpNotStarted => 'Not started';
+
+  @override
+  String get mcpUnavailable =>
+      'External ability status is unavailable right now.';
+
+  @override
+  String get dreamSettingsEntry => 'Dream settings';
+
+  @override
+  String get dreamWake => 'Wake up';
+
+  @override
+  String get chatConnectionBannerOffline =>
+      'Unable to reach the server right now. Tap for details or retry.';
+
+  @override
+  String get chatConnectionBannerAuth =>
+      'Access token or permission needs updating. Tap for details.';
+
+  @override
+  String get chatConnectionBannerRetry => 'Retry';
+
+  @override
+  String get studioTypeNote => 'Note';
+
+  @override
+  String get studioTypeWidget => 'Widget';
+
+  @override
+  String get studioTypeArtifact => 'Artifact';
+
+  @override
+  String get studioTypeSelf => 'Self file';
+
+  @override
+  String get studioTypeDiary => 'Diary';
+
+  @override
+  String get studioTypeFile => 'File';
+
+  @override
+  String get studioOpenContent => 'Open content';
+
+  @override
+  String get studioPreviewUnavailable => 'Unable to read this item right now.';
+
+  @override
+  String get studioLoadFailed => 'Unable to load creative spaces right now.';
+
+  @override
+  String studioItemCount(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get lifeMemoryNoteTitle => 'Recent note';
+
+  @override
+  String get lifeMemoryNoteEmpty => 'No recent diary excerpt yet.';
+
+  @override
+  String get lifeMemoryTodayCount => 'Today\'s memories';
+
+  @override
+  String get lifeMemoryDiaryCount => 'Diaries';
+
+  @override
+  String get lifeMomentsTodayTitle => 'Today\'s moments';
+
+  @override
+  String get lifeMemoryRecentTitle => 'Shared memories';
+
+  @override
+  String get lifeMemoryLoadFailed =>
+      'Unable to load memory summaries right now.';
+
+  @override
+  String get lifeMemoryNone => 'No memory summaries to show yet.';
+
+  @override
+  String get lifeMemoryShowMore => 'Show more';
+
+  @override
+  String get lifeMemoryShowLess => 'Show less';
+
+  @override
+  String get lifeMemorySourceMidTerm => 'Recent';
+
+  @override
+  String get lifeMemorySourceEpisodic => 'Long-term';
 }

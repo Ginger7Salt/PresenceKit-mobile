@@ -86,6 +86,8 @@ Token 明文只在创建/轮换时返回一次；吊销、轮换均走后端 `/a
 | Dream | `GET /dream/state`、`POST /dream/enter|chat|exit|wake|resume`、`GET/PATCH /dream/settings`、`GET /dream/worlds`、`GET /dream/presets` | DreamController（`services/api/dream_api.dart`） |
 | 活动与群聊 | `/activity/reading/*`、`/activity/gomoku/*`、`/activity/chess/*`、`/activity/dream_seed/*`、`/group/*`、`/group/{id}/dream/*` | BackendClient；字段以三仓总账为准 |
 | 花园/日记 | `GET /garden/state`、`GET /diary/list`、`GET /diary/{date}` | GardenController / DiaryController |
+| 创作空间 | `GET /spaces`、`GET /spaces/{id}`、`GET /studio/library`、`GET /studio/self-item` | StudioController（`services/api/studio_api.dart`） |
+| 记忆与动向 | `GET /memory/{user_id}/mid-term`、`GET /memory/{user_id}/episodic`、`GET /moments/today` | MemoryController（`services/api/memory_api.dart`） |
 | 传感器 | `POST /sensor/realtime`、`POST /sensor/push`、`GET /sensor/behavior/status`、可选独立 `POST /sensor/ambient` | DeviceController / 原生服务；ambient 字段见 [sensor-event-protocol.md](../protocols/sensor-event-protocol.md) |
 | 生活记录 | `GET /life-records/capabilities`、`POST /life-records/sync`、列表/详情、`GET /life-records/observability` | LifeRecordsService → native channel；契约见后端 life-records 文档 |
 | 财务 | `/finance/capabilities`、`/finance/candidates[/sync|/{id}]`（`finance_ingest` scope） | FinanceService；合同见 [auto-bookkeeping.md](../mobile/auto-bookkeeping.md) 与后端 finance-ingest 文档 |

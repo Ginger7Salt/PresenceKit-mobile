@@ -251,6 +251,7 @@ class ChatHistory {
         callbacks.internalFollowIncoming(0);
       }
     } on BackendException catch (e) {
+      if (e.isSessionNotFound) runtime.onSessionInvalidated?.call();
       if (runtime.session.isCurrent(generation)) {
         runtime.historyError = e.message;
       }
@@ -333,6 +334,7 @@ class ChatHistory {
       runtime.noMoreHistory = targetIndex >= runtime.availableDates.length - 1;
       callbacks.notifyListeners();
     } on BackendException catch (e) {
+      if (e.isSessionNotFound) runtime.onSessionInvalidated?.call();
       runtime.historyError = e.message;
     } catch (e) {
       runtime.historyError = e.toString();

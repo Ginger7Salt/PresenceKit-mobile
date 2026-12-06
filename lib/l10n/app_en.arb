@@ -1708,5 +1708,37 @@
   "mcpNotStarted": "Not started",
   "mcpUnavailable": "External ability status is unavailable right now.",
   "dreamSettingsEntry": "Dream settings",
-  "dreamWake": "Wake up"
+  "dreamWake": "Wake up",
+  "chatConnectionBannerOffline": "Unable to reach the server right now. Tap for details or retry.",
+  "chatConnectionBannerAuth": "Access token or permission needs updating. Tap for details.",
+  "chatConnectionBannerRetry": "Retry",
+  "studioTypeNote": "Note",
+  "studioTypeWidget": "Widget",
+  "studioTypeArtifact": "Artifact",
+  "studioTypeSelf": "Self file",
+  "studioTypeDiary": "Diary",
+  "studioTypeFile": "File",
+  "studioOpenContent": "Open content",
+  "studioPreviewUnavailable": "Unable to read this item right now.",
+  "studioLoadFailed": "Unable to load creative spaces right now.",
+  "studioItemCount": "{count} items",
+  "@studioItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeMemoryNoteTitle": "Recent note",
+  "lifeMemoryNoteEmpty": "No recent diary excerpt yet.",
+  "lifeMemoryTodayCount": "Today's memories",
+  "lifeMemoryDiaryCount": "Diaries",
+  "lifeMomentsTodayTitle": "Today's moments",
+  "lifeMemoryRecentTitle": "Shared memories",
+  "lifeMemoryLoadFailed": "Unable to load memory summaries right now.",
+  "lifeMemoryNone": "No memory summaries to show yet.",
+  "lifeMemoryShowMore": "Show more",
+  "lifeMemoryShowLess": "Show less",
+  "lifeMemorySourceMidTerm": "Recent",
+  "lifeMemorySourceEpisodic": "Long-term"
 }

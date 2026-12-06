@@ -10,12 +10,14 @@ class ConversationControl {
     required this.grant,
     required this.scopeKey,
     required this.changed,
+    this.onSessionNotFound,
   });
   final BackendClient Function() backend;
   final String? Function() token;
   final Future<PresenceSessionGrant> Function() grant;
   final String Function() scopeKey;
   final void Function(bool refresh) changed;
+  final void Function()? onSessionNotFound;
   final Set<String> hidden = {};
   final Set<String> hiddenRequests = {};
   List<Map<String, dynamic>> executions = [];
@@ -74,10 +76,17 @@ class ConversationControl {
     final key = scopeKey();
     final scope = await grant();
     if (!_live || key != scopeKey()) return;
-    final state = await backend().conversationState(
-      token: access,
-      sessionId: scope.sessionId,
-    );
+    final BackendClient client = backend();
+    final Map<String, dynamic> state;
+    try {
+      state = await client.conversationState(
+        token: access,
+        sessionId: scope.sessionId,
+      );
+    } on BackendException catch (e) {
+      if (e.isSessionNotFound) onSessionNotFound?.call();
+      rethrow;
+    }
     if (!_live || key != scopeKey()) return;
     final revision = state['revision'] as int;
     // Ordering-layer contract (Phase A): when the server exposes

@@ -54,15 +54,21 @@ abstract class BackendTransportCore {
     return Uri.parse('$baseUrl$path');
   }
 
-  HttpClient newClientInternal() {
-    if (transportHttpClientFactory == HttpClient.new) {
+  void resetConnectionPool() {
+    final existing = transportSharedClient;
+    transportSharedClient = null;
+    existing?.close(force: true);
+  }
+
+  HttpClient newClientInternal({bool shared = true}) {
+    if (shared && transportHttpClientFactory == HttpClient.new) {
       transportSharedClient ??= transportHttpClientFactory()
-        ..connectionTimeout = const Duration(seconds: 3)
+        ..connectionTimeout = const Duration(seconds: 10)
         ..idleTimeout = const Duration(seconds: 30);
       return transportSharedClient!;
     }
     return transportHttpClientFactory()
-      ..connectionTimeout = const Duration(seconds: 3);
+      ..connectionTimeout = const Duration(seconds: 10);
   }
 
   Future<bool> isAllowedBaseUrlInternal(String baseUrl) async {
@@ -81,8 +87,9 @@ abstract class BackendTransportCore {
     Duration timeout = const Duration(seconds: 20),
     bool expectJson = true,
     String? sessionId,
+    bool useSharedClient = true,
   }) async {
-    final client = newClientInternal();
+    final client = newClientInternal(shared: useSharedClient);
     final shared = identical(client, transportSharedClient);
     final budget = HttpRequestBudget(client, timeout, closeClient: !shared);
     final receiving =
@@ -134,8 +141,10 @@ abstract class BackendTransportCore {
     } on HttpRequestCancelled {
       throw const BackendRequestCancelled();
     } on TimeoutException {
+      if (shared) resetConnectionPool();
       throw const BackendException('后端响应超时');
     } on SocketException {
+      if (shared) resetConnectionPool();
       throw const BackendException('连不上后端：请确认后端已启动，或 adb reverse 已生效');
     } on FormatException {
       throw const BackendException('后端返回不是有效 JSON');

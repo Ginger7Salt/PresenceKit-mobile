@@ -224,7 +224,7 @@ class ChatScene extends StatelessWidget {
                 avatarBytes: profileAvatarBytes,
                 onDetails: outgoingDetails,
               )
-            else if (classic)
+              else if (classic)
               ChatTopBar(
                 c: dark
                     ? c.copyWith(
@@ -243,6 +243,11 @@ class ChatScene extends StatelessWidget {
                 connected: connected,
                 onDetails: outgoingDetails,
               ),
+            ChatConnectionBanner(
+              c: c,
+              controller: controller,
+              onDetails: outgoingDetails,
+            ),
             Expanded(
               key: const ValueKey('daily-timeline'),
               child: EdgeRefresh(
@@ -493,6 +498,11 @@ class ChatScene extends StatelessWidget {
                                   quotedAuthor: quoteAuthor,
                                   failed: m.failed,
                                   uncertain: m.uncertain,
+                                  pending:
+                                      controller.deliveryState(m) ==
+                                          OutboxState.queued ||
+                                      controller.deliveryState(m) ==
+                                          OutboxState.sending,
                                   deliveryLabel: deliveryLabel(m),
                                   onDeliveryDetails:
                                       deliveryLabel(m) != null ||

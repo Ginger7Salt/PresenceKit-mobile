@@ -32,6 +32,7 @@ class YouMessage extends StatefulWidget {
     this.quotedAuthor,
     this.failed = false,
     this.uncertain = false,
+    this.pending = false,
     this.deliveryLabel,
     this.onCancelSend,
     this.onRemoveOutgoing,
@@ -56,6 +57,7 @@ class YouMessage extends StatefulWidget {
   final String? quotedAuthor;
   final bool failed;
   final bool uncertain;
+  final bool pending;
   final String? deliveryLabel;
   final VoidCallback? onCancelSend;
   final VoidCallback? onRemoveOutgoing;
@@ -183,6 +185,32 @@ class _YouMessageState extends State<YouMessage> {
               icon: const Icon(Icons.error, color: Color(0xFFE53935)),
               iconSize: 22,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            )
+          else if (widget.uncertain)
+            IconButton(
+              tooltip: context.l10n.chatDeliveryActions,
+              onPressed: widget.onDeliveryDetails,
+              icon: Icon(Icons.help_outline_rounded, color: c.ink3),
+              iconSize: 18,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            )
+          else if (widget.pending)
+            Tooltip(
+              message: context.l10n.chatDeliveryActions,
+              child: InkResponse(
+                onTap: widget.onDeliveryDetails,
+                radius: 18,
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: SizedBox.square(
+                    dimension: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.6,
+                      color: c.ink3,
+                    ),
+                  ),
+                ),
+              ),
             ),
           Flexible(
             child: Column(
