@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/app_models.dart';
 import '../models/ui_layout.dart';
-import 'common_widgets.dart';
 import 'conversation_presentation.dart';
 
 bool hasReferenceShell(DailyLayout layout) =>

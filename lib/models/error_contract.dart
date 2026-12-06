@@ -1,12 +1,12 @@
-/// Three-repo error contract parser (EIR-1.0 / E0-01).
-///
-/// Canonical doc and fixtures live in the backend repo
-/// (docs/contracts/three-repo/error-contract.md and
-/// tests/fixtures/error_contract_v1.json); the mirrored fixture in
-/// test/fixtures/error_contract_v1.json must stay byte-identical.
-/// This mirrors the semantics of the backend reference parser
-/// (core/errors/contract.py) and the desktop parser (errorContract.ts).
-/// Wiring into BackendException / transport is E0-05.
+// Three-repo error contract parser (EIR-1.0 / E0-01).
+//
+// Canonical doc and fixtures live in the backend repo
+// (docs/contracts/three-repo/error-contract.md and
+// tests/fixtures/error_contract_v1.json); the mirrored fixture in
+// test/fixtures/error_contract_v1.json must stay byte-identical.
+// This mirrors the semantics of the backend reference parser
+// (core/errors/contract.py) and the desktop parser (errorContract.ts).
+// Wiring into BackendException / transport is E0-05.
 
 class ParsedErrorContract {
   const ParsedErrorContract({

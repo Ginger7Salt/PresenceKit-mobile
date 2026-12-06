@@ -13,7 +13,7 @@ class _FakeRouteHost implements RouteHost {
       throw UnimplementedError('backend is not used by lifecycle tests');
 
   @override
-  String Function() get requireAdminToken => () => 'test-token';
+  String requireAdminToken() => 'test-token';
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

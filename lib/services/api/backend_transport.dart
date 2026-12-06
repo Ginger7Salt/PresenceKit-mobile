@@ -120,7 +120,9 @@ abstract class BackendTransportCore {
         throw parseBackendExceptionInternal(
           responseBody,
           response.statusCode,
-          retryAfter: response.headers['retry-after'],
+          retryAfter: selectRetryAfterHeaderInternal(
+            response.headers['retry-after'],
+          ),
         );
       }
       if (!expectJson) return const {};
@@ -147,6 +149,26 @@ abstract class BackendTransportCore {
     final charId = SessionScope.normalize(characterId);
     if (charId == null) return '';
     return '?${Uri(queryParameters: {'char_id': charId}).query}';
+  }
+
+  /// Select a single Retry-After header value from [HttpHeaders] values.
+  /// HTTP Retry-After is single-valued; unlike [HttpHeaders.value], this
+  /// tolerates repeated headers (either multi-element lists or comma-joined
+  /// delay-seconds values from dart:io's HttpClient) by taking the first
+  /// non-empty entry instead of throwing [HttpException].
+  static String? selectRetryAfterHeaderInternal(List<String>? values) {
+    if (values == null) return null;
+    for (final value in values) {
+      final trimmed = value.trim();
+      if (trimmed.isEmpty) continue;
+      final commaIndex = trimmed.indexOf(',');
+      if (commaIndex > 0) {
+        final first = trimmed.substring(0, commaIndex).trim();
+        if (double.tryParse(first) != null) return first;
+      }
+      return trimmed;
+    }
+    return null;
   }
 
   /// Parse an error response body into a [BackendException] that keeps the

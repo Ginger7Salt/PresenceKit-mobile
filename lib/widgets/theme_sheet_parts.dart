@@ -6,7 +6,7 @@ import 'common_widgets.dart';
 /// Shared building blocks for the theme sheets (header row and
 /// preset color dot), split out of theme_widgets.dart.
 class ThemeSheetHeader extends StatelessWidget {
-  const ThemeSheetHeader({required this.c, required this.title});
+  const ThemeSheetHeader({super.key, required this.c, required this.title});
   final YxPalette c;
   final String title;
 
@@ -31,7 +31,7 @@ class ThemeSheetHeader extends StatelessWidget {
 
 
 class ThemeColorDot extends StatelessWidget {
-  const ThemeColorDot({required this.color, required this.border});
+  const ThemeColorDot({super.key, required this.color, required this.border});
   final Color color;
   final Color border;
   final double size = 18;

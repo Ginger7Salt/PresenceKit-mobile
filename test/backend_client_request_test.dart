@@ -44,6 +44,15 @@ class _FakeHttpHeaders implements HttpHeaders {
   }
 
   @override
+  List<String>? operator [](String name) {
+    final target = name.toLowerCase();
+    for (final entry in values.entries) {
+      if (entry.key.toLowerCase() == target) return [entry.value];
+    }
+    return null;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -89,6 +98,8 @@ class _FakeHttpClientResponse extends Stream<List<int>>
 
   @override
   final int statusCode;
+  @override
+  final HttpHeaders headers = _FakeHttpHeaders();
   final List<int> _bytes;
 
   @override
